@@ -8,33 +8,64 @@ on:
     branches:
       - '*'
 
+env:
+  rgbds_version: v1.0.4
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
       - name: Checkout rgbds
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         with:
           path: rgbds
-          ref: v1.0.0
+          ref: ${{ env.rgbds_version }}
           repository: gbdev/rgbds
 
       - name: Install rgbds
         working-directory: rgbds
         run: |
-          sudo apt-get install -yq libpng-dev
-          sudo make install
+          sudo apt-get update
+          sudo apt-get install -yq bison libpng-dev pkg-config
+          sudo make -j$(nproc) install
+
       - name: Remove rgbds
         run: |
           rm -rf rgbds
+
       - name: Make
         run: |
           make -j$(nproc)
-          if ! git diff-index --quiet HEAD --; then
-            echo 'Uncommitted changes detected:'
-            git diff-index HEAD --
-            return 1
-          fi
+          .github/checkdiff.sh
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Checkout rgbds
+        uses: actions/checkout@v7
+        with:
+          path: rgbds
+          ref: ${{ env.rgbds_version }}
+          repository: gbdev/rgbds
+
+      - name: Install rgbds
+        working-directory: rgbds
+        run: |
+          brew install bison libpng pkg-config
+          export PATH="$(brew --prefix bison)/bin:$PATH"
+          sudo make -j$(sysctl -n hw.ncpu) install
+
+      - name: Remove rgbds
+        run: |
+          rm -rf rgbds
+
+      - name: Make
+        run: |
+          make -j$(sysctl -n hw.ncpu)
+          .github/checkdiff.sh

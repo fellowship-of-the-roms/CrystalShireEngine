@@ -672,7 +672,7 @@ GetHatchlingFrontpic:
 
 Hatch_UpdateFrontpicBGMapCenter:
 	push af
-	call WaitTop
+	call FinishBGMapTransfer
 	push hl
 	push bc
 	hlcoord 0, 0
@@ -725,7 +725,7 @@ EggHatch_AnimationSequence:
 	call PlayMusic
 	call EnableLCD
 	hlcoord 7, 4
-	lb bc, HIGH(vBGMap0), $31 ; Egg tiles start here
+	lb bc, HIGH(vTilemap0), $31 ; Egg tiles start here
 	ld a, EGG
 	call Hatch_UpdateFrontpicBGMapCenter
 	ld c, 80
@@ -773,7 +773,7 @@ EggHatch_AnimationSequence:
 	call ClearSprites
 	call Hatch_InitShellFragments
 	hlcoord 6, 3
-	lb bc, HIGH(vBGMap0), $00 ; Hatchling tiles start here
+	lb bc, HIGH(vTilemap0), $00 ; Hatchling tiles start here
 	ld a, [wJumptableIndex]
 	call Hatch_UpdateFrontpicBGMapCenter
 	call Hatch_ShellFragmentLoop

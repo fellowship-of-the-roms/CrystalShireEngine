@@ -258,9 +258,9 @@ LoadMapTimeOfDay:
 	jr .PushAttrmap
 
 .ClearBGMap:
-	ld a, HIGH(vBGMap0)
+	ld a, HIGH(vTilemap0)
 	ld [wBGMapAnchor + 1], a
-	xor a ; LOW(vBGMap0)
+	xor a ; LOW(vTilemap0)
 	ld [wBGMapAnchor], a
 	ldh [hSCY], a
 	ldh [hSCX], a
@@ -272,15 +272,15 @@ LoadMapTimeOfDay:
 	ldh [rVBK], a
 
 	xor a
-	ld bc, vBGMap1 - vBGMap0
-	hlbgcoord 0, 0
+	ld bc, vAttrmap1 - vAttrmap0
+	hlbgcoord 0, 0 ; vAttrmap0
 	rst ByteFill
 
 	pop af
 	ldh [rVBK], a
 
 	ld a, '■'
-	ld bc, vBGMap1 - vBGMap0
+	ld bc, vTilemap1 - vTilemap0
 	hlbgcoord 0, 0
 	jmp ByteFill
 
@@ -295,7 +295,7 @@ LoadMapTimeOfDay:
 	ld a, $1
 	ldh [rVBK], a
 .copy
-	hlbgcoord 0, 0
+	hlbgcoord 0, 0 ; vAttrmap0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
 .row
 	push bc

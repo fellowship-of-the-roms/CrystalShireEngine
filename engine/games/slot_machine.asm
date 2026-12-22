@@ -109,7 +109,7 @@ _SlotMachine:
 	call DelayFrame
 	call DisableLCD
 	hlbgcoord 0, 0
-	ld bc, vBGMap1 - vBGMap0
+	ld bc, vTilemap1 - vTilemap0
 	ld a, ' '
 	rst ByteFill
 	ld b, SCGB_SLOT_MACHINE
@@ -1053,13 +1053,11 @@ ReelAction_InitGolem:
 	ld [wSlotsDelay], a
 ReelAction_WaitGolem:
 	ld a, [wSlotsDelay]
-	cp 2
-	jr z, .two
-	cp 1
+	dec a
 	jr z, .one
-	ret
+	dec a
+	ret nz
 
-.two
 	call Slots_CheckMatchedAllThreeReels
 	jmp Slots_StopReel
 

@@ -164,7 +164,7 @@ RunTradeAnimScript:
 	farcall ClearSpriteAnims
 	call ClearVBank1
 	hlbgcoord 0, 0
-	ld bc, STARTOF(VRAM) + SIZEOF(VRAM) - vBGMap0
+	ld bc, STARTOF(VRAM) + SIZEOF(VRAM) - vTilemap0
 	ld a, ' '
 	rst ByteFill
 	ld hl, TradeGameBoyLZ
@@ -455,7 +455,7 @@ TradeAnim_TubeToPlayer8:
 	call DisableLCD
 	farcall ClearSpriteAnims
 	hlbgcoord 0, 0
-	ld bc, STARTOF(VRAM) + SIZEOF(VRAM) - vBGMap0
+	ld bc, STARTOF(VRAM) + SIZEOF(VRAM) - vTilemap0
 	ld a, ' '
 	rst ByteFill
 	xor a
@@ -563,8 +563,8 @@ TradeAnim_CopyTradeGameBoyTilemap:
 TradeAnim_PlaceTrademonStatsOnTubeAnim:
 	push af
 	call ClearBGPalettes
-	call WaitTop
-	ld a, HIGH(vBGMap1)
+	call FinishBGMapTransfer
+	ld a, HIGH(vTilemap1)
 	ldh [hBGMapAddress + 1], a
 	call ClearTilemap
 	hlcoord 0, 0
@@ -593,14 +593,14 @@ TradeAnim_PlaceTrademonStatsOnTubeAnim:
 	pop af
 	rst ByteFill
 	call WaitBGMap
-	call WaitTop
-	ld a, HIGH(vBGMap0)
+	call FinishBGMapTransfer
+	ld a, HIGH(vTilemap0)
 	ldh [hBGMapAddress + 1], a
 	jmp ClearTilemap
 
 TradeAnim_EnterLinkTube1:
 	call ClearTilemap
-	call WaitTop
+	call FinishBGMapTransfer
 	ld a, $a0
 	ldh [hSCX], a
 	call DelayFrame
@@ -688,8 +688,8 @@ TradeAnim_TextboxScrollStart:
 	jmp TradeAnim_AdvanceScriptPointer
 
 TradeAnim_ScrollOutRight:
-	call WaitTop
-	ld a, HIGH(vBGMap1)
+	call FinishBGMapTransfer
+	ld a, HIGH(vTilemap1)
 	ldh [hBGMapAddress + 1], a
 	call WaitBGMap
 	ld a, $7
@@ -697,8 +697,8 @@ TradeAnim_ScrollOutRight:
 	xor a
 	ldh [hWY], a
 	call DelayFrame
-	call WaitTop
-	ld a, HIGH(vBGMap0)
+	call FinishBGMapTransfer
+	ld a, HIGH(vTilemap0)
 	ldh [hBGMapAddress + 1], a
 	call ClearTilemap
 	jmp TradeAnim_IncrementJumptableIndex
@@ -712,14 +712,14 @@ TradeAnim_ScrollOutRight2:
 	ret
 
 .done
-	ld a, HIGH(vBGMap1)
+	ld a, HIGH(vTilemap1)
 	ldh [hBGMapAddress + 1], a
 	call WaitBGMap
 	ld a, $7
 	ldh [hWX], a
 	ld a, $90
 	ldh [hWY], a
-	ld a, HIGH(vBGMap0)
+	ld a, HIGH(vTilemap0)
 	ldh [hBGMapAddress + 1], a
 	jmp TradeAnim_AdvanceScriptPointer
 
@@ -805,7 +805,7 @@ TradeAnim_ShowFrontpic:
 	ld hl, vTiles2
 	lb bc, 10, $31
 	call Request2bpp
-	call WaitTop
+	call FinishBGMapTransfer
 	call TradeAnim_BlankTilemap
 	hlcoord 7, 2
 	xor a
@@ -882,9 +882,9 @@ ShowOTTrademonStats:
 	jr TrademonStats_WaitBGMap
 
 TrademonStats_MonTemplate:
-	call WaitTop
+	call FinishBGMapTransfer
 	call TradeAnim_BlankTilemap
-	ld a, HIGH(vBGMap1)
+	ld a, HIGH(vTilemap1)
 	ldh [hBGMapAddress + 1], a
 	hlcoord 3, 0
 	lb bc, $6, $d
@@ -900,9 +900,9 @@ TrademonStats_MonTemplate:
 	next "<ID>№.@"
 
 TrademonStats_Egg:
-	call WaitTop
+	call FinishBGMapTransfer
 	call TradeAnim_BlankTilemap
-	ld a, HIGH(vBGMap1)
+	ld a, HIGH(vTilemap1)
 	ldh [hBGMapAddress + 1], a
 	hlcoord 3, 0
 	lb bc, 6, 13
@@ -919,8 +919,8 @@ TrademonStats_Egg:
 
 TrademonStats_WaitBGMap:
 	call WaitBGMap
-	call WaitTop
-	ld a, HIGH(vBGMap0)
+	call FinishBGMapTransfer
+	ld a, HIGH(vTilemap0)
 	ldh [hBGMapAddress + 1], a
 	ret
 
@@ -1175,7 +1175,7 @@ TradeAnim_OTBidsFarewell:
 	text_end
 
 TradeAnim_TakeCareOfText:
-	call WaitTop
+	call FinishBGMapTransfer
 	hlcoord 0, 10
 	ld bc, 8 * SCREEN_WIDTH
 	ld a, ' '

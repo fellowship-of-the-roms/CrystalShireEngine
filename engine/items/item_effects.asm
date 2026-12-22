@@ -769,7 +769,7 @@ VitaminEffect:
 	call GetPartyParamLocation
 
 	ld a, [wBaseStats]
-	cp 1 ; Check for Shedinja
+	dec a ; Check for Shedinja
 	jr z, NoEffectMessage
 
 	ld d, 10
@@ -1691,7 +1691,7 @@ EscapeRopeEffect:
 	call EscapeRopeFunction
 
 	ld a, [wItemEffectSucceeded]
-	cp 1
+	dec a
 	jmp z, UseDisposableItem
 	ret
 
@@ -2204,7 +2204,7 @@ BasementKeyEffect:
 SacredAshEffect:
 	farcall _SacredAsh
 	ld a, [wItemEffectSucceeded]
-	cp $1
+	dec a
 	ret nz
 	jr UseDisposableItem
 

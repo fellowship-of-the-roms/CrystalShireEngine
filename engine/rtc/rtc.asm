@@ -6,7 +6,7 @@ StopRTC: ; unreferenced
 	ldh [hSRAMBank], a
 	ld [rRAMB], a
 	ld a, [rRTCREG]
-	set B_RAMB_RTC_DH_HALT, a
+	set B_RTCREG_DH_HALT, a
 	ld [rRTCREG], a
 	jmp CloseSRAM
 
@@ -18,7 +18,7 @@ StartRTC:
 	ldh [hSRAMBank], a
 	ld [rRAMB], a
 	ld a, [rRTCREG]
-	res B_RAMB_RTC_DH_HALT, a
+	res B_RTCREG_DH_HALT, a
 	ld [rRTCREG], a
 	jmp CloseSRAM
 
@@ -76,7 +76,7 @@ SaveRTC:
 	ld a, RAMB_RTC_DH
 	ldh [hSRAMBank], a
 	ld [rRAMB], a
-	res B_RAMB_RTC_DH_CARRY, [hl]
+	res B_RTCREG_DH_CARRY, [hl]
 	ld a, BANK(sRTCStatusFlags)
 	ldh [hSRAMBank], a
 	ld [rRAMB], a
@@ -93,9 +93,9 @@ StartClock::
 
 _FixDays:
 	ld hl, hRTCDayHi
-	bit B_RAMB_RTC_DH_CARRY, [hl]
+	bit B_RTCREG_DH_CARRY, [hl]
 	jr nz, .reset_rtc
-	bit B_RAMB_RTC_DH_HALT, [hl]
+	bit B_RTCREG_DH_HALT, [hl]
 	jr nz, .reset_rtc
 	xor a
 	ret
@@ -165,7 +165,7 @@ _InitTime::
 	sbc [hl]
 	dec hl
 	jr nc, .okay_days
-	add 140
+	add RTC_DAY_CYCLE
 	ld c, 7
 	call SimpleDivide
 

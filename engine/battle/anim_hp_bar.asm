@@ -43,7 +43,7 @@ _AnimateHPBar:
 	ld a, e
 	; because HP bar calculations are doubled for 60 to 30fps conversion,
 	; the last pixel is set to 2px/2, not 1px/2
-	cp 1
+	cp 1 ; no-optimize a == 1 (keep the pixel count)
 	jr nz, .ok
 	inc a
 .ok
@@ -61,7 +61,7 @@ _AnimateHPBar:
 	rl b
 	call ComputeHPBarPixels
 	ld a, e
-	cp 1
+	cp 1 ; no-optimize a == 1 (keep the pixel count)
 	jr nz, .ok2
 	inc a
 .ok2
@@ -233,7 +233,7 @@ HPBarAnim_BGMapUpdate:
 	ld a, b
 	ldh [hBGMapHalf], a
 	ld a, c
-	hlbgcoord 12, 2, vBGMap2
+	hlbgcoord 12, 2, vAttrmap0
 	ld bc, TILEMAP_WIDTH * 2
 	rst AddNTimes
 	ld a, [wCurHPAnimPal]

@@ -52,7 +52,7 @@ NamingScreen:
 	ldh [rLCDC], a
 	call .GetNamingScreenSetup
 	call WaitBGMap
-	call WaitTop
+	call FinishBGMapTransfer
 	call SetDefaultBGPAndOBP
 	jmp NamingScreen_InitNameEntry
 
@@ -272,7 +272,7 @@ NamingScreen_IsTargetBox:
 	ret
 
 NamingScreen_InitText:
-	call WaitTop
+	call FinishBGMapTransfer
 	hlcoord 0, 0
 	ld bc, SCREEN_AREA
 	ld a, NAMINGSCREEN_BORDER
@@ -425,11 +425,11 @@ NamingScreenJoypadLoop:
 
 .a
 	call .GetCursorPosition
-	cp $1
+	dec a
 	jr z, .select
-	cp $2
+	dec a
 	jr z, .b
-	cp $3
+	dec a
 	jr z, .end
 	call NamingScreen_GetLastCharacter
 	call NamingScreen_TryAddCharacter
@@ -618,11 +618,10 @@ NamingScreen_AnimateCursor:
 	ret
 
 .target_left
-	cp $1
-	jr nz, .no_wrap_target_right
-	ld a, $4
-.no_wrap_target_right
 	dec a
+	jr nz, .no_wrap_target_right
+	ld a, $3
+.no_wrap_target_right
 	dec a
 	ld e, a
 	add a
@@ -939,7 +938,7 @@ _ComposeMailMessage:
 	ld b, SCGB_DIPLOMA
 	call GetSGBLayout
 	call WaitBGMap
-	call WaitTop
+	call FinishBGMapTransfer
 	ld a, %11100100
 	call DmgToCgbBGPals
 	ld a, %11100100
@@ -963,7 +962,7 @@ INCBIN "gfx/naming_screen/mail.2bpp"
 	ret
 
 .InitCharset:
-	call WaitTop
+	call FinishBGMapTransfer
 	hlcoord 0, 0
 	ld bc, 6 * SCREEN_WIDTH
 	ld a, NAMINGSCREEN_BORDER
@@ -1076,11 +1075,11 @@ INCBIN "gfx/naming_screen/mail.2bpp"
 
 .a
 	call NamingScreen_PressedA_GetCursorCommand
-	cp $1
+	dec a
 	jr z, .select
-	cp $2
+	dec a
 	jr z, .b
-	cp $3
+	dec a
 	jr z, .finished
 	call NamingScreen_GetLastCharacter
 	call MailComposition_TryAddLastCharacter
@@ -1242,11 +1241,10 @@ ComposeMail_AnimateCursor:
 	ret
 
 .caps_del_done_left
-	cp $1
-	jr nz, .wrap_around_command_left
-	ld a, $4
-.wrap_around_command_left
 	dec a
+	jr nz, .wrap_around_command_left
+	ld a, $3
+.wrap_around_command_left
 	dec a
 	ld e, a
 	add a

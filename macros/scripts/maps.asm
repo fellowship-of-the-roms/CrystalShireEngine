@@ -39,11 +39,17 @@ MACRO def_callbacks
 	REDEF _NUM_CALLBACKS EQUS "_NUM_CALLBACKS_\@"
 	db {_NUM_CALLBACKS}
 	DEF {_NUM_CALLBACKS} = 0
+	for x, 1, NUM_MAPCALLBACK_TYPES + 1
+		DEF map_callback_{d:x} = 0
+	endr
 ENDM
 
 MACRO callback
 ;\1: type: a MAPCALLBACK_* constant
 ;\2: script pointer
+	DEF x = \1
+	assert !map_callback_{d:x}, "Already defined a `callback \1` for this map"
+	DEF map_callback_{d:x} = 1
 	dbw \1, \2
 	DEF {_NUM_CALLBACKS} += 1
 ENDM
@@ -100,6 +106,8 @@ ENDM
 
 MACRO def_object_events
 	REDEF _NUM_OBJECT_EVENTS EQUS "_NUM_OBJECT_EVENTS_\@"
+	assert {_NUM_OBJECT_EVENTS} <= NUM_OBJECTS, \
+		"Too many `object_event`s in this map (max {d:NUM_OBJECTS})"
 	db {_NUM_OBJECT_EVENTS}
 	DEF {_NUM_OBJECT_EVENTS} = 0
 ENDM

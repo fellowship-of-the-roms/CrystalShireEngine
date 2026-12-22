@@ -198,15 +198,15 @@ Function17d405:
 	ld a, $1
 	ldh [rVBK], a
 	ld hl, PokemonNewsGFX
-	ld de, vTiles1
+	ld de, vTiles4
 	ld bc, $48 tiles
 	rst CopyBytes
 	xor a
-	ld hl, vTiles2 tile $7f
+	ld hl, vTiles5 tile $7f
 	ld bc, 1 tiles
 	rst ByteFill
 	ld hl, wc608
-	ld de, vTiles0 tile $ee
+	ld de, vTiles3 tile $ee
 	ld bc, 1 tiles
 	rst CopyBytes
 	xor a
@@ -626,7 +626,7 @@ Function17db2d:
 
 Function17db56:
 	ld a, [wcd30]
-	cp $1
+	dec a
 	jr z, .asm_17db74
 	call Function17e566
 	ld hl, wcd30
@@ -776,7 +776,7 @@ Function17dc1f:
 	pop af
 	ldh [rWBK], a
 	ld a, [wMenuCursorY]
-	cp $1
+	dec a
 	jr nz, .asm_17dc85
 	ld hl, wc68a
 	ld a, [hli]

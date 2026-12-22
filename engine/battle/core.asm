@@ -1492,7 +1492,7 @@ HandleFutureSight:
 	ret z
 	dec a
 	ld [hl], a
-	cp $1
+	dec a
 	ret nz
 
 	ld hl, BattleText_TargetWasHitByFutureSight
@@ -1687,7 +1687,7 @@ HandleScreens:
 
 HandleWeather:
 	ld a, [wBattleWeather]
-	cp WEATHER_NONE
+	and a ; WEATHER_NONE
 	ret z
 
 	ld hl, wWeatherCount
@@ -1697,7 +1697,7 @@ HandleWeather:
 ; ended
 	ld hl, .WeatherEndedMessages
 	call .PrintWeatherMessage
-	xor a
+	xor a ; WEATHER_NONE
 	ld [wBattleWeather], a
 	ret
 
@@ -1706,7 +1706,6 @@ HandleWeather:
 	call .PrintWeatherMessage
 	call .PlayWeatherAnimation
 
-;check_sandstorm
 	ld a, [wBattleWeather]
 	cp WEATHER_SANDSTORM
 	jr nz, .check_hail
@@ -1761,7 +1760,6 @@ HandleWeather:
 	jmp StdBattleTextbox
 
 .check_hail
-	ld a, [wBattleWeather]
 	cp WEATHER_HAIL
 	ret nz
 
@@ -1804,13 +1802,11 @@ HandleWeather:
 	call SubtractHPFromUser
 
 	ld hl, PeltedByHailText
-	jp StdBattleTextbox
-
+	jmp StdBattleTextbox
 
 .PlayWeatherAnimation:
-	xor a ; uses one byte of ROM, compared to two for "ld a, 1"
-	ld [wBattleAfterAnim], a
 	call SetPlayerTurn
+	ld [wBattleAfterAnim], a
 	ld hl, .WeatherAnimations
 	ld a, [wBattleWeather]
 	dec a
@@ -1824,10 +1820,12 @@ HandleWeather:
 	jmp Call_PlayBattleAnim
 
 .WeatherAnimations:
+	table_width 2
 	dw RAIN_DANCE
 	dw SUNNY_DAY
 	dw SANDSTORM
 	dw HAIL
+	assert_table_length NUM_WEATHERS
 
 .PrintWeatherMessage:
 	ld a, [wBattleWeather]
@@ -1843,17 +1841,21 @@ HandleWeather:
 
 .WeatherMessages:
 ; entries correspond to WEATHER_* constants
+	table_width 2
 	dw BattleText_RainContinuesToFall
 	dw BattleText_TheSunlightIsStrong
 	dw BattleText_TheSandstormRages
 	dw BattleText_HailContinuesToFall
+	assert_table_length NUM_WEATHERS
 
 .WeatherEndedMessages:
 ; entries correspond to WEATHER_* constants
+	table_width 2
 	dw BattleText_TheRainStopped
 	dw BattleText_TheSunlightFaded
 	dw BattleText_TheSandstormSubsided
 	dw BattleText_TheHailStopped
+	assert_table_length NUM_WEATHERS
 
 SubtractHPFromTarget:
 	call SubtractHP
@@ -2710,7 +2712,7 @@ AskUseNextPokemon:
 
 .pressed_b
 	ld a, [wMenuCursorY]
-	cp $1 ; YES
+	dec a ; YES
 	jr z, .loop
 	ld hl, wPartyMon1Speed
 	ld de, wEnemyMonSpeed
@@ -2993,7 +2995,7 @@ MonFaintedAnimation:
 	dec b
 	jr nz, .InnerLoop
 
-	ld bc, 20
+	ld bc, SCREEN_WIDTH
 	add hl, bc
 	ld de, .Spaces
 	rst PlaceString
@@ -3550,13 +3552,13 @@ ShowSetEnemyMonAndSendOutAnimation:
 	jr nc, AnimateSubOnEntry
 
 	ld hl, BattleAnimCmd_RaiseSub
-	jp GetEnemyMonFrontpic_DoAnim
+	jmp GetEnemyMonFrontpic_DoAnim
 
 AnimateSubOnEntry:
-	ld a, 2 
+	ld a, 2
 	ld [wBattleAnimParam], a
 	ld de, SUBSTITUTE
-	jp Call_PlayBattleAnim
+	jmp Call_PlayBattleAnim
 
 NewEnemyMonStatus:
 	xor a
@@ -4035,10 +4037,10 @@ SendOutPlayerMon:
 	ret z
 
 	farcall CheckBattleScene
-	jp nc, AnimateSubOnEntry
+	jmp nc, AnimateSubOnEntry
 
 	ld hl, BattleAnimCmd_RaiseSub
-	jp GetBattleMonBackpic_DoAnim
+	jmp GetBattleMonBackpic_DoAnim
 
 NewBattleMonStatus:
 	xor a
@@ -4805,13 +4807,13 @@ BattleMenu:
 	ld a, $1
 	ldh [hBGMapMode], a
 	ld a, [wBattleMenuCursorPosition]
-	cp $1
+	dec a
 	jr z, BattleMenu_Fight
-	cp $3
-	jr z, BattleMenu_Pack
-	cp $2
+	dec a
 	jmp z, BattleMenu_PKMN
-	cp $4
+	dec a
+	jr z, BattleMenu_Pack
+	dec a
 	jmp z, BattleMenu_Run
 	jr .loop
 
@@ -4939,11 +4941,11 @@ BattleMenuPKMN_Loop:
 	jr c, BattleMenuPKMN_Loop ; .PressedB
 	call PlaceHollowCursor
 	ld a, [wMenuCursorY]
-	cp $1 ; SWITCH
+	dec a ; SWITCH
 	jr z, TryPlayerSwitch
-	cp $2 ; STATS
+	dec a ; STATS
 	jr z, .Stats
-	cp $3 ; CANCEL
+	dec a ; CANCEL
 	jr z, .Cancel
 	jr .loop
 
@@ -5227,7 +5229,7 @@ MoveSelectionScreen:
 	ld a, b
 	ld [w2DMenuCursorInitX], a
 	ld a, [wMoveSelectionMenuType]
-	cp $1
+	cp $1 ; no-optimize a == 1 (also the initial cursor row)
 	jr z, .skip_inc
 	ld a, [wCurMoveNum]
 	inc a
@@ -8045,11 +8047,11 @@ BattleIntro:
 	ld b, SCGB_BATTLE_GRAYSCALE
 	call GetSGBLayout
 	ld hl, rLCDC
-	res B_LCDC_WIN_MAP, [hl] ; select vBGMap0/vBGMap2
+	res B_LCDC_WIN_MAP, [hl] ; select vTilemap0/vAttrmap0
 	call InitBattleDisplay
 	call BattleStartMessage
 	ld hl, rLCDC
-	set B_LCDC_WIN_MAP, [hl] ; select vBGMap1/vBGMap3
+	set B_LCDC_WIN_MAP, [hl] ; select vTilemap1/vAttrmap1
 	xor a
 	ldh [hBGMapMode], a
 	call EmptyBattleTextbox
@@ -8090,7 +8092,7 @@ BackUpBGMap2:
 	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	ld hl, wDecompressScratch
-	ld bc, $40 tiles ; vBGMap3 - vBGMap2
+	ld bc, $40 tiles ; vAttrmap1 - vAttrmap0
 	ld a, $2
 	rst ByteFill
 	ldh a, [rVBK]
@@ -8098,7 +8100,7 @@ BackUpBGMap2:
 	ld a, $1
 	ldh [rVBK], a
 	ld de, wDecompressScratch
-	hlbgcoord 0, 0 ; vBGMap2
+	hlbgcoord 0, 0 ; vAttrmap0
 	lb bc, BANK(BackUpBGMap2), $40
 	call Request2bpp
 	pop af
@@ -8401,7 +8403,7 @@ ReadAndPrintLinkBattleRecord:
 	pop hl
 	rst PlaceString
 	pop hl
-	ld de, 26
+	ld de, SCREEN_WIDTH + 6
 	add hl, de
 	push hl
 	ld de, wLinkBattleRecordWins

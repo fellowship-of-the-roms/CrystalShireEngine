@@ -1,5 +1,5 @@
 MoveNames::
-	list_start
+	list_start MOVE_NAME_LENGTH - 1
 	; Gen 1
 	li "POUND"
 	li "KARATE CHOP"

@@ -31,8 +31,8 @@ DEF LZ_LEN EQU %00011111 ; length n   (bits 0-4)
 ; Commands:
 
 DEF LZ_DATA          EQU 0 << 5 ; Read literal data for n bytes.
-DEF LZ_REPEAT        EQU 1 << 5 ; Write the same byte for n bytes.
-DEF LZ_ALTERNATE     EQU 2 << 5 ; Alternate two bytes for n bytes.
+DEF LZ_REPEAT        EQU 1 << 5 ; Write a seed byte, then repeat it for n bytes.
+DEF LZ_ALTERNATE     EQU 2 << 5 ; Write two seed bytes, then alternate them for n bytes.
 DEF LZ_ZERO          EQU 3 << 5 ; Write 0 for n bytes.
 
 ; Another class of commands reuses data from the decompressed output.
@@ -48,21 +48,21 @@ DEF LZ_COPY_FLIPPED  EQU 5 << 5 ; Repeat n bitflipped bytes.
 DEF LZ_COPY_REVERSED EQU 6 << 5 ; Repeat n bytes in reverse.
 
 ; If the value in the count needs to be larger than 5 bits,
-; LZ_LONG can be used to expand the count to 10 bits.
+; LZ_LONG can be used to expand the count to 9 bits.
 DEF LZ_LONG          EQU 7 << 5
 
 ; A new control command is read in bits 2-4.
-; The top two bits of the length are bits 0-1.
+; Bit 0 contains the high bit of the count. Bit 1 must be clear.
 ; Another byte is read containing the bottom 8 bits.
 DEF LZ_LONG_CMD      EQU %00011100
-DEF LZ_LONG_HI       EQU %00000011
+DEF LZ_LONG_HI       EQU %00000001
 
 ; In other words, the structure of the command becomes
-; 111xxxyy yyyyyyyy
+; 111xxx0y yyyyyyyy
 ; x: the new control command
-; y: the length
+; y: the count (n - 1)
 
-; For more information, refer to the code below and in extras/gfx.py.
+; See also tools/lzcompress.c.
 
 	; Swap de and hl for speed
 	call SwapHLDE

@@ -1,4 +1,5 @@
-; Far calls to another bank
+; Unlike vanilla, farcall passes the bank and address inline after rst FarCall.
+; The callee receives the caller's registers intact.
 
 MACRO anonbankpush
 	call AnonBankPush

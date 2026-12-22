@@ -16,6 +16,12 @@ CheckRegisteredItem:
 	ld a, [wWhichRegisteredItem]
 	and a
 	jr z, .NoRegisteredItem
+	ld d, a
+	ld a, [wRegisteredItem]
+	call GetItemIndexFromID
+	ld b, h
+	ld c, l
+	ld a, d
 	and REGISTERED_POCKET
 	rlca
 	rlca
@@ -23,14 +29,19 @@ CheckRegisteredItem:
 	jmp JumpTable
 
 .Pockets:
-; entries correspond to *_POCKET constants
+; Only the low two bits of wCurPocket fit in the saved registration.
 	dw .CheckItem
 	dw .CheckBall
 	dw .CheckKeyItem
 	dw .CheckTMHM
-	dw .CheckBerry
 
 .CheckItem:
+	; Berries share the item pocket's saved bits but store only the low byte.
+	assert (BERRY_POCKET & (REGISTERED_POCKET >> 6)) == ITEM_POCKET
+	ld a, b
+	cp HIGH(FIRST_BERRY_ITEM)
+	ld hl, wNumBerries
+	jr z, .CheckLowByte
 	ld hl, wNumItems
 	call .CheckRegisteredNo
 	jr c, .NoRegisteredItem
@@ -39,41 +50,46 @@ CheckRegisteredItem:
 	ld d, 0
 	add hl, de
 	add hl, de
-	call .IsSameItem
-	jr c, .NoRegisteredItem
-	and a
-	ret
+	add hl, de ; item entries: index high byte, index low byte, quantity
+	ld a, [hli]
+	cp b
+	jr nz, .NoRegisteredItem
+	jr .CheckIndexLow
 
 .CheckKeyItem:
-	ld a, [wRegisteredItem]
-	call GetItemIndexFromID
-	ld a, l
+	ld a, b
+	cp HIGH(FIRST_KEY_ITEM)
+	jr nz, .NoRegisteredItem
+	ld a, c
 	ld hl, wKeyItems
 	ld de, 1
 	call IsInArray
 	jr nc, .NoRegisteredItem
-	ld a, [wRegisteredItem]
-	ld [wCurItem], a
-	and a
-	ret
+	jr .RegisteredItemFound
 
 .CheckBall:
+	ld a, b
+	cp HIGH(FIRST_BALL_ITEM)
+	jr nz, .NoRegisteredItem
 	ld hl, wNumBalls
-.StandardCheck:
+.CheckLowByte:
 	call .CheckRegisteredNo
-	jr nc, .NoRegisteredItem
+	jr c, .NoRegisteredItem
 	inc hl
 	ld e, a
 	ld d, 0
 	add hl, de
 	add hl, de
-	call .IsSameItem
-	jr c, .NoRegisteredItem
-	ret
+.CheckIndexLow:
+	ld a, [hl]
+	cp c
+	jr nz, .NoRegisteredItem
 
-.CheckBerry:
-	ld hl, wNumBerries
-	jr .StandardCheck
+.RegisteredItemFound:
+	ld a, [wRegisteredItem]
+	ld [wCurItem], a
+	and a
+	ret
 
 .CheckTMHM:
 ; fallthrough
@@ -95,18 +111,6 @@ CheckRegisteredItem:
 	ret
 
 .NotEnoughItems:
-	scf
-	ret
-
-.IsSameItem:
-	ld a, [wRegisteredItem]
-	cp [hl]
-	jr nz, .NotSameItem
-	ld [wCurItem], a
-	and a
-	ret
-
-.NotSameItem:
 	scf
 	ret
 
@@ -157,7 +161,7 @@ UseRegisteredItem:
 	xor a
 	ld [wUsingItemWithSelect], a
 	ld a, [wItemEffectSucceeded]
-	cp 1
+	dec a
 	jr nz, ._cantuse
 	scf
 	ld a, HMENURETURN_SCRIPT

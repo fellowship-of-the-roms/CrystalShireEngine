@@ -68,7 +68,7 @@ DoBattleTransition:
 	farcall ReanchorBGMap_NoOAMUpdate
 	call UpdateSprites
 	call DelayFrame
-	call .NonMobile_LoadPokeballTiles
+	call .NonMobile_LoadBattleTransitionTiles
 	call BattleStart_CopyTilemapAtOnce
 	ld a, SCREEN_HEIGHT_PX
 	ldh [hWY], a
@@ -82,17 +82,17 @@ DoBattleTransition:
 	ld [hl], a
 	jmp WipeLYOverrides
 
-.NonMobile_LoadPokeballTiles:
-	call LoadTrainerBattlePokeballTiles
+.NonMobile_LoadBattleTransitionTiles:
+	call LoadBattleTransitionGFX
 	hlbgcoord 0, 0
-	jr ConvertTrainerBattlePokeballTilesTo2bpp
+	jr InitBattleTransitionBGMap
 
-LoadTrainerBattlePokeballTiles:
+LoadBattleTransitionGFX:
 ; Load the tiles used in the Pokeball Graphic that fills the screen
 ; at the start of every Trainer battle.
-	ld de, TrainerBattlePokeballTiles
+	ld de, BattleTransitionTiles
 	ld hl, vTiles0 tile BATTLETRANSITION_SQUARE
-	lb bc, BANK(TrainerBattlePokeballTiles), 2
+	lb bc, BANK(BattleTransitionTiles), 2
 	call Request2bpp
 
 	ldh a, [rVBK]
@@ -100,42 +100,43 @@ LoadTrainerBattlePokeballTiles:
 	ld a, $1
 	ldh [rVBK], a
 
-	ld de, TrainerBattlePokeballTiles
+	ld de, BattleTransitionTiles
 	ld hl, vTiles3 tile BATTLETRANSITION_SQUARE
-	lb bc, BANK(TrainerBattlePokeballTiles), 2
+	lb bc, BANK(BattleTransitionTiles), 2
 	call Request2bpp
 
 	pop af
 	ldh [rVBK], a
 	ret
 
-ConvertTrainerBattlePokeballTilesTo2bpp:
+InitBattleTransitionBGMap:
 	ldh a, [rWBK]
 	push af
 	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	push hl
 	ld hl, wDecompressScratch
-	ld bc, $28 tiles
+	ld bc, TILEMAP_WIDTH * (TILEMAP_HEIGHT - 12)
 
 .loop
-	ld a, -1
-	ld [hli],a
+	ld a, BATTLETRANSITION_BLACK
+	ld [hli], a
 	dec bc
 	ld a, c
 	or b
 	jr nz, .loop
 
+; fill visible area of BGMap0 with BATTLETRANSITION_BLACK
 	pop hl
 	ld de, wDecompressScratch
-	lb bc, BANK(@), $28
+	lb bc, BANK(@), TILEMAP_WIDTH * (TILEMAP_HEIGHT - 12) / TILE_SIZE
 	call Request2bpp
 	pop af
 	ldh [rWBK], a
 	ret
 
-TrainerBattlePokeballTiles:
-INCBIN "gfx/overworld/trainer_battle_pokeball_tiles.2bpp"
+BattleTransitionTiles:
+INCBIN "gfx/overworld/battle_transition_tiles.2bpp"
 
 BattleTransitionJumptable:
 	jumptable .Jumptable, wJumptableIndex
@@ -287,7 +288,7 @@ StartTrainerBattle_Flash:
 	ld hl, .pals
 	add hl, de
 	ld a, [hl]
-	cp %00000001
+	cp %00000001 ; no-optimize a == 1 (keep the palette)
 	jr z, .done
 	ld [wBGP], a
 	call DmgToCgbBGPals

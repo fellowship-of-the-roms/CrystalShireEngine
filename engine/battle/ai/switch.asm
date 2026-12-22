@@ -33,9 +33,9 @@ CheckPlayerMoveTypeMatchups:
 
 ; not very effective
 	ld a, e
-	cp 1 ; 0.1
-	jr nc, .next
-	ld e, 1
+	and a
+	jr nz, .next
+	inc e
 	jr .next
 
 .neutral
@@ -163,7 +163,7 @@ CheckAbleToSwitch:
 	jr z, .no_perish
 
 	ld a, [wEnemyPerishCount]
-	cp 1
+	dec a
 	jr nz, .no_perish
 
 	; Perish count is 1
@@ -226,7 +226,7 @@ CheckAbleToSwitch:
 
 	call CheckPlayerMoveTypeMatchups
 	ld a, [wEnemyAISwitchScore]
-	cp 10
+	cp BASE_AI_SWITCH_SCORE
 	ret nc
 
 	ld a, b
@@ -238,7 +238,7 @@ CheckAbleToSwitch:
 	ld c, $10
 	call CheckPlayerMoveTypeMatchups
 	ld a, [wEnemyAISwitchScore]
-	cp 10
+	cp BASE_AI_SWITCH_SCORE
 	jr nc, .okay
 	ld c, $20
 
@@ -251,7 +251,7 @@ CheckAbleToSwitch:
 .no_last_counter_move
 	call CheckPlayerMoveTypeMatchups
 	ld a, [wEnemyAISwitchScore]
-	cp 10
+	cp BASE_AI_SWITCH_SCORE
 	ret nc
 
 	call FindAliveEnemyMons
@@ -441,7 +441,7 @@ FindEnemyMonsWithASuperEffectiveMove:
 
 	; if immune or not very effective: continue
 	ld a, [wTypeMatchup]
-	cp 10
+	cp EFFECTIVE
 	jr c, .nope
 
 	; if neutral: load 1 and continue
@@ -468,7 +468,7 @@ FindEnemyMonsWithASuperEffectiveMove:
 	pop hl
 	cp 2
 	jr z, .done2 ; at least one move is super-effective
-	cp 1
+	dec a
 	jr nz, .next ; no move does more than half damage
 
 	; encourage this pokemon
@@ -532,7 +532,7 @@ FindEnemyMonsThatResistPlayer:
 	ld hl, wBaseType
 	call CheckTypeMatchup
 	ld a, [wTypeMatchup]
-	cp 10 + 1
+	cp EFFECTIVE + 1
 	jr nc, .dont_choose_mon
 	ld a, [wBattleMonType2]
 
@@ -576,21 +576,18 @@ FindEnemyMonsWithAtLeastQuarterMaxHP:
 	ld a, [hli]
 	ld b, a
 	ld a, [hli]
-	ld c, a
+	; Compare 4 * current HP (b:a) with max HP, including exact quarters.
+	add a
+	rl b
+	add a
+	rl b
 	inc hl
-; hl = MaxHP + 1
-; bc = [CurHP] * 4
-	srl c
-	rl b
-	srl c
-	rl b
-; if bc >= [hl], encourage
-	ld a, [hld]
-	cp c
-	ld a, [hl]
-	sbc b
+	sub [hl]
+	dec hl
+	ld a, b
+	sbc [hl]
 	pop bc
-	jr nc, .next
+	jr c, .next
 
 	ld a, b
 	or c

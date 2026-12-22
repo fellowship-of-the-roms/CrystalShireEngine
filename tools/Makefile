@@ -1,13 +1,13 @@
 .PHONY: all clean
 
 CC := gcc
-CFLAGS := -O3 -flto -std=c17 -Wall -Wextra -pedantic
+CFLAGS := -O3 -std=c17 -Wall -Wextra -pedantic
 
 tools := \
 	gbcpal \
 	bankends \
 	gfx \
-	lzcomp \
+	lzcompress \
 	make_patch \
 	png_dimensions \
 	pokemon_animation \
@@ -19,17 +19,13 @@ all: $(tools)
 	@:
 
 clean:
-	$(RM) $(tools)
-
-lzcomp: CFLAGS += -Wno-strict-overflow -Wno-sign-compare
-lzcomp: $(wildcard lz/*.c) $(wildcard lz/*.h)
-	$(CC) $(CFLAGS) -o $@ lz/*.c
+	$(RM) $(tools) parsemap.o
 
 bankends: bankends.c parsemap.o
 	$(CC) $(CFLAGS) -o $@ $^
 
 parsemap.o: parsemap.c parsemap.h
-	$(CC) $(CFLAGS) -c $^
+	$(CC) $(CFLAGS) -c -o $@ $<
 
 %: %.c common.h
 	$(CC) $(CFLAGS) -o $@ $<

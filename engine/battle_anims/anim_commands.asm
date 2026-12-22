@@ -137,16 +137,16 @@ RunBattleAnimScript:
 
 BattleAnimClearHud:
 	call DelayFrame
-	call WaitTop
+	call FinishBGMapTransfer
 	call ClearActorHud
 	ld a, $1
 	ldh [hBGMapMode], a
 	call Delay3
-	jmp WaitTop
+	jmp FinishBGMapTransfer
 
 BattleAnimRestoreHuds:
 	call DelayFrame
-	call WaitTop
+	call FinishBGMapTransfer
 
 	ldh a, [rWBK]
 	push af
@@ -162,7 +162,7 @@ BattleAnimRestoreHuds:
 	ld a, $1
 	ldh [hBGMapMode], a
 	call Delay3
-	jmp WaitTop
+	jmp FinishBGMapTransfer
 
 BattleAnimRequestPals:
 	ldh a, [hCGB]
@@ -1417,7 +1417,7 @@ BattleAnim_RevertPals:
 	bit BATTLEANIM_KEEPSPRITES_F, a
 	ret nz
 
-	call WaitTop
+	call FinishBGMapTransfer
 	ld a, %11100100
 	ld [wBGP], a
 	ld [wOBP0], a
