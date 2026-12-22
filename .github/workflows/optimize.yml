@@ -17,7 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          # A multi-commit push can put github.event.before beyond HEAD's parents.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
