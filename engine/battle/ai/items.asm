@@ -504,10 +504,8 @@ AIUsedItemSound:
 EnemyUsedFullHeal:
 	call AIUsedItemSound
 	call AI_HealStatus
-	push hl
 	ld hl, FULL_HEAL
 	call GetItemIDFromIndex
-	pop hl
 	jmp PrintText_UsedItemOn_AND_AIUpdateHUD
 
 EnemyUsedMaxPotion:
@@ -520,10 +518,8 @@ EnemyUsedMaxPotion:
 
 EnemyUsedFullRestore:
 	call AI_HealStatus
-	push hl
 	ld hl, FULL_RESTORE
 	call GetItemIDFromIndex
-	pop hl
 	ld [wCurEnemyItem], a
 	; fallthrough
 
@@ -701,7 +697,6 @@ AI_HealStatus:
 	rst AddNTimes
 	xor a
 	ld [hl], a
-	ld [wEnemyMonStatus], a
 	ld [wEnemyConfuseCount], a
 	ld hl, wEnemySubStatus3
 	res SUBSTATUS_CONFUSED, [hl]
@@ -709,7 +704,13 @@ AI_HealStatus:
 	res SUBSTATUS_NIGHTMARE, [hl]
 	ld hl, wEnemySubStatus5
 	res SUBSTATUS_TOXIC, [hl]
-	ret
+	; Restore Attack or Speed from the original stats and current stages.
+	ld hl, wEnemyMonStatus
+	ld a, [hl]
+	ld [hl], 0
+	and (1 << BRN) | (1 << PAR)
+	ret z
+	farjp CalcEnemyStats
 
 EnemyUsedXAccuracy:
 	call AIUsedItemSound

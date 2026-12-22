@@ -333,20 +333,25 @@ PokeBallEffect:
 	and a
 	jr z, .okay_1
 
-	srl d
-	rr e
+	; Keep the usual division by four, then halve both terms together
+	; until 3 * max HP fits in the one-byte divisor.
 	srl d
 	rr e
 	srl b
 	rr c
+.scale_hp
+	srl d
+	rr e
 	srl b
 	rr c
+	ld a, d
+	and a
+	jr nz, .scale_hp
 
-	; BUG: Catch rate formula breaks for Pokémon with max HP > 341 (see docs/bugs_and_glitches.md)
 	ld a, c
 	and a
 	jr nz, .okay_1
-	ld c, $1
+	inc c
 .okay_1
 	ld b, e
 

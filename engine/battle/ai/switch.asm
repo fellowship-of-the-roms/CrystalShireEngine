@@ -576,22 +576,18 @@ FindEnemyMonsWithAtLeastQuarterMaxHP:
 	ld a, [hli]
 	ld b, a
 	ld a, [hli]
-	ld c, a
+	; Compare 4 * current HP (b:a) with max HP, including exact quarters.
+	add a
+	rl b
+	add a
+	rl b
 	inc hl
-; hl = MaxHP + 1
-; bc = [CurHP] * 4
-; BUG: AI incorrectly checks if a Pokémon has at least a quarter of its max HP (see docs/bugs_and_glitches.md)
-	srl c
-	rl b
-	srl c
-	rl b
-; if bc >= [hl], encourage
-	ld a, [hld]
-	cp c
-	ld a, [hl]
-	sbc b
+	sub [hl]
+	dec hl
+	ld a, b
+	sbc [hl]
 	pop bc
-	jr nc, .next
+	jr c, .next
 
 	ld a, b
 	or c

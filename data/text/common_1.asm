@@ -927,14 +927,14 @@ _BuenaRadioMidnightText8::
 	line "you by DJ BUENA!"
 	done
 
-; BUG: Buena's midnight sign-off overwrites the previous radio line (see docs/bugs_and_glitches.md)
-
 _BuenaRadioMidnightText9::
-	text "I'm outta here!"
+	text_start
+	line "I'm outta here!"
 	done
 
 _BuenaRadioMidnightText10::
-	text "…"
+	text_start
+	line "…"
 	done
 
 _BuenaOffTheAirText::
