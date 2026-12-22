@@ -1498,7 +1498,7 @@ HandleFutureSight:
 	ret z
 	dec a
 	ld [hl], a
-	cp $1
+	dec a
 	ret nz
 
 	ld hl, BattleText_TargetWasHitByFutureSight
@@ -2681,7 +2681,7 @@ AskUseNextPokemon:
 
 .pressed_b
 	ld a, [wMenuCursorY]
-	cp $1 ; YES
+	dec a ; YES
 	jr z, .loop
 	ld hl, wPartyMon1Speed
 	ld de, wEnemyMonSpeed
@@ -4783,13 +4783,13 @@ BattleMenu:
 	ld a, $1
 	ldh [hBGMapMode], a
 	ld a, [wBattleMenuCursorPosition]
-	cp $1
+	dec a
 	jr z, BattleMenu_Fight
-	cp $3
-	jr z, BattleMenu_Pack
-	cp $2
+	dec a
 	jmp z, BattleMenu_PKMN
-	cp $4
+	dec a
+	jr z, BattleMenu_Pack
+	dec a
 	jmp z, BattleMenu_Run
 	jr .loop
 
@@ -4917,11 +4917,11 @@ BattleMenuPKMN_Loop:
 	jr c, BattleMenuPKMN_Loop ; .PressedB
 	call PlaceHollowCursor
 	ld a, [wMenuCursorY]
-	cp $1 ; SWITCH
+	dec a ; SWITCH
 	jr z, TryPlayerSwitch
-	cp $2 ; STATS
+	dec a ; STATS
 	jr z, .Stats
-	cp $3 ; CANCEL
+	dec a ; CANCEL
 	jr z, .Cancel
 	jr .loop
 
@@ -5205,7 +5205,7 @@ MoveSelectionScreen:
 	ld a, b
 	ld [w2DMenuCursorInitX], a
 	ld a, [wMoveSelectionMenuType]
-	cp $1
+	cp $1 ; no-optimize a == 1 (also the initial cursor row)
 	jr z, .skip_inc
 	ld a, [wCurMoveNum]
 	inc a

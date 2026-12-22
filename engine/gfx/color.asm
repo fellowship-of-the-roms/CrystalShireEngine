@@ -169,9 +169,9 @@ ApplyHPBarPals:
 	ld a, [wWhichHPBar]
 	and a
 	jr z, .Enemy
-	cp $1
+	dec a
 	jr z, .Player
-	cp $2
+	dec a
 	jr z, .PartyMenu
 	ret
 

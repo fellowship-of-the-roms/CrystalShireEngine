@@ -626,7 +626,7 @@ Function17db2d:
 
 Function17db56:
 	ld a, [wcd30]
-	cp $1
+	dec a
 	jr z, .asm_17db74
 	call Function17e566
 	ld hl, wcd30
@@ -776,7 +776,7 @@ Function17dc1f:
 	pop af
 	ldh [rWBK], a
 	ld a, [wMenuCursorY]
-	cp $1
+	dec a
 	jr nz, .asm_17dc85
 	ld hl, wc68a
 	ld a, [hli]

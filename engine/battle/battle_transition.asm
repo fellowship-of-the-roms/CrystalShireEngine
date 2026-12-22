@@ -288,7 +288,7 @@ StartTrainerBattle_Flash:
 	ld hl, .pals
 	add hl, de
 	ld a, [hl]
-	cp %00000001
+	cp %00000001 ; no-optimize a == 1 (keep the palette)
 	jr z, .done
 	ld [wBGP], a
 	call DmgToCgbBGPals

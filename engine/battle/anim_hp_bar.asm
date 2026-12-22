@@ -43,7 +43,7 @@ _AnimateHPBar:
 	ld a, e
 	; because HP bar calculations are doubled for 60 to 30fps conversion,
 	; the last pixel is set to 2px/2, not 1px/2
-	cp 1
+	cp 1 ; no-optimize a == 1 (keep the pixel count)
 	jr nz, .ok
 	inc a
 .ok
@@ -61,7 +61,7 @@ _AnimateHPBar:
 	rl b
 	call ComputeHPBarPixels
 	ld a, e
-	cp 1
+	cp 1 ; no-optimize a == 1 (keep the pixel count)
 	jr nz, .ok2
 	inc a
 .ok2

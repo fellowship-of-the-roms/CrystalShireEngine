@@ -33,9 +33,9 @@ CheckPlayerMoveTypeMatchups:
 
 ; not very effective
 	ld a, e
-	cp 1 ; 0.1
-	jr nc, .next
-	ld e, 1
+	and a
+	jr nz, .next
+	inc e
 	jr .next
 
 .neutral
@@ -163,7 +163,7 @@ CheckAbleToSwitch:
 	jr z, .no_perish
 
 	ld a, [wEnemyPerishCount]
-	cp 1
+	dec a
 	jr nz, .no_perish
 
 	; Perish count is 1
@@ -468,7 +468,7 @@ FindEnemyMonsWithASuperEffectiveMove:
 	pop hl
 	cp 2
 	jr z, .done2 ; at least one move is super-effective
-	cp 1
+	dec a
 	jr nz, .next ; no move does more than half damage
 
 	; encourage this pokemon
