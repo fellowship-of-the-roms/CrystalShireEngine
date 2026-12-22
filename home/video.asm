@@ -95,8 +95,11 @@ endr
 	scf
 	ret
 
-WaitTop::
-; Wait until the top third of the BG Map is being updated.
+; Waits until the current BG map transfer cycle finishes,
+; and then turns off BG map transfers.
+; Can be safely called if no transfer is active.
+; Does not check that a transfer has occurred at all since being started.
+FinishBGMapTransfer::
 
 	ldh a, [hBGMapMode]
 	and a
@@ -107,7 +110,7 @@ WaitTop::
 	jr z, .done
 
 	call DelayFrame
-	jr WaitTop
+	jr FinishBGMapTransfer
 
 .done
 	xor a
@@ -128,7 +131,7 @@ UpdateBGMap::
 	jr z, .Attr0
 
 ; BG Map 1
-	ld hl, vBGMap1
+	ld hl, vTilemap1
 	dec a ; 3
 	jr z, .Tiles1
 	dec a ; 4

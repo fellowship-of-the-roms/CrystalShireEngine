@@ -233,7 +233,7 @@ HPBarAnim_BGMapUpdate:
 	ld a, b
 	ldh [hBGMapHalf], a
 	ld a, c
-	hlbgcoord 12, 2, vBGMap2
+	hlbgcoord 12, 2, vAttrmap0
 	ld bc, TILEMAP_WIDTH * 2
 	rst AddNTimes
 	ld a, [wCurHPAnimPal]

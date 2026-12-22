@@ -50,10 +50,17 @@ RGBGFXFLAGS  ?= -Weverything
 ### Build targets
 
 .SUFFIXES:
-.PHONY: all crystal clean tidy tools
 .SECONDEXPANSION:
 .PRECIOUS:
 .SECONDARY:
+.PHONY: \
+	all \
+	crystal \
+	crystal_debug \
+	crystal_vc \
+	clean \
+	tidy \
+	tools
 
 all: crystal crystal_debug crystal_vc
 crystal:       pokecrystal.gbc
@@ -123,7 +130,7 @@ $1: $2 $$(shell tools/scan_includes $2) $(preinclude_deps) | rgbdscheck.o
 	$$(RGBASM) $$(RGBASMFLAGS) -o $$@ $$<
 endef
 
-# Dependencies for shared objects objects
+# Dependencies for shared objects
 $(foreach obj, $(pokecrystal_obj), $(eval $(call DEP,$(obj),$(obj:.o=.asm))))
 $(foreach obj, $(pokecrystal_debug_obj), $(eval $(call DEP,$(obj),$(obj:_debug.o=.asm))))
 $(foreach obj, $(pokecrystal_vc_obj), $(eval $(call DEP,$(obj),$(obj:_vc.o=.asm))))
@@ -146,7 +153,7 @@ pokecrystal_vc.gbc:    RGBFIXFLAGS += -i BYTE -n 0
 ### LZ compression rules
 
 %.lz: %
-	tools/lzcomp -- $< $@
+	tools/lzcompress $(LZFLAGS) -- $< $@
 
 
 ### Pokemon pic animation rules

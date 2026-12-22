@@ -51,7 +51,7 @@ _PlaceMenuQuantity:
 	pop hl
 	and a
 	ret nz
-	ld de, $15
+	ld de, SCREEN_WIDTH + 1
 	add hl, de
 	ld a, 'x'
 	ld [hli], a

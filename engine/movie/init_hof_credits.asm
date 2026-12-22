@@ -6,7 +6,7 @@ InitDisplayForHallOfFame:
 	call LoadStandardFont
 	call LoadFontsBattleExtra
 	hlbgcoord 0, 0
-	ld bc, vBGMap1 - vBGMap0
+	ld bc, vTilemap1 - vTilemap0
 	ld a, ' '
 	rst ByteFill
 	hlcoord 0, 0, wAttrmap
@@ -34,7 +34,7 @@ InitDisplayForRedCredits:
 	call LoadStandardFont
 	call LoadFontsBattleExtra
 	hlbgcoord 0, 0
-	ld bc, vBGMap1 - vBGMap0
+	ld bc, vTilemap1 - vTilemap0
 	ld a, ' '
 	rst ByteFill
 	hlcoord 0, 0, wAttrmap

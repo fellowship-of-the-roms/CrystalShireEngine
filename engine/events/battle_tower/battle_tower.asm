@@ -305,7 +305,7 @@ BattleTower_GiveReward:
 	cp c
 	jr nz, .next
 	ld a, [hl]
-	cp 95
+	cp MAX_ITEM_STACK - BATTLETOWER_REWARD_QUANTITY + 1
 	ret c
 .next
 	inc hl
@@ -337,10 +337,10 @@ BattleTower_SaveOptions:
 
 BattleTower_RandomlyChooseReward:
 ; Generate a random stat boosting item.
-	ld a, 4
+	ld a, BATTLETOWER_MAX_REWARD - BATTLETOWER_MIN_REWARD + 1
 	call RandomRange
 	push bc
-	ld hl, HP_UP
+	ld hl, BATTLETOWER_MIN_REWARD
 	ld b, 0
 	ld c, a
 	add hl, bc

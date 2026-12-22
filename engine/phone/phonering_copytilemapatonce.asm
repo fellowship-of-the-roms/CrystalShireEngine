@@ -24,11 +24,11 @@ PhoneRing_CopyTilemapAtOnce:
 	jr c, .wait
 
 	di
-	ld a, BANK(vBGMap2)
+	ld a, BANK(vAttrmap0)
 	ldh [rVBK], a
 	hlcoord 0, 0, wAttrmap
 	call .CopyBGMapViaStack
-	ld a, BANK(vBGMap0)
+	ld a, BANK(vTilemap0)
 	ldh [rVBK], a
 	hlcoord 0, 0
 	call .CopyBGMapViaStack
@@ -59,7 +59,7 @@ PhoneRing_CopyTilemapAtOnce:
 .loop
 rept SCREEN_WIDTH / 2
 	pop de
-; if in v/hblank, wait until not in v/hblank
+; wait until PPU v/hblank mode
 .loop\@
 	ldh a, [c]
 	and b
