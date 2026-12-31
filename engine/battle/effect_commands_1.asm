@@ -5236,6 +5236,9 @@ BattleCommand_FlinchTarget:
 	and a
 	ret nz
 
+	; fallthrough
+
+FlinchTarget:
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVarAddr
 	set SUBSTATUS_FLINCHED, [hl]
