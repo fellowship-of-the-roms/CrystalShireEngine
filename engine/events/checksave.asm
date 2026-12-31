@@ -10,11 +10,8 @@ CheckSave::
 	cp SAVE_CHECK_VALUE_1
 	jr nz, .ok
 	ld a, c
-	cp LEGACY_SAVE_CHECK_VALUE_2
-	jr z, .valid
 	cp SAVE_CHECK_VALUE_2
 	jr nz, .ok
-.valid
 	ld c, $1
 	ret
 

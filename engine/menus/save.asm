@@ -333,6 +333,8 @@ ValidateSave:
 	call OpenSRAM
 	ld a, SAVE_CHECK_VALUE_1
 	ld [sCheckValue1], a
+	ld a, SAVE_CHECK_VALUE_2
+	ld [sCheckValue2], a
 	jmp CloseSRAM
 
 SaveOptions:
@@ -382,29 +384,24 @@ SaveIndexTables:
 	ld de, sPokemonIndexTable
 	ld bc, wPokemonIndexTableEnd - wPokemonIndexTable
 	rst CopyBytes
-	ld a, BANK(sItemIndexTable)
+	ld a, BANK(sMoveIndexTable)
 	call OpenSRAM
-	ld hl, wItemIndexTable
-	ld de, sItemIndexTable
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	rst CopyBytes
 	ld hl, wMoveIndexTable
 	ld de, sMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	jmp CloseSRAM
 
 SaveChecksum:
+	ld a, BANK(sMoveIndexTable)
+	call OpenSRAM
 	ld hl, sMoveIndexTable
-	ld bc, sItemIndexTable
-	ld a, SAVE_CHECK_VALUE_2
-	call ChecksumIndexTables
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
+	call Checksum
 	ld a, BANK(sSaveData)
 	call OpenSRAM
-	ld a, SAVE_CHECK_VALUE_2
-	ld [sCheckValue2], a
 	ld hl, sConversionTableChecksum
 	ld a, e
 	ld [hli], a
@@ -423,6 +420,8 @@ ValidateBackupSave:
 	call OpenSRAM
 	ld a, SAVE_CHECK_VALUE_1
 	ld [sBackupCheckValue1], a
+	ld a, SAVE_CHECK_VALUE_2
+	ld [sBackupCheckValue2], a
 	jmp CloseSRAM
 
 SaveBackupOptions:
@@ -457,7 +456,6 @@ SaveBackupPokemonData:
 	jmp CloseSRAM
 
 SaveBackupIndexTables:
-	assert BANK(sBackupPokemonIndexTable) == BANK(sBackupItemIndexTable)
 	ld a, BANK(sBackupPokemonIndexTable)
 	call OpenSRAM
 	ldh a, [rSVBK]
@@ -468,27 +466,24 @@ SaveBackupIndexTables:
 	ld de, sBackupPokemonIndexTable
 	ld bc, wPokemonIndexTableEnd - wPokemonIndexTable
 	rst CopyBytes
-	ld hl, wItemIndexTable
-	ld de, sBackupItemIndexTable
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	rst CopyBytes
+	ld a, BANK(sBackupMoveIndexTable)
+	call OpenSRAM
 	ld hl, wMoveIndexTable
 	ld de, sBackupMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
 	jmp CloseSRAM
 
 SaveBackupChecksum:
+	ld a, BANK(sBackupMoveIndexTable)
+	call OpenSRAM
 	ld hl, sBackupMoveIndexTable
-	ld bc, sBackupItemIndexTable
-	ld a, SAVE_CHECK_VALUE_2
-	call ChecksumIndexTables
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
+	call Checksum
 	ld a, BANK(sBackupSaveData)
 	call OpenSRAM
-	ld a, SAVE_CHECK_VALUE_2
-	ld [sBackupCheckValue2], a
 	ld hl, sBackupConversionTableChecksum
 	ld a, e
 	ld [hli], a
@@ -619,11 +614,8 @@ CheckPrimarySaveFile:
 	cp SAVE_CHECK_VALUE_1
 	jr nz, .nope
 	ld a, [sCheckValue2]
-	cp LEGACY_SAVE_CHECK_VALUE_2
-	jr z, .valid
 	cp SAVE_CHECK_VALUE_2
 	jr nz, .nope
-.valid
 	ld hl, sOptions
 	ld de, wOptions
 	ld bc, wOptionsEnd - wOptions
@@ -642,11 +634,8 @@ CheckBackupSaveFile:
 	cp SAVE_CHECK_VALUE_1
 	jr nz, .nope
 	ld a, [sBackupCheckValue2]
-	cp LEGACY_SAVE_CHECK_VALUE_2
-	jr z, .valid
 	cp SAVE_CHECK_VALUE_2
 	jr nz, .nope
-.valid
 	ld hl, sBackupOptions
 	ld de, wOptions
 	ld bc, wOptionsEnd - wOptions
@@ -699,22 +688,11 @@ LoadIndexTables:
 	ld de, wPokemonIndexTable
 	ld bc, wPokemonIndexTableEnd - wPokemonIndexTable
 	rst CopyBytes
-	; Old saves put the item table at this address in the species bank.
-	ld a, [sCheckValue2]
-	cp LEGACY_SAVE_CHECK_VALUE_2
-	jr z, .items
-	ld a, BANK(sItemIndexTable)
-	call OpenSRAM
-.items
-	ld hl, sItemIndexTable
-	ld de, wItemIndexTable
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	rst CopyBytes
 	ld a, BANK(sMoveIndexTable)
 	call OpenSRAM
 	ld hl, sMoveIndexTable
 	ld de, wMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
@@ -737,10 +715,11 @@ VerifyChecksum:
 	ld h, [hl]
 	ld l, a
 	push hl
+	ld a, BANK(sMoveIndexTable)
+	call OpenSRAM
 	ld hl, sMoveIndexTable
-	ld bc, sItemIndexTable
-	ld a, [sCheckValue2]
-	call ChecksumIndexTables
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
+	call Checksum
 	pop hl
 	ld a, d
 	cp h
@@ -786,13 +765,11 @@ LoadBackupIndexTables:
 	ld de, wPokemonIndexTable
 	ld bc, wPokemonIndexTableEnd - wPokemonIndexTable
 	rst CopyBytes
-	ld hl, sBackupItemIndexTable
-	ld de, wItemIndexTable
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	rst CopyBytes
+	ld a, BANK(sBackupMoveIndexTable)
+	call OpenSRAM
 	ld hl, sBackupMoveIndexTable
 	ld de, wMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
@@ -815,10 +792,11 @@ VerifyBackupChecksum:
 	ld h, [hl]
 	ld l, a
 	push hl
+	ld a, BANK(sBackupMoveIndexTable)
+	call OpenSRAM
 	ld hl, sBackupMoveIndexTable
-	ld bc, sBackupItemIndexTable
-	ld a, [sBackupCheckValue2]
-	call ChecksumIndexTables
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
+	call Checksum
 	pop hl
 	ld a, d
 	cp h
@@ -854,27 +832,8 @@ _LoadData:
 	rst CopyBytes
 	jmp CloseSRAM
 
-ChecksumIndexTables:
-; a = save format, hl = move table, bc = item table
-	assert BANK(sMoveIndexTable) == BANK(sItemIndexTable)
-	assert BANK(sMoveIndexTable) == BANK(sBackupMoveIndexTable)
-	assert BANK(sMoveIndexTable) == BANK(sBackupItemIndexTable)
-	push af
-	push bc
-	ld a, BANK(sMoveIndexTable)
-	call OpenSRAM
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
-	call Checksum
-	pop hl
-	pop af
-	cp LEGACY_SAVE_CHECK_VALUE_2
-	ret z
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	jr ContinueChecksum
-
 Checksum:
 	ld de, 0
-ContinueChecksum:
 .loop
 	ld a, [hli]
 	add e
