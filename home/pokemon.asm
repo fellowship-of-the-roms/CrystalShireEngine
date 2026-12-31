@@ -280,22 +280,21 @@ GetBaseData::
 	jmp PopBCDEHL
 
 GetLeadAbility::
-; Returns ability of lead mon unless it's an Egg. Used for field
-; abilities
+; An Egg stores its hatch species but has no field ability.
+	ld hl, wPartyMon1Personality + 1
+	bit IS_EGG_F, [hl]
+	jr nz, .no_ability
 	ld a, [wPartyMon1Species]
 	call IsAPokemon
 	jr nc, .valid_mon
-	xor a
+.no_ability
+	xor a ; NO_ABILITY
 	ret
 
 .valid_mon
-	push hl
-	ld hl, wPartyMon1Personality
 	ld c, a
-	call GetAbility
-	pop hl
-	ret
-
+	dec hl ; wPartyMon1Personality
+	; fallthrough
 GetAbility::
 ; 'hl' contains the target personality to check (ability and form)
 ; 'c' contains the target species
