@@ -64,62 +64,40 @@ GivePokerusAndConvertBerries:
 	cp 33 percent + 1
 	ret nc ; 1/3 chance
 
-	ld a, [wPartyCount]
-	dec a
-	ret z ; only one mon, nothing to do
-
+; b counts the remaining slots, including the current one.
+; Copy the full status byte without refreshing its remaining days.
+.scan
+	ld a, [hl]
+	and $f
+	jr z, .advance
 	ld c, [hl]
-	ld a, b
-	cp 2
-	jr c, .checkPreviousMonsLoop ; no more mons after this one, go backwards
-
-	call Random
-	cp 50 percent + 1
-	jr c, .checkPreviousMonsLoop ; 1/2 chance, go backwards
-.checkFollowingMonsLoop
+	ld a, [wPartyCount]
+	cp b
+	jr z, .right
+	ld de, -PARTYMON_STRUCT_LENGTH
 	add hl, de
 	ld a, [hl]
 	and a
-	jr z, .infectMon
-	ld c, a
-	and $f
-	ret z ; if mon has cured pokerus, stop searching
-	dec b ; go on to next mon
-	ld a, b
-	dec a
-	jr nz, .checkFollowingMonsLoop ; no more mons left
-	ret
+	jr nz, .back
+	ld [hl], c
+.back
+	ld de, PARTYMON_STRUCT_LENGTH
+	add hl, de
 
-.checkPreviousMonsLoop
-	ld a, [wPartyCount]
-	cp b
-	ret z ; no more mons
-	ld a, l
-	sub e
-	ld l, a
-	ld a, h
-	sbc d
-	ld h, a
+.right
+	dec b
+	ret z
+	add hl, de
 	ld a, [hl]
 	and a
-	jr z, .infectMon
-	ld c, a
-	and $f
-	ret z ; if mon has cured pokerus, stop searching
-	inc b ; go on to next mon
-	jr .checkPreviousMonsLoop
-
-.infectMon
-	ld a, c
-	and $f0
-	ld b, a
-	ld a, c
-	swap a
-	and $3
-	inc a
-	add b
-	ld [hl], a
-	ret
+	jr nz, .scan
+	ld [hl], c
+; Skip the slot we just updated.
+.advance
+	dec b
+	ret z
+	add hl, de
+	jr .scan
 
 ConvertBerriesToBerryJuice:
 ; If we haven't been to Goldenrod City at least once,
