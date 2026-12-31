@@ -1,26 +1,11 @@
 BattleCommand_TripleKick:
+; Successive kicks use 10, 20 and 30 power before the damage calculation.
 	ld a, [wBattleAnimParam]
-	ld b, a
-	inc b
-	ld hl, wCurDamage + 1
-	ld a, [hld]
-	ld e, a
-	ld a, [hli]
-	ld d, a
-.next_kick
-	dec b
+	and a
 	ret z
-	ld a, [hl]
-	add e
-	ld [hld], a
-	ld a, [hl]
-	adc d
-	ld [hli], a
-
-; No overflow.
-	jr nc, .next_kick
-	ld a, $ff
-	ld [hld], a
+	ld a, BATTLE_VARS_MOVE_POWER
+	call GetBattleVarAddr
+	add 10
 	ld [hl], a
 	ret
 

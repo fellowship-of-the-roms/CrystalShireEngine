@@ -5101,6 +5101,10 @@ BattleCommand_EndLoop:
 	ld de, wEnemyRolloutCount
 	ld bc, wEnemyDamageTaken
 .got_addrs
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_TRIPLE_KICK
+	jr z, .triple_kick
 
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVarAddr
@@ -5117,18 +5121,7 @@ BattleCommand_EndLoop:
 	jr z, .double_hit
 	ld a, [hl]
 	cp EFFECT_BEAT_UP
-	jr z, .beat_up
-	cp EFFECT_TRIPLE_KICK
 	jr nz, .not_triple_kick
-.reject_triple_kick_sample
-	call BattleRandom
-	and $3
-	jr z, .reject_triple_kick_sample
-	dec a
-	jr nz, .double_hit
-	ld a, 1
-	ld [bc], a
-	jr .done_loop
 
 .beat_up
 	ldh a, [hBattleTurn]
@@ -5151,6 +5144,28 @@ BattleCommand_EndLoop:
 	call GetBattleVarAddr
 	res SUBSTATUS_IN_LOOP, [hl]
 	ret
+
+.triple_kick
+	ld a, [wBattleAnimParam]
+	ld [bc], a
+	cp 3
+	jr nc, .done_loop
+	push bc
+	call BattleCommand_CheckHit
+	pop bc
+	ld a, [wAttackMissed]
+	and a
+	jr z, .next_kick
+; A later miss ends the string of kicks without failing the move.
+	xor a
+	ld [wAttackMissed], a
+	jr .done_loop
+
+.next_kick
+	ld a, BATTLE_VARS_SUBSTATUS3
+	call GetBattleVarAddr
+	set SUBSTATUS_IN_LOOP, [hl]
+	jr .loop_back_to_critical
 
 .not_triple_kick
 	call BattleRandom

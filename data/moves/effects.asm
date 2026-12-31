@@ -1402,9 +1402,9 @@ TripleKick:
 	lowersub
 	checkhit
 	critical
+	triplekick
 	damagestats
 	damagecalc
-	triplekick
 	stab
 	damagevariation
 	clearmissdamage
