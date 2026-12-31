@@ -47,20 +47,18 @@ AskTeachTMHM:
 	res NO_TEXT_SCROLL, [hl]
 	ld a, [wCurItem]
 	call GetItemIndexFromID
-	cphl16 FIRST_TMHM_ITEM
+	ld a, h
+	cp HIGH(FIRST_TMHM_ITEM)
 	jr c, .NotTMHM
 	call GetTMHMItemMove
 	ld a, [wTempTMHM]
 	ld [wPutativeTMHMMove], a
 	call GetMoveName
 	call CopyName1
-	ld hl, BootedTMText ; Booted up a TM
 	ld a, [wCurItem]
-	push hl
-	call GetItemIndexFromID
-	cphl16 HM01
-	pop hl
-	jr c, .TM
+	call IsHM
+	ld hl, BootedTMText ; Booted up a TM
+	jr nc, .TM
 	ld hl, BootedHMText ; Booted up an HM
 .TM:
 	call PrintText

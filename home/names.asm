@@ -170,17 +170,19 @@ GetItemName::
 
 	call GetItemIndexFromID
 
-	cphl16 FIRST_TMHM_ITEM
+	; The item pockets start on page boundaries.
+	assert LOW(FIRST_TMHM_ITEM) == 0
+	assert LOW(FIRST_BALL_ITEM) == 0
+	assert LOW(FIRST_KEY_ITEM) == 0
+	ld a, h
+	cp HIGH(FIRST_TMHM_ITEM)
 	jr nc, .TM
 
-	push hl
 	ld b, h
 	ld c, l
-	pop hl
-
-	cphl16 FIRST_BALL_ITEM
+	cp HIGH(FIRST_BALL_ITEM)
 	jr nc, .Balls
-	cphl16 FIRST_KEY_ITEM
+	cp HIGH(FIRST_KEY_ITEM)
 	jr nc, .Key_Items
 	dec bc
 	ld hl, ItemNames
@@ -229,12 +231,10 @@ GetTMHMName::
 	ld a, [wNamedObjectIndex]
 	push af
 
-	call GetItemIndexFromID
-
 ; TM/HM prefix
-	cphl16 HM01
+	call IsHM
 	push af
-	jr c, .TM
+	jr nc, .TM
 
 	ld hl, .HMText
 	ld bc, .HMTextEnd - .HMText
@@ -258,7 +258,7 @@ GetTMHMName::
 ; HM numbers start from 51, not 1
 	pop af
 	ld a, c
-	jr c, .not_hm
+	jr nc, .not_hm
 	sub NUM_TMS
 .not_hm
 

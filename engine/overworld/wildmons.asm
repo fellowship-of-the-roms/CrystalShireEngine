@@ -265,7 +265,12 @@ ApplyCleanseTagEffectOnEncounterRate::
 	ld a, [hl]
 	push hl
 	call GetItemIndexFromID
-	cphl16 CLEANSE_TAG
+	ld a, h
+	cp HIGH(CLEANSE_TAG)
+	jr nz, :+
+	ld a, l
+	cp LOW(CLEANSE_TAG)
+:
 	pop hl
 	jr z, .cleansetag
 	add hl, de

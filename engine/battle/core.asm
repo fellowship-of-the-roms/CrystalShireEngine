@@ -352,7 +352,12 @@ HandleBerserkGene:
 	ld [wNamedObjectIndex], a
 	push hl
 	call GetItemIndexFromID
-	cphl16 BERSERK_GENE
+	ld a, h
+	cp HIGH(BERSERK_GENE)
+	jr nz, :+
+	ld a, l
+	cp LOW(BERSERK_GENE)
+:
 	pop hl
 	pop bc
 	pop de
@@ -2202,11 +2207,13 @@ IsAnyMonHoldingExpShare:
 	add hl, bc
 	pop bc
 	ld a, [hl]
-	pop hl
-
-	push hl
 	call GetItemIndexFromID
-	cphl16 EXP_SHARE
+	ld a, h
+	cp HIGH(EXP_SHARE)
+	jr nz, :+
+	ld a, l
+	cp LOW(EXP_SHARE)
+:
 	pop hl
 	jr nz, .next
 	ld a, d
@@ -7043,7 +7050,12 @@ GiveExperiencePoints:
 	call GetPartyParamLocation
 	ld a, [hl]
 	call GetItemIndexFromID
-	cphl16 LUCKY_EGG
+	ld a, h
+	cp HIGH(LUCKY_EGG)
+	jr nz, :+
+	ld a, l
+	cp LOW(LUCKY_EGG)
+:
 	call z, BoostExp
 	ldh a, [hQuotient + 3]
 	ld [wStringBuffer2 + 1], a

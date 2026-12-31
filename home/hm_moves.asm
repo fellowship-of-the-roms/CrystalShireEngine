@@ -1,15 +1,13 @@
 ; HM moves can't be forgotten
 
 IsHM::
-	push hl
+; Return carry for HM items.
 	call GetItemIndexFromID
-	cphl16 HM01
-	pop hl
-	jr c, .NotHM
-	scf
-	ret
-.NotHM:
-	and a
+	ld a, l
+	sub LOW(HM01)
+	ld a, h
+	sbc HIGH(HM01)
+	ccf
 	ret
 
 IsHMMove::
