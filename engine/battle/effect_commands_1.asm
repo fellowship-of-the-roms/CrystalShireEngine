@@ -5753,6 +5753,11 @@ BattleCommand_Heal:
 	call CompareMove
 	jr nz, .not_rest
 
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVar
+	and SLP_MASK
+	jmp nz, FailMove
+
 	push hl
 	push de
 	push af
