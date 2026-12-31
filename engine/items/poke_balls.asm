@@ -1,11 +1,11 @@
 GetModifiedCaptureRate:
 ; Modified capture rate uses the following formula:
-; (3M - 2H * b * r * s) / 3M
+; (3M - 2H) * b * r * s / (3M)
 ; M: Max HP, H = Current HP, b = ball bonus
 ; r = base capture rate, s = status bonus
 ; Heavy Ball is special: it will interact directly with r, giving
 ; an additive bonus (or penalty), capped at min 1 and max $ff
-	; Check if capture is guranteed
+	; Check if capture is guaranteed
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
 	ld a, $ff
@@ -49,17 +49,33 @@ GetModifiedCaptureRate:
 	xor a
 	ldh [hMultiplicand], a
 
+; Keep fractional bonuses in tenths. Nest Ball uses a separate
+; fixed-point multiplier after the species and status bonuses.
+	ld a, 10
+	ldh [hMultiplier], a
+	call Multiply
+
 	; * ball bonus
 	ld a, [wCurItem]
 	call GetItemIndexFromID
 
-; Heavy Ball adjusts the rate for this throw instead of scaling 3M - 2H.
+; Heavy Ball changes the base rate. Nest Ball needs the exact
+; numerator, so keep its level in c through the multiplications.
+	assert HIGH(HEAVY_BALL) == HIGH(NEST_BALL)
 	ld a, h
 	cp HIGH(HEAVY_BALL)
 	jr nz, .normal_ball
 	ld a, l
 	cp LOW(HEAVY_BALL)
+	jr z, .heavy_ball
+	cp LOW(NEST_BALL)
 	jr nz, .normal_ball
+	ld a, [wEnemyMonLevel]
+	ld c, a
+	ld a, [wEnemyMonCatchRate]
+	jr .multiply_rate
+
+.heavy_ball
 	call HeavyBallCatchRate
 	jr .apply_rate
 
@@ -101,10 +117,12 @@ GetModifiedCaptureRate:
 
 	ld a, [wEnemyMonCatchRate]
 .apply_rate
+	ld c, 0 ; no Nest Ball bonus
+.multiply_rate
 	ldh [hMultiplier], a
 	call Multiply
 	call CheckBallOverflow
-	jr z, .pop_hl_and_gurantee
+	jr z, .pop_hl_and_guarantee
 
 	; * status bonus
 	ld a, [wEnemyMonStatus]
@@ -126,46 +144,53 @@ GetModifiedCaptureRate:
 .apply_status_mod
 	call MultiplyAndDivide
 	call CheckBallOverflow
-	jr z, .pop_hl_and_gurantee
+	jr z, .pop_hl_and_guarantee
 
 .status_done
-	; Divide by 3
-	ln a, 1, 3 ; x1/3
-	call MultiplyAndDivide
+	ld a, c
+	and a
+	call nz, NestBallMultiplier
 
-	; Divide by M (first reduce it to a 1-byte number)
-	pop hl
-
-.loop
-	xor a
-	or h
-	jr z, .done
-	srl h
-	rr l
-	ln a, 1, 2 ; x0.5
-	call MultiplyAndDivide
-	jr .loop
-.done
-	ld a, l
+; Divide by 3 and remove the factor of 10. Only divisions remain.
+	ld a, 30
 	ldh [hDivisor], a
 	ld b, 4
 	call Divide
 
-	ld hl, hQuotient + 1
-	ld a, [hli]
-	or [hl]
-	ld a, $ff
-	ret nz
-	inc hl
-	ld a, [hl]
+; Divide the 24-bit numerator by the full maximum HP in hl.
+; The quotient saturates at 255, so at most 256 subtractions are needed.
+	pop hl
+	ldh a, [hQuotient + 1]
+	ld d, a
+	ldh a, [hQuotient + 2]
+	ld e, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	ld b, 0
+.divide
+	ld a, c
+	sub l
+	ld c, a
+	ld a, e
+	sbc h
+	ld e, a
+	jr nc, .count
+	ld a, d
+	and a
+	jr z, .done
+	dec d
+.count
+	inc b
+	jr nz, .divide
+	dec b ; cap at 255
+.done
+	ld a, b
 	and a
 	ret nz
-
-	; Minimum modified catch rate is 1.
-	inc a
+	inc a ; minimum rate is 1
 	ret
 
-.pop_hl_and_gurantee
+.pop_hl_and_guarantee
 	pop hl
 	ld a, $ff
 	ret
@@ -192,7 +217,6 @@ BallMultiplierFunctionTable:
 	dw SAFARI_BALL, SafariBallMultiplier
 	dw NET_BALL,    NetBallMultiplier
 	dw DIVE_BALL,   DiveBallMultiplier
-	dw NEST_BALL,   NestBallMultiplier
 	dw REPEAT_BALL, RepeatBallMultiplier
 	dw TIMER_BALL,  TimerBallMultiplier
 	dw FAST_BALL,   FastBallMultiplier
@@ -247,16 +271,68 @@ DiveBallMultiplier:
 	jmp MultiplyAndDivide
 
 NestBallMultiplier:
-; multiply catch rate by (41 - enemy mon level) / 5, floored at 1
-	ld a, [wEnemyMonLevel]
-	cp 36
+; In Gen VI/VII the bonus ends at level 30.
+	cp 30
 	ret nc
-	cpl
-	add 41 + 1 ; a = 41 - a
+	dec a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, .Bonuses
+	add hl, de
+
+; Multiply the 24-bit numerator by a bonus in units of 1/4096.
+; Multiply accepts one byte at a time. Save the numerator in b, c and d.
+	ldh a, [hMultiplicand]
+	ld b, a
+	ldh a, [hMultiplicand + 1]
+	ld c, a
+	ldh a, [hMultiplicand + 2]
+	ld d, a
+
+; First multiply by the low byte. Discard the bottom 8 bits
+; of this product and save the remaining 24 bits in hl and e.
+	ld a, [hli]
 	ldh [hMultiplier], a
 	call Multiply
-	ln a, 1, 5 ; x1/5
-	jmp MultiplyAndDivide
+	ld a, [hl]
+	ldh [hMultiplier], a
+	ldh a, [hProduct]
+	ld h, a
+	ldh a, [hProduct + 1]
+	ld l, a
+	ldh a, [hProduct + 2]
+	ld e, a
+
+; Add the high-byte product, then remove the last 4 fractional bits.
+	ld a, b
+	ldh [hMultiplicand], a
+	ld a, c
+	ldh [hMultiplicand + 1], a
+	ld a, d
+	ldh [hMultiplicand + 2], a
+	call Multiply
+	ldh a, [hProduct + 3]
+	add e
+	ldh [hProduct + 3], a
+	ldh a, [hProduct + 2]
+	adc l
+	ldh [hProduct + 2], a
+	ldh a, [hProduct + 1]
+	adc h
+	ldh [hProduct + 1], a
+	ldh a, [hProduct]
+	adc 0
+	ldh [hProduct], a
+	ld a, 16
+	ldh [hDivisor], a
+	ld b, 4
+	jmp Divide
+
+.Bonuses:
+for level, 1, 30
+	dw (41 - level) * 4096 / 10
+endr
 
 RepeatBallMultiplier:
 ; multiply catch rate by 3.5 if enemy mon is already in Pokédex

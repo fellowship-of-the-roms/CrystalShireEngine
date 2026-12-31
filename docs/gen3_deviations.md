@@ -34,8 +34,10 @@ The [CSE capture routines](../engine/items/poke_balls.asm) use the following bon
 | Net Ball against a Water or Bug type | [3.5×](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/b4aac1a19690d922ef08df28d35058161d984694) once, even if both types match | 3× |
 | Repeat Ball against a species already caught | [3.5×](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ea92d0c5bde2f0850064789523aec04f4ad9cd22) | 3× |
 | Dive Ball | [3.5× while surfing or fishing](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/8397a9d65d884115b71b53406d4d341bac597593) | 3.5× underwater |
-| Nest Ball against a level L Pokémon | [`max(1, (41 − L) / 5)`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/49ce106a094f97cc0bf42a40a4585d49f8779785) | `max(1, (40 − L) / 10)` |
+| Nest Ball against a level L Pokémon | [Gen VI/VII](https://wiki.pokemonwiki.com/wiki/ネストボール) bonus through level 29, then 1× | `max(1, (40 − L) / 10)` |
 | Timer Ball after T completed turns | [`min(4, 1 + 3T / 10)`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/9713e579a97622686a0144f4092236121162f132) | `min(4, 1 + T / 10)` |
+
+**Nest Ball.** Like the Net Ball and Repeat Ball bonuses, this follows the Generation VII rule. Through level 29, use `floor((41 − L) × 4096 / 10) / 4096`. At level 30 and above, use 1×. The cutoff matters because Generation V still gives a small bonus at level 30. At level 29 the multiplier is 4915/4096, so a healthy Eevee at full HP has an adjusted rate of 17. Treating the multiplier as exactly 1.2 would give 18. At level 30 the same Eevee has a rate of 15.
 
 **Timer Ball example.** The opening throw has zero completed turns and a 1× bonus. After ten completed turns CSE reaches 4×, while Generation III reaches 2× and needs thirty turns to reach 4×. CSE's faster increase resembles [Generation V onward](https://wiki.pokemonwiki.com/wiki/タイマーボール). CSE adds exactly 3/10 per turn. The later games use 1229/4096, which can round differently.
 
