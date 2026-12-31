@@ -1268,14 +1268,6 @@ BattleCommand_Stab:
 	call GetBattleVarAddr
 	ld [wCurType], a
 
-	push hl
-	push de
-	push bc
-	farcall DoWeatherModifiers
-	pop bc
-	pop de
-	pop hl
-
 	push de
 	push bc
 	farcall DoBadgeTypeBoosts
@@ -2545,6 +2537,7 @@ PlayerAttackDamage:
 	call ApplyPhysicalItemBoosts
 
 .done
+	call ApplyTypeItemBoost
 	call TruncateHL_BC
 
 	ld a, [wBattleMonLevel]
@@ -2815,6 +2808,7 @@ EnemyAttackDamage:
 	call ApplyPhysicalItemBoosts
 
 .done
+	call ApplyTypeItemBoost
 	call TruncateHL_BC
 
 	ld a, [wEnemyMonLevel]
@@ -2956,53 +2950,12 @@ ConfusionDamageCalc:
 	ld b, $4
 	call Divide
 
-; Item boosts
-
-; Item boosts don't apply to confusion damage
+; In Gen III the weather multiplier precedes the constant two HP.
 	ld a, [wIsConfusionDamage]
 	and a
-	jr nz, .DoneItem
-
-	call GetUserItem
-
-	ld a, b
-	and a
-	jr z, .DoneItem
-
-	ld hl, TypeBoostItems
-
-.NextItem:
-	ld a, [hli]
-	cp -1
-	jr z, .DoneItem
-
-; Item effect
-	cp b
-	ld a, [hli]
-	jr nz, .NextItem
-
-; Type
-	ld b, a
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar
-	cp b
-	jr nz, .DoneItem
-
-; * 100 + item effect amount
-	ld a, c
-	add 100
-	ldh [hMultiplier], a
-	call Multiply
-
-; / 100
-	ld a, 100
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
-
-.DoneItem:
-; Critical hits
-	call .CriticalMultiplier
+	jr nz, .skip_weather
+	farcall DoWeatherModifiers
+.skip_weather
 
 ; Update wCurDamage. Max 999 (capped at 997, then add 2).
 DEF MAX_DAMAGE EQU 999
@@ -3081,33 +3034,70 @@ DEF DAMAGE_CAP EQU MAX_DAMAGE - MIN_DAMAGE
 	jr nc, .dont_floor
 	inc [hl]
 .dont_floor
-
-; Returns nz and nc.
+; Critical hits double the base damage including the constant.
+	ld a, [wCriticalHit]
+	and a
+	jr z, .done
+	inc hl
+	sla [hl]
+	dec hl
+	rl [hl]
+.done
 	ld a, 1
 	and a
 	ret
 
-.CriticalMultiplier:
-	ld a, [wCriticalHit]
+; Round the boosted attacking stat before using it in the formula.
+; hl = Attack or Special Attack, bc = Defense, d = power.
+ApplyTypeItemBoost:
+	push bc
+	push hl
+	call .GetBonus
+	pop hl
+	and a
+	jr z, .done
+	add 100
+	ldh [hMultiplier], a
+	xor a
+	ldh [hMultiplicand], a
+	ld a, h
+	ldh [hMultiplicand + 1], a
+	ld a, l
+	ldh [hMultiplicand + 2], a
+	call Multiply
+	ld a, 100
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 2]
+	ld h, a
+	ldh a, [hQuotient + 3]
+	ld l, a
+.done
+	pop bc
+	ret
+
+.GetBonus:
+	call GetUserItem
+	ld a, b
 	and a
 	ret z
-
-; x2
-	ldh a, [hQuotient + 3]
-	add a
-	ldh [hQuotient + 3], a
-
-	ldh a, [hQuotient + 2]
-	rla
-	ldh [hQuotient + 2], a
-
-; Cap at $ffff.
-	ret nc
-
-	ld a, $ff
-	ldh [hQuotient + 2], a
-	ldh [hQuotient + 3], a
-
+	ld hl, TypeBoostItems
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .none
+	cp b
+	ld a, [hli]
+	jr nz, .loop
+	ld b, a
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	cp b
+	ld a, c
+	ret z
+.none
+	xor a
 	ret
 
 INCLUDE "data/types/type_boost_items.asm"

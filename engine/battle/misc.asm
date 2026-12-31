@@ -50,11 +50,15 @@ GetPlayerBackpicCoords:
 	ret
 
 DoWeatherModifiers:
-	ld de, WeatherTypeModifiers
+; Scale hQuotient in place before adding the constant damage.
 	ld a, [wBattleWeather]
+	and a
+	ret z
 	ld b, a
-	ld a, [wCurType]
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
 	ld c, a
+	ld de, WeatherTypeModifiers
 
 .CheckWeatherType:
 	ld a, [de]
@@ -100,45 +104,15 @@ DoWeatherModifiers:
 	jr .CheckWeatherMove
 
 .ApplyModifier:
-	xor a
-	ldh [hMultiplicand + 0], a
-	ld hl, wCurDamage
-	ld a, [hli]
-	ldh [hMultiplicand + 1], a
-	ld a, [hl]
-	ldh [hMultiplicand + 2], a
-
+	assert hMultiplicand == hQuotient + 1
 	inc de
 	ld a, [de]
 	ldh [hMultiplier], a
-
 	call Multiply
-
 	ld a, 10
 	ldh [hDivisor], a
 	ld b, 4
-	call Divide
-
-	ldh a, [hQuotient + 1]
-	and a
-	ld bc, -1
-	jr nz, .Update
-
-	ldh a, [hQuotient + 2]
-	ld b, a
-	ldh a, [hQuotient + 3]
-	ld c, a
-	or b
-	jr nz, .Update
-
-	ld bc, 1
-
-.Update:
-	ld a, b
-	ld [wCurDamage], a
-	ld a, c
-	ld [wCurDamage + 1], a
-	ret
+	jmp Divide
 
 INCLUDE "data/battle/weather_modifiers.asm"
 
