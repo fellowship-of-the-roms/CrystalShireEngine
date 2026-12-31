@@ -772,6 +772,11 @@ TryEnemyFlee:
 	and a
 	jr nz, .Stay
 
+; A roamer can run while asleep or frozen. Trapping still prevents it.
+	ld a, [wBattleType]
+	cp BATTLETYPE_ROAMING
+	jr z, .Flee
+
 	ld a, [wEnemyMonStatus]
 	and 1 << FRZ | SLP_MASK
 	jr nz, .Stay
