@@ -2699,8 +2699,6 @@ AskUseNextPokemon:
 	ld a, [wMenuCursorY]
 	dec a ; YES
 	jr z, .loop
-	ld hl, wPartyMon1Speed
-	ld de, wEnemyMonSpeed
 	jmp TryToRunAwayFromBattle
 
 ForcePlayerMonChoice:
@@ -3634,114 +3632,57 @@ TryToRunAwayFromBattle:
 ; Run away from battle, with or without item
 	ld a, [wBattleType]
 	cp BATTLETYPE_DEBUG
-	jmp z, .can_escape
+	jr z, .can_escape
 	cp BATTLETYPE_CONTEST
-	jmp z, .can_escape
+	jr z, .can_escape
 	cp BATTLETYPE_TRAP
-	jmp z, .cant_escape
+	jr z, .cant_escape
 	cp BATTLETYPE_CELEBI
-	jmp z, .cant_escape
+	jr z, .cant_escape
 	cp BATTLETYPE_FORCESHINY
-	jmp z, .cant_escape
+	jr z, .cant_escape
 	cp BATTLETYPE_SUICUNE
-	jmp z, .cant_escape
+	jr z, .cant_escape
 
 	ld a, [wLinkMode]
 	and a
-	jmp nz, .can_escape
+	jr nz, .can_escape
 
 	ld a, [wBattleMode]
 	dec a
-	jmp nz, .cant_run_from_trainer
+	jr nz, .cant_run_from_trainer
 
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
-	jmp nz, .cant_escape
+	jr nz, .cant_escape
 
 	ld a, [wPlayerWrapCount]
 	and a
-	jmp nz, .cant_escape
+	jr nz, .cant_escape
 
-	push hl
-	push de
 	ld a, [wBattleMonItem]
 	ld [wNamedObjectIndex], a
 	ld b, a
 	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_ESCAPE
-	pop de
-	pop hl
 	jr nz, .no_flee_item
 
 	call SetPlayerTurn
 	call GetItemName
 	ld hl, BattleText_UserFledUsingAStringBuffer1
 	call StdBattleTextbox
-	jmp .can_escape
+	jr .can_escape
 
 .no_flee_item
-	ld a, [wNumFleeAttempts] ; no-optimize Inefficient WRAM increment/decrement
-	inc a
-	ld [wNumFleeAttempts], a
-	ld a, [hli]
-	ldh [hMultiplicand + 1], a
-	ld a, [hl]
-	ldh [hMultiplicand + 2], a
-	ld a, [de]
-	inc de
-	ldh [hEnemyMonSpeed + 0], a
-	ld a, [de]
-	ldh [hEnemyMonSpeed + 1], a
 	call SafeLoadTempTilemapToTilemap
-	ld de, hMultiplicand + 1
-	ld hl, hEnemyMonSpeed
-	ld c, 2
-	call CompareBytes
+	call .escape_chance
 	jr nc, .can_escape
-
-	xor a
-	ldh [hMultiplicand + 0], a
-	ld a, 32
-	ldh [hMultiplier], a
-	call Multiply
-	ldh a, [hProduct + 2]
-	ldh [hDividend + 0], a
-	ldh a, [hProduct + 3]
-	ldh [hDividend + 1], a
-	ldh a, [hEnemyMonSpeed + 0]
 	ld b, a
-	ldh a, [hEnemyMonSpeed + 1]
-	srl b
-	rra
-	srl b
-	rra
-	and a
-	jr z, .can_escape
-	ldh [hDivisor], a
-	ld b, 2
-	call Divide
-	ldh a, [hQuotient + 2]
-	and a
-	jr nz, .can_escape
-	ld a, [wNumFleeAttempts]
-	ld c, a
-.loop
-	dec c
-	jr z, .cant_escape_2
-	ld b, 30
-	ldh a, [hQuotient + 3]
-	add b
-	ldh [hQuotient + 3], a
-	jr c, .can_escape
-	jr .loop
-
 .cant_escape_2
 	call BattleRandom
-	ld b, a
-	ldh a, [hQuotient + 3]
 	cp b
-	jr nc, .can_escape
+	jr c, .can_escape
 	ld a, BATTLEPLAYERACTION_USEITEM
 	ld [wBattlePlayerAction], a
 	ld hl, BattleText_CantEscape2
@@ -3800,6 +3741,61 @@ TryToRunAwayFromBattle:
 	call StdBattleTextbox
 	call WaitSFX
 	call LoadTilemapToTempTilemap
+	scf
+	ret
+
+.escape_chance
+; Use the active battlers' unmodified Speed, including after a faint.
+; Return nc for guaranteed escape, otherwise a is the first failing roll.
+	ld hl, wPlayerSpeed
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ld a, [wEnemySpeed]
+	ld d, a
+	ld a, [wEnemySpeed + 1]
+	ld e, a
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	ret nc
+
+; Since HL < DE, seven fractional bits give floor(128 * HL / DE).
+	lb bc, 7, 0
+.ratio
+	sla c
+	add hl, hl
+	jr c, .subtract
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	jr c, .next_bit
+.subtract
+	ld a, l
+	sub e
+	ld l, a
+	ld a, h
+	sbc d
+	ld h, a
+	inc c
+.next_bit
+	dec b
+	jr nz, .ratio
+
+; Add 30 per previous failure. The threshold wraps at 256.
+	ld hl, wNumFleeAttempts
+	ld a, [hl]
+	inc [hl]
+	add a
+	ld b, a
+	add a
+	add a
+	add a
+	add a
+	sub b
+	add c
 	scf
 	ret
 
@@ -4832,8 +4828,6 @@ BattleMenu:
 	jr .loop
 
 BattleMenu_Fight:
-	xor a
-	ld [wNumFleeAttempts], a
 	call SafeLoadTempTilemapToTilemap
 	and a
 	ret
@@ -5170,8 +5164,6 @@ BattleMenu_Run:
 	call SafeLoadTempTilemapToTilemap
 	ld a, $3
 	ld [wMenuCursorY], a
-	ld hl, wBattleMonSpeed
-	ld de, wEnemyMonSpeed
 	call TryToRunAwayFromBattle
 	ld a, FALSE ; no-optimize a = 0
 	ld [wFailedToFlee], a
