@@ -192,7 +192,7 @@ DEF ALL_STATUS EQU (1 << PSN) | (1 << BRN) | (1 << FRZ) | (1 << PAR) | SLP_MASK
 
 ; wPlayerSubStatus4 or wEnemySubStatus4 bit flags
 	const_def
-	const SUBSTATUS_X_ACCURACY
+	const_skip
 	const SUBSTATUS_MIST
 	const SUBSTATUS_FOCUS_ENERGY
 	const_skip

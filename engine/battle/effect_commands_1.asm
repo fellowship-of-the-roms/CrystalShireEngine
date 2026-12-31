@@ -1577,9 +1577,6 @@ BattleCommand_CheckHit:
 	call .BlizzardHail
 	ret z
 
-	call .XAccuracy
-	ret nz
-
 	; Perfect-accuracy moves
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
@@ -1733,12 +1730,6 @@ BattleCommand_CheckHit:
 
 	ld a, [wBattleWeather]
 	cp WEATHER_HAIL
-	ret
-
-.XAccuracy:
-	ld a, BATTLE_VARS_SUBSTATUS4
-	call GetBattleVar
-	bit SUBSTATUS_X_ACCURACY, a
 	ret
 
 .StatModifiers:
