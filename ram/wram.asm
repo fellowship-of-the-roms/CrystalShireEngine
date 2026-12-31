@@ -561,6 +561,10 @@ wPlayerUsedMoves::
 ; added in order of use
 	ds NUM_MOVES
 
+; Bad poison persists per party slot for this battle.
+wPlayerToxicParty:: db
+wEnemyToxicParty:: db
+
 wEnemyAISwitchScore:: db
 wEnemySwitchMonParam:: db
 wEnemySwitchMonIndex:: db

@@ -3478,6 +3478,7 @@ ShowBattleTextEnemySentOut:
 	jmp WaitBGMap
 
 ShowSetEnemyMonAndSendOutAnimation:
+	call RestoreEnemyToxic
 	ld a, [wTempEnemyMonSpecies]
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
@@ -4007,6 +4008,7 @@ SwitchPlayerMon:
 	ret
 
 SendOutPlayerMon:
+	call RestorePlayerToxic
 	ld hl, wBattleMonForm
 	predef GetUnownLetter
 	hlcoord 1, 5
@@ -4069,6 +4071,42 @@ SendOutPlayerMon:
 
 	ld hl, BattleAnimCmd_RaiseSub
 	jmp GetBattleMonBackpic_DoAnim
+
+; The incoming party member starts its own counter, even after Baton Pass.
+RestorePlayerToxic:
+	xor a
+	ld [wPlayerToxicCount], a
+	ld a, [wCurBattleMon]
+	ld e, a
+	ld hl, wPlayerToxicParty
+	ld a, [wBattleMonStatus]
+	call CheckToxicFlag
+	ld hl, wPlayerSubStatus5
+	jr RestoreToxicFlag
+
+RestoreEnemyToxic:
+	xor a
+	ld [wEnemyToxicCount], a
+	ld a, [wCurOTMon]
+	ld e, a
+	ld hl, wEnemyToxicParty
+	ld a, [wEnemyMonStatus]
+	call CheckToxicFlag
+	ld hl, wEnemySubStatus5
+	; fallthrough
+
+RestoreToxicFlag:
+	res SUBSTATUS_TOXIC, [hl]
+	ret z
+	set SUBSTATUS_TOXIC, [hl]
+	ret
+
+CheckToxicFlag:
+	bit PSN, a
+	ret z
+	ld d, 0
+	ld b, CHECK_FLAG
+	jmp FlagAction
 
 NewBattleMonStatus:
 	xor a
