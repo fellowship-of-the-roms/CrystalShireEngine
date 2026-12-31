@@ -27,11 +27,11 @@ BattleCommand_Sketch:
 	ld hl, wBattleMonMoves
 	ldh a, [hBattleTurn]
 	and a
+	ld a, [wLastEnemyPrintedMove]
 	jr z, .get_last_move
 	ld hl, wEnemyMonMoves
+	ld a, [wLastPlayerPrintedMove]
 .get_last_move
-	ld a, BATTLE_VARS_LAST_COUNTER_MOVE_OPP
-	call GetBattleVar
 	ld [wNamedObjectIndex], a
 	ld b, a
 ; Fail if move is invalid or is Struggle.

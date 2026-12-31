@@ -1,5 +1,5 @@
 BattleCommand_MirrorMove:
-	call ClearLastMove
+	call ClearLastCounterMove
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVarAddr

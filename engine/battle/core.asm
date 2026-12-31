@@ -3595,6 +3595,7 @@ NewEnemyMonStatus:
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastEnemyMove], a
+	ld [wLastEnemyPrintedMove], a
 	ld hl, wEnemySubStatus1
 rept 4
 	ld [hli], a
@@ -4077,6 +4078,7 @@ NewBattleMonStatus:
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastPlayerMove], a
+	ld [wLastPlayerPrintedMove], a
 	ld hl, wPlayerSubStatus1
 rept 4
 	ld [hli], a

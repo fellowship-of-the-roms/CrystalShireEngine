@@ -467,10 +467,26 @@ UsedMoveText:
 	pop hl
 	jr nz, .ok
 
-	; update last move
+; Even a failed Baton Pass updates only the printed move.
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_BATON_PASS
+	jr z, .record_printed
 	ld a, [wTempByteValue]
 	ld [hl], a
 	ld [de], a
+
+; Sketch waits for the announcement. A first turn of charging only
+; updates the selected move and counter history.
+.record_printed
+	ld hl, wLastPlayerPrintedMove
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .printed
+	ld hl, wLastEnemyPrintedMove
+.printed
+	ld a, [wTempByteValue]
+	ld [hl], a
 
 .ok
 	ld hl, UsedMoveInsteadText

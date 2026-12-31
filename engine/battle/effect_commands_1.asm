@@ -2037,7 +2037,7 @@ BattleCommand_SwitchTurn:
 
 BattleCommand_RaiseSub:
 	ld a, BATTLE_VARS_MOVE_EFFECT
-	call GetBattleVarAddr
+	call GetBattleVar
 	cp EFFECT_BATON_PASS
 	ret z
 
@@ -5384,7 +5384,9 @@ BattleCommand_Charge:
 	call CompareMove
 	ld a, 1 << SUBSTATUS_UNDERGROUND
 	jr z, .got_move_type
+	push hl ; the substitute animation can overwrite the move ID in h
 	call BattleCommand_RaiseSub
+	pop hl
 	xor a
 
 .got_move_type
@@ -5800,15 +5802,23 @@ BattleEffect_ButItFailed:
 	jr PrintButItFailed
 
 ClearLastMove:
-	ld a, BATTLE_VARS_LAST_COUNTER_MOVE
-	call GetBattleVarAddr
-	xor a
-	ld [hl], a
+	ld hl, wLastPlayerPrintedMove
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .clear
+	ld hl, wLastEnemyPrintedMove
+.clear
+	ld [hl], 0
 
 	ld a, BATTLE_VARS_LAST_MOVE
 	call GetBattleVarAddr
-	xor a
-	ld [hl], a
+	ld [hl], 0
+
+; Mirror Move and Sleep Talk still count as selected and announced.
+ClearLastCounterMove:
+	ld a, BATTLE_VARS_LAST_COUNTER_MOVE
+	call GetBattleVarAddr
+	ld [hl], 0
 	ret
 
 ResetActorDisable:

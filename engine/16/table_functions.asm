@@ -81,6 +81,7 @@ MoveTableGarbageCollection:
 	call .set_bit
 	; only valid sometimes
 	___conversion_bitmap_check_values .set_bit, wCurPlayerMove, wCurEnemyMove, wDisabledMove, wEnemyDisabledMove, wUnusedPlayerLockedMove, \
+	                                            wLastPlayerPrintedMove, wLastEnemyPrintedMove, \
 	                                            wLastPlayerMove, wLastEnemyMove, wLastPlayerCounterMove, wLastEnemyCounterMove, \
 	                                            wPlayerTrappingMove, wEnemyTrappingMove, wPlayerMoveStructAnimation, wEnemyMoveStructAnimation, \
 	                                            wPutativeTMHMMove
