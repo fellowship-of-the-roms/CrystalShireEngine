@@ -4791,63 +4791,45 @@ CalcBattleStats:
 	ret
 
 BattleCommand_CheckRampage:
-	ld de, wPlayerRolloutCount
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .player
-	ld de, wEnemyRolloutCount
-.player
 	ld a, BATTLE_VARS_SUBSTATUS3
-	call GetBattleVarAddr
-	bit SUBSTATUS_RAMPAGE, [hl]
+	call GetBattleVar
+	bit SUBSTATUS_RAMPAGE, a
 	ret z
-	ld a, [de]
-	dec a
-	ld [de], a
-	jr nz, .continue_rampage
-
-	res SUBSTATUS_RAMPAGE, [hl]
-	call BattleCommand_SwitchTurn
-	call SafeCheckSafeguard
-	push af
-	call BattleCommand_SwitchTurn
-	pop af
-	jr nz, .continue_rampage
-
-	set SUBSTATUS_CONFUSED, [hl]
-	call BattleRandom
-	and %00000001
-	inc a
-	inc a
-	inc de ; ConfuseCount
-	ld [de], a
-.continue_rampage
-	ld b, rampage_command
+	ld b, doturn_command
 	jmp SkipToBattleCommand
 
 BattleCommand_Rampage:
-; No rampage during Sleep Talk.
+; Sleep Talk calls the attack just once.
 	ld a, BATTLE_VARS_STATUS
 	call GetBattleVar
 	and SLP_MASK
 	ret nz
 
+	ld a, BATTLE_VARS_SUBSTATUS3
+	call GetBattleVarAddr
+	ld a, [wAttackMissed]
+	and a
+	jr nz, .cancel
+	bit SUBSTATUS_RAMPAGE, [hl]
+	ret nz
+	set SUBSTATUS_RAMPAGE, [hl]
 	ld de, wPlayerRolloutCount
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .ok
 	ld de, wEnemyRolloutCount
 .ok
-	ld a, BATTLE_VARS_SUBSTATUS3
-	call GetBattleVarAddr
-	set SUBSTATUS_RAMPAGE, [hl]
-; Rampage for 1 or 2 more turns
+; Include the first hit. The timer ticks at the end of the turn.
 	call BattleRandom
-	and %00000001
-	inc a
+	and 1
+	add 2
 	ld [de], a
 	ld a, 1
 	ld [wSomeoneIsRampaging], a
+	ret
+
+.cancel
+	res SUBSTATUS_RAMPAGE, [hl]
 	ret
 
 INCLUDE "engine/battle/move_effects/teleport.asm"
