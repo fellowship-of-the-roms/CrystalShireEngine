@@ -1541,6 +1541,18 @@ BattleCommand_DamageVariation:
 	ret
 
 BattleCommand_CheckHit:
+	ld a, [wPlayerKnockedOff]
+	ld hl, wEnemyKnockedOff
+	or [hl]
+	jr z, .check_hit
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	ld bc, TRICK
+	call CompareMove
+	jr nz, .check_hit
+	farcall CheckKnockedOffItems
+	jr nz, .Miss
+.check_hit
 	call .DreamEater
 	jr z, .Miss
 

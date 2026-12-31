@@ -472,6 +472,14 @@ UnleashedEnergyText:
 	line "unleashed energy!"
 	prompt
 
+KnockedOffText:
+	text "<TARGET>'s"
+	line "@"
+	text_ram wStringBuffer1
+	text_start
+	cont "was knocked off!"
+	prompt
+
 HungOnText:
 	text "<TARGET>"
 	line "hung on with"

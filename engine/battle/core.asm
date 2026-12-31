@@ -3883,6 +3883,11 @@ InitBattleMon:
 	ld [wBattleMonType1], a
 	ld a, [wBaseType2]
 	ld [wBattleMonType2], a
+	call CheckPlayerKnockedOff
+	jr z, .item_ok
+	xor a
+	ld [wBattleMonItem], a
+.item_ok
 	ld hl, wPartyMonNicknames
 	ld a, [wCurBattleMon]
 	call SkipNames
@@ -4000,7 +4005,46 @@ InitEnemyMon:
 	jr nz, .loop
 	ld a, [wCurPartyMon]
 	ld [wCurOTMon], a
+	jr SuppressEnemyItem
+
+; A knocked-off item also prevents ordinary item transfers.
+CheckKnockedOffItems:
+	ld a, [wLinkMode]
+	and a
+	jr nz, .allowed
+	ld a, [wInBattleTowerBattle]
+	bit IN_BATTLE_TOWER_BATTLE_F, a
+	jr nz, .allowed
+	call CheckPlayerKnockedOff
+	ret nz
+	jr CheckEnemyKnockedOff
+.allowed
+	xor a
 	ret
+
+CheckPlayerKnockedOff:
+	ld hl, wPlayerKnockedOff
+	ld a, [wCurBattleMon]
+	jr CheckKnockedOff
+
+SuppressEnemyItem:
+	call CheckEnemyKnockedOff
+	ret z
+	xor a
+	ld [wEnemyMonItem], a
+	ret
+
+CheckEnemyKnockedOff:
+	ld hl, wEnemyKnockedOff
+	ld a, [wBattleMode]
+	dec a
+	jr z, CheckKnockedOff ; wild opponent uses slot zero
+	ld a, [wCurOTMon]
+CheckKnockedOff:
+	ld e, a
+	ld d, 0
+	ld b, CHECK_FLAG
+	jmp FlagAction
 
 SwitchPlayerMon:
 	call ClearSprites
@@ -6370,6 +6414,7 @@ LoadEnemyMon:
 	dec hl
 	ld a, [hl] ; OTPartyMonStatus
 	ld [wEnemyMonStatus], a
+	call SuppressEnemyItem
 
 .Moves:
 	ld hl, wBaseType1

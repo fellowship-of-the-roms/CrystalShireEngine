@@ -347,7 +347,11 @@ PokeBallEffect:
 	push af
 	push hl
 	ld hl, wEnemyMonItem
+	ld a, [wWildKnockedOffItem]
+	and a
+	jr nz, .got_item
 	ld a, [hl]
+.got_item
 	push af
 	push hl
 	ld hl, wEnemySubStatus5

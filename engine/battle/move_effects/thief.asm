@@ -1,4 +1,44 @@
+KnockOff:
+; The shared script checks Substitute before damage, even if the doll breaks.
+	ld a, [wEffectFailed]
+	and a
+	ret nz
+	farcall GetOpponentItem
+	ld a, [hl]
+	and a
+	ret z
+	ld [hl], NO_ITEM
+	ld [wNamedObjectIndex], a
+
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wPlayerKnockedOff
+	ld a, [wCurBattleMon]
+	jr nz, .mark
+	ld hl, wEnemyKnockedOff
+	ld a, [wBattleMode]
+	dec a
+	ld a, [wCurOTMon]
+	jr nz, .mark
+	ld a, [wNamedObjectIndex]
+	ld [wWildKnockedOffItem], a
+	xor a
+.mark
+	ld e, a
+	ld d, 0
+	ld b, SET_FLAG
+	call FlagAction
+	call GetItemName
+	ld hl, KnockedOffText
+	jmp StdBattleTextbox
+
 BattleCommand_Thief:
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_KNOCK_OFF
+	jr z, KnockOff
+	farcall CheckKnockedOffItems
+	ret nz
 	ldh a, [hBattleTurn]
 	and a
 	jr nz, .enemy
