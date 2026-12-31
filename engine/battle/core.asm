@@ -619,13 +619,31 @@ CheckPlayerLockedIn:
 	scf
 	ret
 
+GetPlayerEncoredMove:
+	ld a, [wPlayerEncoreMoveNum]
+	ld [wCurMoveNum], a
+	ld c, a
+	ld hl, wBattleMonMoves
+	ld a, [wDisabledMove]
+	; fallthrough
+
+GetEncoredMove:
+; hl = moves, c = slot, a = disabled move
+	ld b, 0
+	add hl, bc
+	cp [hl]
+	ld a, [hl]
+	ret nz
+	ld hl, STRUGGLE
+	jmp GetMoveIDFromIndex
+
 ParsePlayerAction:
 	call CheckPlayerLockedIn
 	jr c, .locked_in
 	ld hl, wPlayerSubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .not_encored
-	ld a, [wLastPlayerMove]
+	call GetPlayerEncoredMove
 	ld [wCurPlayerMove], a
 	jr .encored
 
@@ -727,6 +745,10 @@ HandleEncore:
 .player_1
 	call .do_enemy
 .do_player
+	ld hl, wPlayerDisableCount
+	ld de, wDisabledMove
+	ld b, 0
+	call .tick_disable
 	ld hl, wPlayerSubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	ret z
@@ -734,7 +756,7 @@ HandleEncore:
 	dec [hl]
 	jr z, .end_player_encore
 	ld hl, wBattleMonPP
-	ld a, [wCurMoveNum]
+	ld a, [wPlayerEncoreMoveNum]
 	ld c, a
 	ld b, 0
 	add hl, bc
@@ -750,6 +772,10 @@ HandleEncore:
 	jmp StdBattleTextbox
 
 .do_enemy
+	ld hl, wEnemyDisableCount
+	ld de, wEnemyDisabledMove
+	ld b, 1
+	call .tick_disable
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	ret z
@@ -757,7 +783,7 @@ HandleEncore:
 	dec [hl]
 	jr z, .end_enemy_encore
 	ld hl, wEnemyMonPP
-	ld a, [wCurEnemyMoveNum]
+	ld a, [wEnemyEncoreMoveNum]
 	ld c, a
 	ld b, 0
 	add hl, bc
@@ -770,6 +796,22 @@ HandleEncore:
 	res SUBSTATUS_ENCORED, [hl]
 	call SetPlayerTurn
 	ld hl, BattleText_TargetsEncoreEnded
+	jmp StdBattleTextbox
+
+.tick_disable
+; The upper nibble holds the disabled slot. Only count the low nibble.
+	ld a, [hl]
+	and a
+	ret z
+	dec [hl]
+	ld a, [hl]
+	and $f
+	ret nz
+	ld [hl], a
+	ld [de], a
+	ld a, b
+	ldh [hBattleTurn], a
+	ld hl, DisabledNoMoreText
 	jmp StdBattleTextbox
 
 TryEnemyFlee:
@@ -894,7 +936,7 @@ Battle_EnemyFirst:
 	ld [wEnemyGoesFirst], a
 	farcall AI_SwitchOrTryItem
 	jr c, .switch_item
-	call EnemyTurn_EndOpponentProtectEndureDestinyBond
+	call EnemyTurn_EndOpponentProtectEndure
 	ld a, [wForcedSwitch]
 	and a
 	ret nz
@@ -905,7 +947,7 @@ Battle_EnemyFirst:
 
 .switch_item
 	call RefreshBattleHuds
-	call PlayerTurn_EndOpponentProtectEndureDestinyBond
+	call PlayerTurn_EndOpponentProtectEndure
 	ld a, [wForcedSwitch]
 	and a
 	ret nz
@@ -930,7 +972,7 @@ Battle_PlayerFirst:
 	scf ; the opponent already acted
 .player_turn
 	push af
-	call PlayerTurn_EndOpponentProtectEndureDestinyBond
+	call PlayerTurn_EndOpponentProtectEndure
 	pop bc
 	ld a, [wForcedSwitch]
 	and a
@@ -946,7 +988,7 @@ Battle_PlayerFirst:
 	call LoadTilemapToTempTilemap
 	call TryEnemyFlee
 	jmp c, WildFled_EnemyFled_LinkBattleCanceled
-	call EnemyTurn_EndOpponentProtectEndureDestinyBond
+	call EnemyTurn_EndOpponentProtectEndure
 	ld a, [wForcedSwitch]
 	and a
 	ret nz
@@ -961,28 +1003,26 @@ Battle_PlayerFirst:
 	ld [wBattlePlayerAction], a
 	ret
 
-PlayerTurn_EndOpponentProtectEndureDestinyBond:
+PlayerTurn_EndOpponentProtectEndure:
 	call SetPlayerTurn
 	call EndUserDestinyBond
 	farcall DoPlayerTurn
-	jr EndOpponentProtectEndureDestinyBond
+	jr EndOpponentProtectEndure
 
-EnemyTurn_EndOpponentProtectEndureDestinyBond:
+EnemyTurn_EndOpponentProtectEndure:
 	call SetEnemyTurn
 	call EndUserDestinyBond
 	farcall DoEnemyTurn
 ; fallthrough
-EndOpponentProtectEndureDestinyBond:
+EndOpponentProtectEndure:
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVarAddr
 	res SUBSTATUS_PROTECT, [hl]
 	res SUBSTATUS_ENDURE, [hl]
-	ld a, BATTLE_VARS_SUBSTATUS5_OPP
-	call GetBattleVarAddr
-	res SUBSTATUS_DESTINY_BOND, [hl]
 	ret
 
 EndUserDestinyBond:
+; The bond lasts until this battler's next action.
 	ld a, BATTLE_VARS_SUBSTATUS5
 	call GetBattleVarAddr
 	res SUBSTATUS_DESTINY_BOND, [hl]
@@ -2675,8 +2715,6 @@ AskUseNextPokemon:
 	ld a, [wMenuCursorY]
 	dec a ; YES
 	jr z, .loop
-	ld hl, wPartyMon1Speed
-	ld de, wEnemyMonSpeed
 	jmp TryToRunAwayFromBattle
 
 ForcePlayerMonChoice:
@@ -3456,6 +3494,7 @@ ShowBattleTextEnemySentOut:
 	jmp WaitBGMap
 
 ShowSetEnemyMonAndSendOutAnimation:
+	call RestoreEnemyToxic
 	ld a, [wTempEnemyMonSpecies]
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
@@ -3610,114 +3649,57 @@ TryToRunAwayFromBattle:
 ; Run away from battle, with or without item
 	ld a, [wBattleType]
 	cp BATTLETYPE_DEBUG
-	jmp z, .can_escape
+	jr z, .can_escape
 	cp BATTLETYPE_CONTEST
-	jmp z, .can_escape
+	jr z, .can_escape
 	cp BATTLETYPE_TRAP
-	jmp z, .cant_escape
+	jr z, .cant_escape
 	cp BATTLETYPE_CELEBI
-	jmp z, .cant_escape
+	jr z, .cant_escape
 	cp BATTLETYPE_FORCESHINY
-	jmp z, .cant_escape
+	jr z, .cant_escape
 	cp BATTLETYPE_SUICUNE
-	jmp z, .cant_escape
+	jr z, .cant_escape
 
 	ld a, [wLinkMode]
 	and a
-	jmp nz, .can_escape
+	jr nz, .can_escape
 
 	ld a, [wBattleMode]
 	dec a
-	jmp nz, .cant_run_from_trainer
+	jr nz, .cant_run_from_trainer
 
 	ld a, [wEnemySubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
-	jmp nz, .cant_escape
+	jr nz, .cant_escape
 
 	ld a, [wPlayerWrapCount]
 	and a
-	jmp nz, .cant_escape
+	jr nz, .cant_escape
 
-	push hl
-	push de
 	ld a, [wBattleMonItem]
 	ld [wNamedObjectIndex], a
 	ld b, a
 	farcall GetItemHeldEffect
 	ld a, b
 	cp HELD_ESCAPE
-	pop de
-	pop hl
 	jr nz, .no_flee_item
 
 	call SetPlayerTurn
 	call GetItemName
 	ld hl, BattleText_UserFledUsingAStringBuffer1
 	call StdBattleTextbox
-	jmp .can_escape
+	jr .can_escape
 
 .no_flee_item
-	ld a, [wNumFleeAttempts] ; no-optimize Inefficient WRAM increment/decrement
-	inc a
-	ld [wNumFleeAttempts], a
-	ld a, [hli]
-	ldh [hMultiplicand + 1], a
-	ld a, [hl]
-	ldh [hMultiplicand + 2], a
-	ld a, [de]
-	inc de
-	ldh [hEnemyMonSpeed + 0], a
-	ld a, [de]
-	ldh [hEnemyMonSpeed + 1], a
 	call SafeLoadTempTilemapToTilemap
-	ld de, hMultiplicand + 1
-	ld hl, hEnemyMonSpeed
-	ld c, 2
-	call CompareBytes
+	call .escape_chance
 	jr nc, .can_escape
-
-	xor a
-	ldh [hMultiplicand + 0], a
-	ld a, 32
-	ldh [hMultiplier], a
-	call Multiply
-	ldh a, [hProduct + 2]
-	ldh [hDividend + 0], a
-	ldh a, [hProduct + 3]
-	ldh [hDividend + 1], a
-	ldh a, [hEnemyMonSpeed + 0]
 	ld b, a
-	ldh a, [hEnemyMonSpeed + 1]
-	srl b
-	rra
-	srl b
-	rra
-	and a
-	jr z, .can_escape
-	ldh [hDivisor], a
-	ld b, 2
-	call Divide
-	ldh a, [hQuotient + 2]
-	and a
-	jr nz, .can_escape
-	ld a, [wNumFleeAttempts]
-	ld c, a
-.loop
-	dec c
-	jr z, .cant_escape_2
-	ld b, 30
-	ldh a, [hQuotient + 3]
-	add b
-	ldh [hQuotient + 3], a
-	jr c, .can_escape
-	jr .loop
-
 .cant_escape_2
 	call BattleRandom
-	ld b, a
-	ldh a, [hQuotient + 3]
 	cp b
-	jr nc, .can_escape
+	jr c, .can_escape
 	ld a, BATTLEPLAYERACTION_USEITEM
 	ld [wBattlePlayerAction], a
 	ld hl, BattleText_CantEscape2
@@ -3776,6 +3758,61 @@ TryToRunAwayFromBattle:
 	call StdBattleTextbox
 	call WaitSFX
 	call LoadTilemapToTempTilemap
+	scf
+	ret
+
+.escape_chance
+; Use the active battlers' unmodified Speed, including after a faint.
+; Return nc for guaranteed escape, otherwise a is the first failing roll.
+	ld hl, wPlayerSpeed
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ld a, [wEnemySpeed]
+	ld d, a
+	ld a, [wEnemySpeed + 1]
+	ld e, a
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	ret nc
+
+; Since HL < DE, seven fractional bits give floor(128 * HL / DE).
+	lb bc, 7, 0
+.ratio
+	sla c
+	add hl, hl
+	jr c, .subtract
+	ld a, l
+	sub e
+	ld a, h
+	sbc d
+	jr c, .next_bit
+.subtract
+	ld a, l
+	sub e
+	ld l, a
+	ld a, h
+	sbc d
+	ld h, a
+	inc c
+.next_bit
+	dec b
+	jr nz, .ratio
+
+; Add 30 per previous failure. The threshold wraps at 256.
+	ld hl, wNumFleeAttempts
+	ld a, [hl]
+	inc [hl]
+	add a
+	ld b, a
+	add a
+	add a
+	add a
+	add a
+	sub b
+	add c
 	scf
 	ret
 
@@ -3987,6 +4024,7 @@ SwitchPlayerMon:
 	ret
 
 SendOutPlayerMon:
+	call RestorePlayerToxic
 	ld hl, wBattleMonForm
 	predef GetUnownLetter
 	hlcoord 1, 5
@@ -4050,6 +4088,42 @@ SendOutPlayerMon:
 	ld hl, BattleAnimCmd_RaiseSub
 	jmp GetBattleMonBackpic_DoAnim
 
+; The incoming party member starts its own counter, even after Baton Pass.
+RestorePlayerToxic:
+	xor a
+	ld [wPlayerToxicCount], a
+	ld a, [wCurBattleMon]
+	ld e, a
+	ld hl, wPlayerToxicParty
+	ld a, [wBattleMonStatus]
+	call CheckToxicFlag
+	ld hl, wPlayerSubStatus5
+	jr RestoreToxicFlag
+
+RestoreEnemyToxic:
+	xor a
+	ld [wEnemyToxicCount], a
+	ld a, [wCurOTMon]
+	ld e, a
+	ld hl, wEnemyToxicParty
+	ld a, [wEnemyMonStatus]
+	call CheckToxicFlag
+	ld hl, wEnemySubStatus5
+	; fallthrough
+
+RestoreToxicFlag:
+	res SUBSTATUS_TOXIC, [hl]
+	ret z
+	set SUBSTATUS_TOXIC, [hl]
+	ret
+
+CheckToxicFlag:
+	bit PSN, a
+	ret z
+	ld d, 0
+	ld b, CHECK_FLAG
+	jmp FlagAction
+
 NewBattleMonStatus:
 	xor a
 	ld [wPlayerLastTakenMove], a
@@ -4102,7 +4176,8 @@ SpikesDamage:
 	ld bc, UpdateEnemyHUD
 .ok
 
-	bit SCREENS_SPIKES, [hl]
+	ld a, [hl]
+	and SCREENS_SPIKES_MASK
 	ret z
 
 	; Flying-types aren't affected by Spikes.
@@ -4115,11 +4190,31 @@ SpikesDamage:
 	ret z
 
 	push bc
-
-	ld hl, BattleText_UserHurtBySpikes ; "hurt by SPIKES!"
+	push hl
+	ld hl, BattleText_UserHurtBySpikes
 	call StdBattleTextbox
+	pop hl
 
-	call GetEighthMaxHP
+; One, two and three layers cost 1/8, 1/6 and 1/4 of max HP.
+	ld a, [hl]
+	and SCREENS_SPIKES_MASK
+	ld d, a
+	call GetMaxHP
+	ld a, 5
+	sub d
+	add a
+	ldh [hDivisor], a
+	ld a, b
+	ldh [hDividend], a
+	ld a, c
+	ldh [hDividend + 1], a
+	ld b, 2
+	call Divide
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	call FloorBC
 	call SubtractHPFromTarget
 
 	pop hl
@@ -4787,8 +4882,6 @@ BattleMenu:
 	jr .loop
 
 BattleMenu_Fight:
-	xor a
-	ld [wNumFleeAttempts], a
 	call SafeLoadTempTilemapToTilemap
 	and a
 	ret
@@ -5125,8 +5218,6 @@ BattleMenu_Run:
 	call SafeLoadTempTilemapToTilemap
 	ld a, $3
 	ld [wMenuCursorY], a
-	ld hl, wBattleMonSpeed
-	ld de, wEnemyMonSpeed
 	call TryToRunAwayFromBattle
 	ld a, FALSE ; no-optimize a = 0
 	ld [wFailedToFlee], a
@@ -5615,12 +5706,11 @@ ParseEnemyAction:
 	jmp nz, .skip_load
 	ld a, [wEnemySubStatus3]
 	and 1 << SUBSTATUS_CHARGED | 1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_BIDE
-	jr nz, .skip_load
+	jmp nz, .skip_load
 
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
-	ld a, [wLastEnemyMove]
-	jr nz, .finish
+	jr nz, .encored
 	ld hl, wEnemyMonMoves
 	ld b, 0
 	add hl, bc
@@ -5631,7 +5721,13 @@ ParseEnemyAction:
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .skip_encore
-	ld a, [wLastEnemyMove]
+.encored
+	ld a, [wEnemyEncoreMoveNum]
+	ld [wCurEnemyMoveNum], a
+	ld c, a
+	ld hl, wEnemyMonMoves
+	ld a, [wEnemyDisabledMove]
+	call GetEncoredMove
 	jr .finish
 
 .skip_encore

@@ -40,6 +40,10 @@ DoTurn:
 	jmp RecordMirrorMove
 
 DoMove:
+; Each new move, including a delayed attack, gets its own Focus Band rolls.
+	xor a
+	ld [wFocusBandActivated], a
+
 ; Get the user's move effect.
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
@@ -175,6 +179,11 @@ BattleCommand_CheckTurn:
 	ld hl, .sleep_bypass_moves
 	call CheckMoveInList
 	jr c, .not_asleep
+	ld a, [wCurBattleMon]
+	ld hl, wPartyMon1Status
+	call GetPartyLocation
+	ld a, [wBattleMonStatus]
+	ld [hl], a
 	call CantMove
 	jmp EndTurn
 
@@ -199,23 +208,6 @@ BattleCommand_CheckTurn:
 	jmp EndTurn
 
 .not_flinched
-
-	ld hl, wPlayerDisableCount
-	ld a, [hl]
-	and a
-	jr z, .not_disabled
-
-	dec a
-	ld [hl], a
-	and $f
-	jr nz, .not_disabled
-
-	ld [hl], a
-	ld [wDisabledMove], a
-	ld hl, DisabledNoMoreText
-	call StdBattleTextbox
-
-.not_disabled
 
 	ld a, [wPlayerSubStatus3]
 	add a
@@ -252,28 +244,6 @@ BattleCommand_CheckTurn:
 	jmp EndTurn
 
 .not_confused
-
-	ld a, [wPlayerSubStatus1]
-	add a ; bit SUBSTATUS_ATTRACT
-	jr nc, .not_infatuated
-
-	ld hl, InLoveWithText
-	call StdBattleTextbox
-	ld de, ANIM_IN_LOVE
-	call FarPlayBattleAnimation
-
-	; 50% chance of infatuation
-	call BattleRandom
-	cp 50 percent + 1
-	jr c, .not_infatuated
-
-	ld hl, InfatuationText
-	call StdBattleTextbox
-	call CantMove
-	jmp EndTurn
-
-.not_infatuated
-
 	; We can't disable a move that doesn't exist.
 	ld a, [wDisabledMove]
 	and a
@@ -289,17 +259,32 @@ BattleCommand_CheckTurn:
 	jmp EndTurn
 
 .no_disabled_move
-
-	ld hl, wBattleMonStatus
-	bit PAR, [hl]
-	ret z
-
-	; 25% chance to be fully paralyzed
+	ld a, [wBattleMonStatus]
+	bit PAR, a
+	jr z, CheckAttraction
 	call BattleRandom
-	cp 25 percent
-	ret nc
+	cp 25 percent + 1
+	jr c, FullyParalyzed
 
+CheckAttraction:
+	ld a, BATTLE_VARS_SUBSTATUS1
+	call GetBattleVar
+	bit SUBSTATUS_IN_LOVE, a
+	ret z
+	ld hl, InLoveWithText
+	call StdBattleTextbox
+	ld de, ANIM_IN_LOVE
+	call FarPlayBattleAnimation
+	call BattleRandom
+	cp 50 percent + 1
+	ret c
+
+	ld hl, InfatuationText
+	jr PrintCantMove
+
+FullyParalyzed:
 	ld hl, FullyParalyzedText
+PrintCantMove:
 	call StdBattleTextbox
 	call CantMove
 	jmp EndTurn
@@ -381,6 +366,15 @@ CheckEnemyTurn:
 	ld hl, .sleep_bypass_moves
 	call CheckMoveInList
 	jr c, .not_asleep
+	ld a, [wBattleMode]
+	dec a
+	jr z, .blocked
+	ld a, [wCurOTMon]
+	ld hl, wOTPartyMon1Status
+	call GetPartyLocation
+	ld a, [wEnemyMonStatus]
+	ld [hl], a
+.blocked
 	call CantMove
 	jmp EndTurn
 
@@ -405,24 +399,6 @@ CheckEnemyTurn:
 	jmp EndTurn
 
 .not_flinched
-
-	ld hl, wEnemyDisableCount
-	ld a, [hl]
-	and a
-	jr z, .not_disabled
-
-	dec a
-	ld [hl], a
-	and $f
-	jr nz, .not_disabled
-
-	ld [hl], a
-	ld [wEnemyDisabledMove], a
-
-	ld hl, DisabledNoMoreText
-	call StdBattleTextbox
-
-.not_disabled
 
 	ld a, [wEnemySubStatus3]
 	add a ; bit SUBSTATUS_CONFUSED
@@ -467,35 +443,17 @@ CheckEnemyTurn:
 	call IsOpponentHidden
 	call z, PlayFXAnimID
 
+	call CheckConfusionFocusBand
+	push af
 	ld c, TRUE
 	call DoEnemyDamage
+	pop af
+	call c, ConfusionFocusBandText
 	call BattleCommand_RaiseSub
 	call CantMove
 	jr EndTurn
 
 .not_confused
-
-	ld a, [wEnemySubStatus1]
-	add a ; bit SUBSTATUS_ATTRACT
-	jr nc, .not_infatuated
-
-	ld hl, InLoveWithText
-	call StdBattleTextbox
-	ld de, ANIM_IN_LOVE
-	call FarPlayBattleAnimation
-
-	; 50% chance of infatuation
-	call BattleRandom
-	cp 50 percent + 1
-	jr c, .not_infatuated
-
-	ld hl, InfatuationText
-	call StdBattleTextbox
-	call CantMove
-	jr EndTurn
-
-.not_infatuated
-
 	; We can't disable a move that doesn't exist.
 	ld a, [wEnemyDisabledMove]
 	and a
@@ -512,21 +470,13 @@ CheckEnemyTurn:
 	jr EndTurn
 
 .no_disabled_move
-
-	ld hl, wEnemyMonStatus
-	bit PAR, [hl]
-	ret z
-
-	; 25% chance to be fully paralyzed
+	ld a, [wEnemyMonStatus]
+	bit PAR, a
+	jmp z, CheckAttraction
 	call BattleRandom
-	cp 25 percent
-	ret nc
-
-	ld hl, FullyParalyzedText
-	call StdBattleTextbox
-	call CantMove
-
-	; fallthrough
+	cp 25 percent + 1
+	jmp c, FullyParalyzed
+	jmp CheckAttraction
 
 EndTurn:
 	ld a, $1
@@ -562,9 +512,39 @@ HitConfusion:
 	farcall UpdatePlayerHUD
 	ld a, $1
 	ldh [hBGMapMode], a
+	call CheckConfusionFocusBand
+	push af
 	ld c, TRUE
 	call DoPlayerDamage
+	pop af
+	call c, ConfusionFocusBandText
 	jmp BattleCommand_RaiseSub
+
+CheckConfusionFocusBand:
+; Confusion has no opposing target. Check the user's item and HP.
+	call GetUserItem
+	ld a, b
+	cp HELD_FOCUS_BAND
+	jr nz, .no_band
+	call BattleRandom
+	cp c
+	ret nc
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wBattleMonHP
+	jr z, .got_hp
+	ld hl, wEnemyMonHP
+.got_hp
+	jmp LimitDamageTo1HP
+
+.no_band
+	and a
+	ret
+
+ConfusionFocusBandText:
+	call BattleCommand_SwitchTurn
+	call BattleCommand_ApplyDamage.focus_band_text
+	jmp BattleCommand_SwitchTurn
 
 BattleCommand_CheckObedience:
 	; Enemy can't disobey
@@ -1453,12 +1433,6 @@ INCLUDE "engine/battle/ai/switch.asm"
 INCLUDE "data/types/type_matchups.asm"
 
 BattleCommand_DamageVariation:
-; Modify the damage spread between 85% and 100%.
-
-; Because of the method of division the probability distribution
-; is not consistent. This makes the highest damage multipliers
-; rarer than normal.
-
 ; No point in reducing 1 or 0 damage.
 	ld hl, wCurDamage
 	ld a, [hli]
@@ -1478,18 +1452,14 @@ BattleCommand_DamageVariation:
 	ld a, [hl]
 	ldh [hMultiplicand + 2], a
 
-; Multiply by 85-100%...
+; All sixteen percentages are equally likely. Keep $ff at maximum damage.
 .loop
 	call BattleRandom
-	rrca
-	cp 85 percent + 1
-	jr c, .loop
-
+	and $f
+	add 85
 	ldh [hMultiplier], a
 	call Multiply
-
-; ...divide by 100%...
-	ld a, 100 percent
+	ld a, 100
 	ldh [hDivisor], a
 	ld b, $4
 	call Divide
@@ -1538,7 +1508,12 @@ BattleCommand_CheckHit:
 	call GetBattleVar
 	cp EFFECT_ALWAYS_HIT
 	ret z
+	cp EFFECT_PURSUIT
+	jr nz, .check_accuracy
+	farcall CheckPursuitSwitch
+	ret nz
 
+.check_accuracy
 	call .StatModifiers
 
 .BrightPowder:
@@ -1546,16 +1521,25 @@ BattleCommand_CheckHit:
 	call GetOpponentItem
 	ld a, b
 	cp HELD_BRIGHTPOWDER
-	ld a, c ; % miss
+	ld a, c ; percent reduction
 	pop bc
 	jr nz, .skip_brightpowder
 
-	ld c, a
+	cpl
+	add 100 + 1
+	ldh [hMultiplier], a
+	xor a
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
 	ld a, b
-	sub c
+	ldh [hMultiplicand + 2], a
+	call Multiply
+	ld a, 100
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 3]
 	ld b, a
-	jr nc, .skip_brightpowder
-	ld b, 0
 
 .skip_brightpowder
 	ld a, b
@@ -2030,9 +2014,18 @@ BattleCommand_ApplyDamage:
 	ld b, 0
 	jr nz, .damage
 
+; A successful roll protects the holder for all remaining strikes.
 	call BattleRandom
 	cp c
-	jr nc, .damage
+	jr nc, .check_band
+	ld a, TRUE
+	ld [wFocusBandActivated], a
+.check_band
+	ld a, [wFocusBandActivated]
+	and a
+	jr z, .damage
+	call CheckSubstituteOpp
+	jr nz, .damage
 	call BattleCommand_FalseSwipe
 	ld b, 0
 	jr nc, .damage
@@ -2438,51 +2431,67 @@ PlayerAttackDamage:
 	cp SPECIAL
 	jr nc, .special
 
-; physical
+; Critical hits keep raised offense and lowered defense independently.
 	ld hl, wEnemyMonDefense
+	ld a, [wCriticalHit]
+	and a
+	jr z, .physical_defense
+	ld a, [wEnemyDefLevel]
+	cp BASE_STAT_LEVEL
+	jr c, .physical_defense
+	ld hl, wEnemyDefense
+.physical_defense
 	ld a, [hli]
 	ld b, a
 	ld c, [hl]
 
+	ld hl, wBattleMonAttack
+	ld a, [wCriticalHit]
+	and a
+	jr nz, .physicalcrit
 	ld a, [wEnemyScreens]
 	bit SCREENS_REFLECT, a
-	jr z, .physicalcrit
+	jr z, .thickclub
 	sla c
 	rl b
+	jr .thickclub
 
 .physicalcrit
-	ld hl, wBattleMonAttack
-	call CheckDamageStatsCritical
-	jr c, .thickclub
-
-	ld hl, wEnemyDefense
-	ld a, [hli]
-	ld b, a
-	ld c, [hl]
+	ld a, [wPlayerAtkLevel]
+	cp BASE_STAT_LEVEL + 1
+	jr nc, .thickclub
 	ld hl, wPlayerAttack
 	jr .thickclub
 
 .special
 	ld hl, wEnemyMonSpclDef
+	ld a, [wCriticalHit]
+	and a
+	jr z, .special_defense
+	ld a, [wEnemySDefLevel]
+	cp BASE_STAT_LEVEL
+	jr c, .special_defense
+	ld hl, wEnemySpDef
+.special_defense
 	ld a, [hli]
 	ld b, a
 	ld c, [hl]
 
+	ld hl, wBattleMonSpclAtk
+	ld a, [wCriticalHit]
+	and a
+	jr nz, .specialcrit
 	ld a, [wEnemyScreens]
 	bit SCREENS_LIGHT_SCREEN, a
-	jr z, .specialcrit
+	jr z, .lightball
 	sla c
 	rl b
+	jr .lightball
 
 .specialcrit
-	ld hl, wBattleMonSpclAtk
-	call CheckDamageStatsCritical
-	jr c, .lightball
-
-	ld hl, wEnemySpDef
-	ld a, [hli]
-	ld b, a
-	ld c, [hl]
+	ld a, [wPlayerSAtkLevel]
+	cp BASE_STAT_LEVEL + 1
+	jr nc, .lightball
 	ld hl, wPlayerSpAtk
 
 .lightball
@@ -2544,52 +2553,6 @@ TruncateHL_BC:
 	jr nz, .loop
 
 	ld b, l
-	ret
-
-CheckDamageStatsCritical:
-; Return carry if boosted stats should be used in damage calculations.
-; Unboosted stats should be used if the attack is a critical hit,
-;  and the stage of the opponent's defense is higher than the user's attack.
-
-	ld a, [wCriticalHit]
-	and a
-	scf
-	ret z
-
-	push hl
-	push bc
-	ldh a, [hBattleTurn]
-	and a
-	jr nz, .enemy
-	ld a, [wPlayerMoveStructType]
-	cp SPECIAL
-; special
-	ld a, [wPlayerSAtkLevel]
-	ld b, a
-	ld a, [wEnemySDefLevel]
-	jr nc, .end
-; physical
-	ld a, [wPlayerAtkLevel]
-	ld b, a
-	ld a, [wEnemyDefLevel]
-	jr .end
-
-.enemy
-	ld a, [wEnemyMoveStructType]
-	cp SPECIAL
-; special
-	ld a, [wEnemySAtkLevel]
-	ld b, a
-	ld a, [wPlayerSDefLevel]
-	jr nc, .end
-; physical
-	ld a, [wEnemyAtkLevel]
-	ld b, a
-	ld a, [wPlayerDefLevel]
-.end
-	cp b
-	pop bc
-	pop hl
 	ret
 
 ApplyPhysicalItemBoosts:
@@ -2709,50 +2672,67 @@ EnemyAttackDamage:
 	cp SPECIAL
 	jr nc, .special
 
-; physical
+; Critical hits keep raised offense and lowered defense independently.
 	ld hl, wBattleMonDefense
+	ld a, [wCriticalHit]
+	and a
+	jr z, .physical_defense
+	ld a, [wPlayerDefLevel]
+	cp BASE_STAT_LEVEL
+	jr c, .physical_defense
+	ld hl, wPlayerDefense
+.physical_defense
 	ld a, [hli]
 	ld b, a
 	ld c, [hl]
 
+	ld hl, wEnemyMonAttack
+	ld a, [wCriticalHit]
+	and a
+	jr nz, .physicalcrit
 	ld a, [wPlayerScreens]
 	bit SCREENS_REFLECT, a
-	jr z, .physicalcrit
+	jr z, .thickclub
 	sla c
 	rl b
+	jr .thickclub
 
 .physicalcrit
-	ld hl, wEnemyMonAttack
-	call CheckDamageStatsCritical
-	jr c, .thickclub
-
-	ld hl, wPlayerDefense
-	ld a, [hli]
-	ld b, a
-	ld c, [hl]
+	ld a, [wEnemyAtkLevel]
+	cp BASE_STAT_LEVEL + 1
+	jr nc, .thickclub
 	ld hl, wEnemyAttack
 	jr .thickclub
 
 .special
 	ld hl, wBattleMonSpclDef
+	ld a, [wCriticalHit]
+	and a
+	jr z, .special_defense
+	ld a, [wPlayerSDefLevel]
+	cp BASE_STAT_LEVEL
+	jr c, .special_defense
+	ld hl, wPlayerSpDef
+.special_defense
 	ld a, [hli]
 	ld b, a
 	ld c, [hl]
 
+	ld hl, wEnemyMonSpclAtk
+	ld a, [wCriticalHit]
+	and a
+	jr nz, .specialcrit
 	ld a, [wPlayerScreens]
 	bit SCREENS_LIGHT_SCREEN, a
-	jr z, .specialcrit
+	jr z, .lightball
 	sla c
 	rl b
+	jr .lightball
 
 .specialcrit
-	ld hl, wEnemyMonSpclAtk
-	call CheckDamageStatsCritical
-	jr c, .lightball
-	ld hl, wPlayerSpDef
-	ld a, [hli]
-	ld b, a
-	ld c, [hl]
+	ld a, [wEnemySAtkLevel]
+	cp BASE_STAT_LEVEL + 1
+	jr nc, .lightball
 	ld hl, wEnemySpAtk
 
 .lightball
@@ -4835,30 +4815,22 @@ BattleCommand_ForceSwitch:
 	jmp nz, .force_player_switch
 	ld a, [wAttackMissed]
 	and a
-	jr nz, .missed
-	ld a, [wBattleMode]
-	dec a
-	jr nz, .trainer
-	ld a, [wCurPartyLevel]
+	jmp nz, .fail
+	ld a, [wEnemyMonLevel]
 	ld b, a
 	ld a, [wBattleMonLevel]
 	cp b
-	jr nc, .wild_force_flee
+	jr nc, .check_mode
 	add b
 	ld c, a
-	inc c
 .random_loop_wild
 	call BattleRandom
-	cp c
-	jr nc, .random_loop_wild
-	srl b
-	srl b
-	cp b
-	jr nc, .wild_force_flee
-.missed
-	jmp .fail
-
-.wild_force_flee
+	call .check_level
+	jmp c, .fail
+.check_mode
+	ld a, [wBattleMode]
+	dec a
+	jr nz, .trainer
 	call UpdateBattleMonInParty
 	inc a ; TRUE
 	ld [wForcedSwitch], a
@@ -4920,31 +4892,21 @@ BattleCommand_ForceSwitch:
 	ld a, [wAttackMissed]
 	and a
 	jmp nz, .fail
-
+	ld a, [wBattleMonLevel]
+	ld b, a
+	ld a, [wEnemyMonLevel]
+	cp b
+	jr nc, .check_player_mode
+	add b
+	ld c, a
+.wild_random_loop_playeristarget
+	call BattleRandom
+	call .check_level
+	jr c, .fail
+.check_player_mode
 	ld a, [wBattleMode]
 	dec a
 	jr nz, .vs_trainer
-
-	ld a, [wBattleMonLevel]
-	ld b, a
-	ld a, [wCurPartyLevel]
-	cp b
-	jr nc, .wild_succeed_playeristarget
-
-	add b
-	ld c, a
-	inc c
-.wild_random_loop_playeristarget
-	call BattleRandom
-	cp c
-	jr nc, .wild_random_loop_playeristarget
-
-	srl b
-	srl b
-	cp b
-	jr c, .fail
-; fallthrough
-.wild_succeed_playeristarget
 	call UpdateBattleMonInParty
 	inc a ; TRUE
 	ld [wForcedSwitch], a
@@ -5021,6 +4983,21 @@ BattleCommand_ForceSwitch:
 	ld hl, BlownAwayText
 .do_text
 	jmp StdBattleTextbox
+
+.check_level
+; Fail if floor(roll * combined levels / 256) < floor(target level / 4).
+	ldh [hMultiplier], a
+	xor a
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
+	ld a, c
+	ldh [hMultiplicand + 2], a
+	call Multiply
+	srl b
+	srl b
+	ldh a, [hProduct + 2]
+	cp b
+	ret
 
 CheckPlayerHasMonToSwitchTo:
 	ld a, [wPartyCount]
@@ -5209,11 +5186,7 @@ BattleCommand_FlinchTarget:
 	call CheckSubstituteOpp
 	ret nz
 
-	ld a, BATTLE_VARS_STATUS_OPP
-	call GetBattleVar
-	and 1 << FRZ | SLP_MASK
-	ret nz
-
+; Sleep and freeze resolve before flinching when the target tries to move.
 	call CheckOpponentWentFirst
 	ret nz
 

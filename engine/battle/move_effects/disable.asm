@@ -45,11 +45,11 @@ BattleCommand_Disable:
 	ld a, [hl]
 	and PP_MASK
 	jr z, .failed
+; Count the turn Disable is used, even if the target already moved.
 .loop2
 	call BattleRandom
-	and 7
-	jr z, .loop2
-	inc a
+	and %11
+	add 2
 	inc c
 	swap c
 	add c

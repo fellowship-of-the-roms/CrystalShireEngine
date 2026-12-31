@@ -54,7 +54,9 @@ The [CSE capture routines](../engine/items/poke_balls.asm) use the following bon
 | Hustle, Pressure and Vital Spirit | On a successful 50% roll, raise the selected level by one eighth, rounded down, with a minimum increase of one and a cap of level 100. | A successful roll chooses the maximum of the slot's level range. |
 | Intimidate and Keen Eye | Halve the encounter rate for a wild Pokémon at least five levels below the first conscious party member. | [Use the first party slot's level and a separate rejection roll](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/wild_encounter.c#L897-L912). |
 
-The field rules describe the [intended encounter effects](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d81909595524ede4c762f8b22c0dfea752c0fa2f). Check [encounter rates](https://github.com/vulcandth/cse-test-suite/blob/3dc1939b55da7b032b1c86a05d6c492ac4cde254/docs/regressions.md#encounter-rates-with-a-lead-ability) and [wild levels](https://github.com/vulcandth/cse-test-suite/blob/3dc1939b55da7b032b1c86a05d6c492ac4cde254/docs/regressions.md#wild-levels-after-hustle-pressure-and-vital-spirit) before relying on those two effects. An [ability ID](../constants/ability_constants.asm) alone does not imply that its battle effect is implemented.
+**Wild level example.** If the selected slot always gives a level 16 Rattata, [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/wild_encounter.c#L268-L303) cannot raise it above 16. [Platinum on grass](https://github.com/pret/pokeplatinum/blob/main/src/overlay006/wild_encounters.c#L1511-L1529) looks for a higher slot for the same species. CSE can produce a level 18 Rattata even if the table has no such entry. Repel checks the raised level, so a level 18 lead lets that encounter through. [Ruby and Sapphire](https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/src/wild_encounter.c#L235-L256) and [FireRed and LeafGreen](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/wild_encounter.c#L155-L172) give these abilities no level bonus.
+
+CSE [added these field effects](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d81909595524ede4c762f8b22c0dfea752c0fa2f). An [ability ID](../constants/ability_constants.asm) alone does not imply that its battle effect is implemented.
 
 ## When the Generation III games differ
 
@@ -62,6 +64,20 @@ The field rules describe the [intended encounter effects](https://github.com/fel
 - **Mail.** CSE protects held Mail from [theft](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L2770-L2784) and [Trick](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L9216-L9229), as in Emerald. Some [Ruby and Sapphire versions](https://bulbapedia.bulbagarden.net/wiki/Mail#In_the_core_series_games) allowed exceptions.
 
 ## Crystal systems that affect a port
+
+### Eevee's friendship evolutions
+
+Level up Eevee with [at least 220 friendship](https://wiki.pokemonwiki.com/wiki/進化) and no Everstone. The result depends on the clock.
+
+| Game | Espeon | Umbreon |
+| --- | --- | --- |
+| [CSE](../data/pokemon/evos_attacks_kanto.asm) | 04:00–16:59 | 17:00–03:59 |
+| [Ruby, Sapphire and Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/pokemon.c#L5534-L5548) | 12:00–23:59 | 00:00–11:59 |
+| [FireRed and LeafGreen](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/pokemon.c#L5057-L5075) | Unavailable | Unavailable |
+
+CSE groups [morning and day, then evening and night](../engine/rtc/rtc.asm). [Evening starts at 17:00](../constants/misc_constants.asm), so an Eevee that levels up at 17:30 evolves into Umbreon in CSE and Espeon in Emerald. For evolutions that follow CSE's clock, use `TR_MORNDAY` and `TR_EVENITE` in the evolution table.
+
+### Other Crystal systems
 
 - **Move IDs.** CSE omits Follow Me and Helping Hand from its [singles move list](../constants/move_constants.asm). Use the named constants when importing movesets. For example, Trick is 269 in CSE and [271 in Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/include/constants/moves.h#L270-L275).
 - **Berries.** CSE keeps the Johto items. [MysteryBerry restores 5 PP](../engine/items/item_effects.asm). A [Leppa Berry restores 10 PP in Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/data/items.h#L1689-L1696). After reaching Goldenrod, the [post-battle Shuckle check](../engine/events/pokerus/pokerus.asm) has a 1 in 16 chance to turn a held Berry into Berry Juice. It checks the first eligible Shuckle in the party.

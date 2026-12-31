@@ -93,7 +93,7 @@ EvolveAfterBattle_MasterLoop:
 
 ; EVOLVE_HAPPINESS_TIME
 	call GetEvoTime
-	jmp c, .skip_evolution_species ; MORN_F or DAY_F < NITE_F
+	jmp nz, .skip_evolution_species
 
 .happiness
 	ld a, [wTempMonHappiness]
@@ -101,7 +101,7 @@ EvolveAfterBattle_MasterLoop:
 	jmp c, .skip_evolution_species
 
 	call IsMonHoldingEverstone
-	jmp nc, .skip_evolution_species ; NITE_F or EVE_F >= NITE_F
+	jmp z, .skip_evolution_species
 	jmp .proceed
 
 .trade

@@ -123,8 +123,10 @@ AI_Redundant:
 
 .Spikes:
 	ld a, [wPlayerScreens]
-	bit SCREENS_SPIKES, a
-	ret
+	and SCREENS_SPIKES_MASK
+	cp 3
+	jr z, .Redundant
+	jr .NotRedundant
 
 .Foresight:
 	ld a, [wPlayerSubStatus1]
