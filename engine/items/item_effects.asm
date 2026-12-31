@@ -408,9 +408,7 @@ PokeBallEffect:
 	pop af
 	ld [hl], a
 
-	ld hl, wEnemySubStatus5
-	bit SUBSTATUS_TRANSFORMED, [hl]
-	jr nz, .Transformed
+; The original moves and remaining PP survive Transform.
 	ld hl, wWildMonMoves
 	ld de, wEnemyMonMoves
 	ld bc, NUM_MOVES
@@ -421,7 +419,6 @@ PokeBallEffect:
 	ld bc, NUM_MOVES
 	rst CopyBytes
 
-.Transformed:
 	ld a, [wEnemyMonSpecies]
 	ld [wWildMon], a
 	ld [wCurPartySpecies], a
