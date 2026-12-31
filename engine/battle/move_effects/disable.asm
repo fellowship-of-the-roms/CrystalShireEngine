@@ -43,7 +43,7 @@ BattleCommand_Disable:
 	ld b, 0
 	add hl, bc
 	ld a, [hl]
-	and a
+	and PP_MASK
 	jr z, .failed
 .loop2
 	call BattleRandom
