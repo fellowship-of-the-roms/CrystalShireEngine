@@ -571,9 +571,9 @@ wEnemyFutureSightCount:: db
 
 wBattleParticipantsWithEVs:: db
 
-wBackupEnemyMonBaseStats:: ds NUM_EXP_STATS
-wBackupEnemyMonCatchRate:: db
-wBackupEnemyMonBaseExp:: db
+wExpShareHolders:: db
+wParticipantExp:: dw
+wExpShareExp:: dw
 
 wPlayerFutureSightDamage:: dw
 wEnemyFutureSightDamage:: dw

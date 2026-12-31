@@ -2179,39 +2179,7 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ld a, [wBattleResult]
 	and BATTLERESULT_BITMASK
 	ld [wBattleResult], a ; WIN
-	call IsAnyMonHoldingExpShare
-	jr z, .skip_exp
-	ld hl, wEnemyMonBaseStats
-	ld b, wEnemyMonEnd - wEnemyMonBaseStats
-.loop
-	srl [hl]
-	inc hl
-	dec b
-	jr nz, .loop
-
-.skip_exp
-	ld hl, wEnemyMonBaseStats
-	ld de, wBackupEnemyMonBaseStats
-	ld bc, wEnemyMonEnd - wEnemyMonBaseStats
-	rst CopyBytes
-	xor a
-	ld [wBattleParticipantsWithEVs], a
-	call GiveExperiencePoints
-	call IsAnyMonHoldingExpShare
-	ret z
-
-	ld a, [wBattleParticipantsNotFainted]
-	push af
-	ld a, d
-	ld [wBattleParticipantsNotFainted], a
-	ld hl, wBackupEnemyMonBaseStats
-	ld de, wEnemyMonBaseStats
-	ld bc, wEnemyMonEnd - wEnemyMonBaseStats
-	rst CopyBytes
-	call GiveExperiencePoints
-	pop af
-	ld [wBattleParticipantsNotFainted], a
-	ret
+	jmp GiveExperiencePoints
 
 IsAnyMonHoldingExpShare:
 	ld a, [wPartyCount]
@@ -6978,7 +6946,7 @@ GiveExperiencePoints:
 	bit IN_BATTLE_TOWER_BATTLE_F, a
 	ret nz
 
-	call .EvenlyDivideExpAmongParticipants
+	call .CalculateShares
 	xor a
 	ld [wCurPartyMon], a
 	ld bc, wPartyMon1Species
@@ -6989,9 +6957,14 @@ GiveExperiencePoints:
 	ld a, [hli]
 	or [hl]
 	jmp z, .next_mon ; fainted
+	ld hl, MON_LEVEL
+	add hl, bc
+	ld a, [hl]
+	cp MAX_LEVEL
+	jmp nc, .next_mon
 
 	push bc
-	ld hl, wBattleParticipantsNotFainted
+	ld hl, wBattleParticipantsWithEVs
 	ld a, [wCurPartyMon]
 	ld c, a
 	ld b, CHECK_FLAG
@@ -7002,11 +6975,8 @@ GiveExperiencePoints:
 	pop bc
 	jmp z, .next_mon
 
-	; A holds this recipient's bit. A participating holder still gets both XP shares.
 	push bc
-	ld hl, wBattleParticipantsWithEVs
-	and [hl]
-	jr nz, .evs_done
+	push af ; recipient's bit
 
 ; Give EVs
 	ld hl, MON_POKERUS
@@ -7099,18 +7069,31 @@ GiveExperiencePoints:
 	ld b, a
 	jr .ev_loop
 .evs_done
-	xor a
-	ldh [hMultiplicand + 0], a
-	ldh [hMultiplicand + 1], a
-	ld a, [wEnemyMonBaseExp]
-	ldh [hMultiplicand + 2], a
-	ld a, [wEnemyMonLevel]
-	ldh [hMultiplier], a
-	call Multiply
-	ld a, 7
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
+; Combine both shares before applying any bonuses.
+	pop af
+	ld c, a
+	ld hl, 0
+	ld a, [wBattleParticipantsNotFainted]
+	and c
+	jr z, .check_share
+	ld hl, wParticipantExp
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+.check_share
+	ld a, [wExpShareHolders]
+	and c
+	jr z, .got_exp
+	ld a, [wExpShareExp]
+	ld d, a
+	ld a, [wExpShareExp + 1]
+	ld e, a
+	add hl, de
+.got_exp
+	ld a, h
+	ldh [hQuotient + 2], a
+	ld a, l
+	ldh [hQuotient + 3], a
 ; Boost Experience for traded Pokemon
 	pop bc
 	ld hl, MON_OT_ID
@@ -7391,39 +7374,76 @@ GiveExperiencePoints:
 	jmp .loop
 
 .done
-	; Save the whole group for the Exp. Share pass before resetting to the active mon.
-	ld a, [wBattleParticipantsNotFainted]
-	ld [wBattleParticipantsWithEVs], a
 	jmp ResetBattleParticipants
 
-.EvenlyDivideExpAmongParticipants:
-; count number of battle participants
-	ld a, [wBattleParticipantsNotFainted]
-	ld b, a
-	ld c, PARTY_LENGTH
-	ld d, 0
-.count_loop
-	xor a
-	srl b
-	adc d
-	ld d, a
-	dec c
-	jr nz, .count_loop
-	cp 2
-	ret c
+.CalculateShares:
+; Everyone in either group gets EVs once.
+	call IsAnyMonHoldingExpShare
+	ld a, d
+	ld [wExpShareHolders], a
+	ld hl, wBattleParticipantsNotFainted
+	or [hl]
+	ld [wBattleParticipantsWithEVs], a
+	push de
+	ld b, 1
+	call CountSetBits
+	pop de ; c participants, e holders
 
-	ld [wTempByteValue], a
-	ld hl, wEnemyMonBaseExp
+; Compute floor(base experience * level / 7) before splitting the award.
 	xor a
-	ldh [hDividend + 0], a
-	ld a, [hl]
-	ldh [hDividend + 1], a
-	ld a, [wTempByteValue]
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
+	ld a, [wEnemyMonBaseExp]
+	ldh [hMultiplicand + 2], a
+	ld a, [wEnemyMonLevel]
+	ldh [hMultiplier], a
+	call Multiply
+	ld a, 7
 	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 2]
+	ld h, a
+	ldh a, [hQuotient + 3]
+	ld l, a
+	ld a, e
+	and a
+	jr z, .participants
+	srl h
+	rr l
+	call .split
+	ld a, d
+	ld [wExpShareExp], a
+	ld a, e
+	ld [wExpShareExp + 1], a
+.participants
+	ld a, c
+	call .split
+	ld a, d
+	ld [wParticipantExp], a
+	ld a, e
+	ld [wParticipantExp + 1], a
+	ret
+
+.split
+; Divide hl by the group size in a. Each recipient gets at least one.
+	ld de, 1
+	and a
+	ret z
+	ldh [hDivisor], a
+	ld a, h
+	ldh [hDividend], a
+	ld a, l
+	ldh [hDividend + 1], a
 	ld b, 2
 	call Divide
+	ldh a, [hQuotient + 2]
+	ld d, a
 	ldh a, [hQuotient + 3]
-	ld [hl], a
+	or d
+	ret z
+	ldh a, [hQuotient + 3]
+	ld e, a
 	ret
 
 IsEvsGreaterThan510:
