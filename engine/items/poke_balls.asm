@@ -260,19 +260,22 @@ RepeatBallMultiplier:
 	jmp MultiplyAndDivide
 
 TimerBallMultiplier:
-; multiply catch rate by 1 + (turns passed * 3) / 10, capped at 4
+; BattleTurn already counted the current turn. Only completed turns add 0.3x.
 	ld a, [wTotalBattleTurns]
+	cp 2
+	ret c
+	dec a
+	cp 10
+	jr c, .scale
+	ld a, 10 ; cap at 4x before multiplying
+.scale
 	ld b, a
 	add a
 	add b
 	add 10
-	cp 40
-	jr c, .nocap
-	ld a, 40
-.nocap
 	ldh [hMultiplier], a
 	call Multiply
-	ln a, 1, 10 ; x0.1 after the above multiplier gives 1.3x, 1.6x, 1.9x, ..., 4x.
+	ln a, 1, 10
 	jmp MultiplyAndDivide
 
 FastBallMultiplier:
