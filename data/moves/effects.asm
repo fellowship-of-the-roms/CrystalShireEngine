@@ -809,7 +809,6 @@ Rampage:
 	checkrampage
 	checkobedience
 	doturn
-	rampage
 	usedmovetext
 	checkhit
 	critical
@@ -818,6 +817,7 @@ Rampage:
 	stab
 	damagevariation
 	clearmissdamage
+	rampage
 	moveanim
 	failuretext
 	applydamage

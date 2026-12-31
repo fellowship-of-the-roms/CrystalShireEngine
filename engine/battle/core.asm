@@ -247,6 +247,7 @@ HandleBetweenTurnEffects:
 	call HandleDefrost
 	call HandleSafeguard
 	call HandleScreens
+	call HandleRampage
 	call HandleStatBoostingHeldItems
 	call HandleHealingItems
 	call UpdateBattleMonInParty
@@ -1127,6 +1128,44 @@ ResidualDamage:
 	call RefreshBattleHuds
 	call Wait20Frames
 	xor a
+	ret
+
+HandleRampage:
+	call SetPlayerTurn
+	ld de, wPlayerRolloutCount
+	call .tick
+	call SetEnemyTurn
+	ld de, wEnemyRolloutCount
+.tick
+	ld a, BATTLE_VARS_SUBSTATUS3
+	call GetBattleVarAddr
+	bit SUBSTATUS_RAMPAGE, [hl]
+	ret z
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVar
+	and SLP_MASK | 1 << FRZ
+	jr nz, .cancel
+	ld a, [de]
+	dec a
+	ld [de], a
+	ret nz
+	res SUBSTATUS_RAMPAGE, [hl]
+
+; Fatigue ignores Safeguard and does not renew existing confusion.
+	bit SUBSTATUS_CONFUSED, [hl]
+	ret nz
+	set SUBSTATUS_CONFUSED, [hl]
+	assert wPlayerConfuseCount == wPlayerRolloutCount + 1
+	assert wEnemyConfuseCount == wEnemyRolloutCount + 1
+	inc de
+	call BattleRandom
+	and %11
+	add 2
+	ld [de], a
+	ret
+
+.cancel
+	res SUBSTATUS_RAMPAGE, [hl]
 	ret
 
 HandlePerishSong:
