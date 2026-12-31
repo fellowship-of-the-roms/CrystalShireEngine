@@ -1054,6 +1054,7 @@ DecodeBufferMon:
 	ld a, PP_UP_MASK
 	and [hl]
 	ld [hli], a
+	dec b
 	jr nz, .pp_up_loop
 
 	pop af
