@@ -2525,41 +2525,25 @@ EndMoveEffect:
 	ret
 
 DittoMetalPowder:
-	ld a, MON_SPECIES
-	call BattlePartyAttr
+; Boost the original Ditto's Defense or Special Defense in bc by half.
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [hl]
-	jr nz, .got_species
 	ld a, [wTempEnemyMonSpecies]
+	jr z, .got_species
+	ld a, MON_SPECIES
+	call BattlePartyAttr
+	ld a, [hl]
 
 .got_species
-	push hl
 	call GetPokemonIndexFromID
-	ld a, l
-	sub LOW(DITTO)
-	if HIGH(DITTO) == 0
-		or h
-		pop hl
-	else
-		ld a, h
-		pop hl
-		ret nz
-		if HIGH(DITTO) == 1
-			dec a
-		else
-			cp HIGH(DITTO)
-		endc
-	endc
+	cphl16 DITTO
 	ret nz
 
 	push bc
 	call GetOpponentItem
 	ld a, [hl]
-	push hl
 	call GetItemIndexFromID
 	cphl16 METAL_POWDER
-	pop hl
 	pop bc
 	ret nz
 
@@ -2662,16 +2646,19 @@ PlayerAttackDamage:
 	call ThickClubBoost
 
 .done
-	call TruncateHL_BC
-
+	call ApplyMetalPowderAndTruncate
 	ld a, [wBattleMonLevel]
 	ld e, a
-	call DittoMetalPowder
 
 	ld a, 1
 	and a
 	ret
 
+ApplyMetalPowderAndTruncate:
+	push hl ; attack
+	call DittoMetalPowder
+	pop hl
+	; fallthrough
 TruncateHL_BC:
 .loop
 ; Truncate 16-bit values hl and bc to 8-bit values b and c respectively.
@@ -2925,11 +2912,9 @@ EnemyAttackDamage:
 	call ThickClubBoost
 
 .done
-	call TruncateHL_BC
-
+	call ApplyMetalPowderAndTruncate
 	ld a, [wEnemyMonLevel]
 	ld e, a
-	call DittoMetalPowder
 
 	ld a, 1
 	and a
