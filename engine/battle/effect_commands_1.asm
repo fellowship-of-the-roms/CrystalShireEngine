@@ -1453,12 +1453,6 @@ INCLUDE "engine/battle/ai/switch.asm"
 INCLUDE "data/types/type_matchups.asm"
 
 BattleCommand_DamageVariation:
-; Modify the damage spread between 85% and 100%.
-
-; Because of the method of division the probability distribution
-; is not consistent. This makes the highest damage multipliers
-; rarer than normal.
-
 ; No point in reducing 1 or 0 damage.
 	ld hl, wCurDamage
 	ld a, [hli]
@@ -1478,18 +1472,14 @@ BattleCommand_DamageVariation:
 	ld a, [hl]
 	ldh [hMultiplicand + 2], a
 
-; Multiply by 85-100%...
+; All sixteen percentages are equally likely. Keep $ff at maximum damage.
 .loop
 	call BattleRandom
-	rrca
-	cp 85 percent + 1
-	jr c, .loop
-
+	and $f
+	add 85
 	ldh [hMultiplier], a
 	call Multiply
-
-; ...divide by 100%...
-	ld a, 100 percent
+	ld a, 100
 	ldh [hDivisor], a
 	ld b, $4
 	call Divide
