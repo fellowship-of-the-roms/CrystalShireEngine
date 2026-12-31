@@ -200,23 +200,6 @@ BattleCommand_CheckTurn:
 
 .not_flinched
 
-	ld hl, wPlayerDisableCount
-	ld a, [hl]
-	and a
-	jr z, .not_disabled
-
-	dec a
-	ld [hl], a
-	and $f
-	jr nz, .not_disabled
-
-	ld [hl], a
-	ld [wDisabledMove], a
-	ld hl, DisabledNoMoreText
-	call StdBattleTextbox
-
-.not_disabled
-
 	ld a, [wPlayerSubStatus3]
 	add a
 	jr nc, .not_confused
@@ -405,24 +388,6 @@ CheckEnemyTurn:
 	jmp EndTurn
 
 .not_flinched
-
-	ld hl, wEnemyDisableCount
-	ld a, [hl]
-	and a
-	jr z, .not_disabled
-
-	dec a
-	ld [hl], a
-	and $f
-	jr nz, .not_disabled
-
-	ld [hl], a
-	ld [wEnemyDisabledMove], a
-
-	ld hl, DisabledNoMoreText
-	call StdBattleTextbox
-
-.not_disabled
 
 	ld a, [wEnemySubStatus3]
 	add a ; bit SUBSTATUS_CONFUSED

@@ -727,6 +727,10 @@ HandleEncore:
 .player_1
 	call .do_enemy
 .do_player
+	ld hl, wPlayerDisableCount
+	ld de, wDisabledMove
+	ld b, 0
+	call .tick_disable
 	ld hl, wPlayerSubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	ret z
@@ -750,6 +754,10 @@ HandleEncore:
 	jmp StdBattleTextbox
 
 .do_enemy
+	ld hl, wEnemyDisableCount
+	ld de, wEnemyDisabledMove
+	ld b, 1
+	call .tick_disable
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	ret z
@@ -770,6 +778,22 @@ HandleEncore:
 	res SUBSTATUS_ENCORED, [hl]
 	call SetPlayerTurn
 	ld hl, BattleText_TargetsEncoreEnded
+	jmp StdBattleTextbox
+
+.tick_disable
+; The upper nibble holds the disabled slot. Only count the low nibble.
+	ld a, [hl]
+	and a
+	ret z
+	dec [hl]
+	ld a, [hl]
+	and $f
+	ret nz
+	ld [hl], a
+	ld [de], a
+	ld a, b
+	ldh [hBattleTurn], a
+	ld hl, DisabledNoMoreText
 	jmp StdBattleTextbox
 
 TryEnemyFlee:
