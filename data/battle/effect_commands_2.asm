@@ -37,6 +37,7 @@ BattleCommandPointers2:
 	dw BattleCommand_HappinessPower
 	dw BattleCommand_FrustrationPower
 	dw BattleCommand_LowKick
+	dw BattleCommand_Trick
 .IndirectEnd::
 
 

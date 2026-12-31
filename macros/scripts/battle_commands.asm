@@ -183,6 +183,7 @@ DEF EFFECT_COMMANDS_1 EQU const_value - 1
 	command happinesspower          ; af
 	command frustrationpower        ; b0
 	command lowkick                 ; b1
+	command trick                   ; b2
 DEF EFFECT_COMMANDS_2 EQU const_value - 1
 
 	const_def -1, -1

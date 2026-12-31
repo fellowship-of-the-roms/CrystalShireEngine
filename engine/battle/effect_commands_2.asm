@@ -285,6 +285,8 @@ INCLUDE "engine/battle/move_effects/protect.asm"
 
 INCLUDE "engine/battle/move_effects/thief.asm"
 
+INCLUDE "engine/battle/move_effects/trick.asm"
+
 INCLUDE "engine/battle/move_effects/leech_seed.asm"
 
 INCLUDE "engine/battle/move_effects/disable.asm"

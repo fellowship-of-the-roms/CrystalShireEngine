@@ -1444,6 +1444,14 @@ Thief:
 	kingsrock
 	endmove
 
+Trick:
+	checkobedience
+	usedmovetext
+	doturn
+	checkhit
+	trick
+	endmove
+
 MeanLook:
 	checkobedience
 	usedmovetext
