@@ -3562,19 +3562,13 @@ BattleCommand_SleepTarget:
 	jr nz, .fail
 
 	call AnimateCurrentMove
-	ld b, SLP_MASK
-	ld a, [wInBattleTowerBattle]
-	and a
-	jr z, .random_loop
-	ld b, %011
 
+; One to four turns asleep, then one tick to wake and act.
 .random_loop
 	call BattleRandom
-	and b
-	jr z, .random_loop
-	cp SLP_MASK
-	jr z, .random_loop
-	inc a
+	dec a ; keep rolls 1 through 4 mapped to counters 2 through 5
+	and %11
+	add 2
 	ld [de], a
 	call UpdateOpponentInParty
 	call RefreshBattleHuds
