@@ -1,5 +1,5 @@
 BattleCommand_SleepTalk:
-	call ClearLastMove
+	call ClearLastCounterMove
 	ld a, [wAttackMissed]
 	and a
 	jr nz, .fail

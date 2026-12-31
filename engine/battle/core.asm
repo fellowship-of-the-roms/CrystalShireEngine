@@ -3160,6 +3160,7 @@ ResetEnemyBattleVars:
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastEnemyMove], a
+	ld [wLastEnemyPrintedMove], a
 	ld [wCurEnemyMove], a
 	dec a
 	ld [wEnemyItemState], a
@@ -3575,6 +3576,7 @@ NewEnemyMonStatus:
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastEnemyMove], a
+	ld [wLastEnemyPrintedMove], a
 	ld hl, wEnemySubStatus1
 rept 4
 	ld [hli], a
@@ -4009,6 +4011,7 @@ SendOutPlayerMon:
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastPlayerMove], a
+	ld [wLastPlayerPrintedMove], a
 	call CheckAmuletCoin
 	call FinishBattleAnim
 	xor a
@@ -4057,6 +4060,7 @@ NewBattleMonStatus:
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastPlayerMove], a
+	ld [wLastPlayerPrintedMove], a
 	ld hl, wPlayerSubStatus1
 rept 4
 	ld [hli], a

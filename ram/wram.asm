@@ -480,7 +480,8 @@ wLinkBattleRNCount::
 	db
 
 wEnemyItemState:: db
-	ds 2
+wLastPlayerPrintedMove:: db
+wLastEnemyPrintedMove:: db
 wCurEnemyMoveNum:: db
 
 wEnemyHPAtTimeOfPlayerSwitch:: dw
