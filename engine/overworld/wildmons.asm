@@ -507,11 +507,20 @@ CheckRepelEffect::
 	ret
 
 ApplyAbilityEffectsOnEncounterMon:
+; Pass the encounter rate in b and the first conscious party member's level
+; in c to the handler. Return the adjusted rate in b.
+	push bc
 	call GetLeadAbility
-	and a
-	ret z
 	ld hl, .AbilityEffects
-	jmp BattleJumptable
+	ld de, 3
+	call IsInArray
+	pop bc
+	ret nc
+	inc hl
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	jp hl
 
 .AbilityEffects:
 	dbw ARENA_TRAP,    .ArenaTrap
@@ -565,10 +574,10 @@ ApplyAbilityEffectsOnEncounterMon:
 .KeenEye:
 ; Halve encounter rate if enemy is 5+ levels below leading nonfainted mon
 	ld a, [wCurPartyLevel]
-	add 5
+	add 5 - 1
 	cp c
-	ret nc
-	jr .halve_encounter_rate
+	jr c, .halve_encounter_rate
+	ret
 
 .FlashFire:
 	push bc
