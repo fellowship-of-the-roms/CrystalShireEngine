@@ -24,6 +24,7 @@ IsHMMove::
 	dw SURF
 	dw STRENGTH
 	dw FLASH
+	dw ROCK_SMASH
 	dw WATERFALL
-	dw WHIRLPOOL
+	dw DIVE
 	dw -1 ; end
