@@ -571,11 +571,6 @@ wEnemyFutureSightCount:: db
 
 wBattleParticipantsWithEVs:: db
 
-; Knock Off suppresses the battle copy until the battle ends.
-wPlayerKnockedOff:: db ; one bit per party member
-wEnemyKnockedOff:: db
-wWildKnockedOffItem:: db ; wild opponents have no party record
-
 wBackupEnemyMonBaseStats:: ds NUM_EXP_STATS
 wBackupEnemyMonCatchRate:: db
 wBackupEnemyMonBaseExp:: db
@@ -595,6 +590,11 @@ wPlayerCharging:: db
 wEnemyCharging:: db
 
 wBattleEnded:: db
+
+; Knock Off suppresses the battle copy until the battle ends.
+wPlayerKnockedOff:: db ; one bit per party member
+wEnemyKnockedOff:: db
+wWildKnockedOffItem:: db ; wild opponents have no party record
 
 wWildMonMoves:: ds NUM_MOVES
 wWildMonPP:: ds NUM_MOVES
