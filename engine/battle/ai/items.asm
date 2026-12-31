@@ -682,7 +682,9 @@ AI_Switch:
 	ld [wBattleHasJustStarted], a
 	ld a, [wLinkMode]
 	and a
-	ret nz
+	ret nz ; link switches handle Spikes in the battle core
+	call SetEnemyTurn
+	farcall SpikesDamage
 	scf
 	ret
 
