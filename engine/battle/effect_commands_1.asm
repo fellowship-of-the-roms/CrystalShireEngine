@@ -504,7 +504,6 @@ CheckEnemyTurn:
 	call StdBattleTextbox
 
 	call HitSelfInConfusion
-	call ConfusionDamageCalc
 	call BattleCommand_LowerSub
 
 	; Flicker the monster pic unless flying or underground.
@@ -598,11 +597,7 @@ HitConfusion:
 	ld hl, HurtItselfText
 	call StdBattleTextbox
 
-	xor a
-	ld [wCriticalHit], a
-
 	call HitSelfInConfusion
-	call ConfusionDamageCalc
 	call BattleCommand_LowerSub
 
 	; Flicker the monster pic unless flying or underground.
@@ -2833,41 +2828,35 @@ BattleCommand_ClearMissDamage:
 
 HitSelfInConfusion:
 	call ResetDamage
+	xor a
+	ld [wCriticalHit], a
 	ldh a, [hBattleTurn]
 	and a
 	ld hl, wBattleMonDefense
-	ld de, wPlayerScreens
 	ld a, [wBattleMonLevel]
-	jr z, .got_it
+	jr z, .got_stats
 
 	ld hl, wEnemyMonDefense
-	ld de, wEnemyScreens
 	ld a, [wEnemyMonLevel]
-.got_it
-	push af
+.got_stats
+	ld e, a
 	ld a, [hli]
 	ld b, a
 	ld c, [hl]
-	ld a, [de]
-	bit SCREENS_REFLECT, a
-	jr z, .mimic_screen
 
-	sla c
-	rl b
-.mimic_screen
+; Use the user's Attack (including Thick Club) and Defense. Ignore Reflect.
+	assert wBattleMonDefense == wBattleMonAttack + 2
+	assert wEnemyMonDefense == wEnemyMonAttack + 2
 	dec hl
 	dec hl
 	dec hl
-	ld a, [hli]
-	ld h, a
-	ld l, [hl]
+	call ThickClubBoost
 	call TruncateHL_BC
 	ld d, 40
-	pop af
-	ld e, a
 	ld a, TRUE
 	ld [wIsConfusionDamage], a
-	ret
+	call ConfusionDamageCalc
+	jmp BattleCommand_DamageVariation
 
 BattleCommand_DamageCalc:
 ; Return a damage value for move power d, player level e, enemy defense c and player attack b.
