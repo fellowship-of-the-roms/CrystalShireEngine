@@ -111,8 +111,7 @@ UpdateBattleMon::
 	ld d, h
 	ld e, l
 	ld hl, wBattleMonLevel
-	ld bc, wBattleMonMaxHP - wBattleMonLevel
-	jmp CopyBytes
+	jr CopyBattleMonToParty
 
 UpdateEnemyMonInParty::
 ; Update level, status, current HP
@@ -129,7 +128,28 @@ UpdateEnemyMonInParty::
 	ld d, h
 	ld e, l
 	ld hl, wEnemyMonLevel
-	ld bc, wEnemyMonMaxHP - wEnemyMonLevel
+	; fallthrough
+
+CopyBattleMonToParty:
+	ld a, [hli] ; level
+	ld [de], a
+	inc de
+
+; While asleep, only a blocked action commits the countdown to the party.
+; Snore and Sleep Talk spend a turn on the field but skip that update.
+	ld a, [hl]
+	and SLP_MASK
+	jr z, .copy_status
+	ld a, [de]
+	and SLP_MASK
+	jr nz, .skip_status
+.copy_status
+	ld a, [hl]
+	ld [de], a
+.skip_status
+	inc hl
+	inc de
+	ld bc, wBattleMonMaxHP - (wBattleMonStatus + 1)
 	jmp CopyBytes
 
 RefreshBattleHuds::

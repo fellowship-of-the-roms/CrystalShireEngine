@@ -637,15 +637,7 @@ AI_Switch:
 	farcall PursuitSwitch
 
 	push af
-	ld a, [wCurOTMon]
-	ld hl, wOTPartyMon1Status
-	ld bc, PARTYMON_STRUCT_LENGTH
-	rst AddNTimes
-	ld d, h
-	ld e, l
-	ld hl, wEnemyMonStatus
-	ld bc, MON_MAXHP - MON_STATUS
-	rst CopyBytes
+	call UpdateEnemyMonInParty
 	pop af
 
 	jr c, .skiptext

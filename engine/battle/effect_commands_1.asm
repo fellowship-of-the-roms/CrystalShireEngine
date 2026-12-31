@@ -173,6 +173,11 @@ BattleCommand_CheckTurn:
 	ld hl, .sleep_bypass_moves
 	call CheckMoveInList
 	jr c, .not_asleep
+	ld a, [wCurBattleMon]
+	ld hl, wPartyMon1Status
+	call GetPartyLocation
+	ld a, [wBattleMonStatus]
+	ld [hl], a
 	call CantMove
 	jmp EndTurn
 
@@ -405,6 +410,15 @@ CheckEnemyTurn:
 	ld hl, .sleep_bypass_moves
 	call CheckMoveInList
 	jr c, .not_asleep
+	ld a, [wBattleMode]
+	dec a
+	jr z, .blocked
+	ld a, [wCurOTMon]
+	ld hl, wOTPartyMon1Status
+	call GetPartyLocation
+	ld a, [wEnemyMonStatus]
+	ld [hl], a
+.blocked
 	call CantMove
 	jmp EndTurn
 
