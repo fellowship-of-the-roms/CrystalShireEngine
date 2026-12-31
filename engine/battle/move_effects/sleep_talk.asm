@@ -42,8 +42,18 @@ BattleCommand_SleepTalk:
 	ld a, e
 	cp d
 	jr z, .sample_move
-	call .check_two_turn_move
-	jr z, .sample_move
+	call .is_excluded
+	jr c, .sample_move
+
+; A depleted move can be selected, but the call then fails.
+	add hl, bc
+	assert wBattleMonPP - wBattleMonMoves == wEnemyMonPP - wEnemyMonMoves
+	ld bc, wBattleMonPP - wBattleMonMoves
+	add hl, bc
+	ld a, [hl]
+	and PP_MASK
+	jr z, .fail
+
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVarAddr
 	ld a, e
@@ -95,8 +105,8 @@ BattleCommand_SleepTalk:
 	cp b
 	jr z, .nope
 
-	call .check_two_turn_move
-	jr nz, .no_carry
+	call .is_excluded
+	ret nc
 
 .nope
 	inc hl
@@ -107,32 +117,26 @@ BattleCommand_SleepTalk:
 	scf
 	ret
 
-.no_carry
-	and a
-	ret
-
-.check_two_turn_move
+.is_excluded
 	push hl
-	push de
-	push bc
-
-	ld b, a
-	farcall GetMoveEffect
-	ld a, b
-
-	pop bc
-	pop de
+	ld hl, .excluded_moves
+	call CheckMoveInList
 	pop hl
-
-	cp EFFECT_SKULL_BASH
-	ret z
-	cp EFFECT_RAZOR_WIND
-	ret z
-	cp EFFECT_SKY_ATTACK
-	ret z
-	cp EFFECT_SOLARBEAM
-	ret z
-	cp EFFECT_FLY
-	ret z
-	cp EFFECT_BIDE
 	ret
+
+.excluded_moves
+	dw ASSIST
+	dw METRONOME
+	dw MIRROR_MOVE
+	dw FOCUS_PUNCH
+	dw UPROAR
+	dw BIDE
+	dw SKULL_BASH
+	dw RAZOR_WIND
+	dw SKY_ATTACK
+	dw SOLARBEAM
+	dw FLY
+	dw DIG
+	dw DIVE
+	dw BOUNCE
+	dw -1
