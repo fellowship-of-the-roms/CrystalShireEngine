@@ -436,8 +436,8 @@ AI_Items:
 
 .XItem:
 	ld a, [wEnemyTurnsTaken]
-	and a
-	jr nz, .notfirstturnout
+	cp 2
+	jr nc, .notfirstturnout
 	ld a, [bc]
 	bit ALWAYS_USE_F, a
 	jr nz, .Use

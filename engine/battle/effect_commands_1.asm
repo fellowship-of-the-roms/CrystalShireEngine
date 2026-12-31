@@ -894,7 +894,6 @@ BattleCommand_DoTurn:
 
 	ld hl, wBattleMonPP
 	ld de, wPlayerSubStatus3
-	ld bc, wPlayerTurnsTaken
 
 	ldh a, [hBattleTurn]
 	and a
@@ -902,14 +901,8 @@ BattleCommand_DoTurn:
 
 	ld hl, wEnemyMonPP
 	ld de, wEnemySubStatus3
-	ld bc, wEnemyTurnsTaken
 
 .proceed
-
-; If we've gotten this far, this counts as a turn.
-	ld a, [bc]
-	inc a
-	ld [bc], a
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
@@ -5201,25 +5194,16 @@ BattleCommand_EndLoop:
 	ret
 
 BattleCommand_FakeOut:
-	ld a, [wAttackMissed]
+	ldh a, [hBattleTurn]
 	and a
-	ret nz
-
-	call CheckSubstituteOpp
-	jr nz, .fail
-
-	ld a, BATTLE_VARS_STATUS_OPP
-	call GetBattleVar
-	and 1 << FRZ | SLP_MASK
-	jr nz, .fail
-
-	call CheckOpponentWentFirst
-	jr z, FlinchTarget
-
-.fail
-	ld a, 1
-	ld [wAttackMissed], a
-	ret
+	ld a, [wPlayerTurnsTaken]
+	jr z, .check
+	ld a, [wEnemyTurnsTaken]
+.check
+	dec a
+	ret z
+	call FailMove
+	jmp EndMoveEffect
 
 BattleCommand_FlinchTarget:
 	call CheckSubstituteOpp
