@@ -327,10 +327,10 @@ MovesGen3:
 	move EFFECT_FLY,                80, WATER,         100, 10,   0      ;DIVE
 	move EFFECT_MULTI_HIT,          15, FIGHTING,      100, 20,   0      ;ARM_THRUST
 	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 20,   0      ;CAMOUFLAGE
-	move EFFECT_NORMAL_HIT,          0, BUG,           100, 20,   0      ;TAIL_GLOW
+	move EFFECT_SP_ATK_UP_2,         0, BUG,           100, 20,   0      ;TAIL_GLOW
 	move EFFECT_SP_DEF_DOWN_HIT,    70, PSYCHIC_TYPE,  100,  5,  50      ;LUSTER_PURGE
 	move EFFECT_SP_DEF_DOWN_HIT,    70, PSYCHIC_TYPE,  100,  5,  50      ;MIST_BALL EFFECT_SP_ATK_DOWN_HIT
-	move EFFECT_NORMAL_HIT,          0, FLYING,        100, 15,   0      ;FEATHERDANCE
+	move EFFECT_ATTACK_DOWN_2,       0, FLYING,        100, 15,   0      ;FEATHERDANCE
 	move EFFECT_CONFUSE,             0, NORMAL,        100, 20,   0      ;TEETER_DANCE
 	move EFFECT_BURN_HIT,           85, FIRE,           90, 10,  10      ;BLAZE_KICK
 	move EFFECT_NORMAL_HIT,          0, GROUND,        100, 15,   0      ;MUD_SPORT
@@ -346,13 +346,13 @@ MovesGen3:
 	move EFFECT_FLINCH_HIT,         30, GHOST,         100, 15,  30      ;ASTONISH
 	move EFFECT_NORMAL_HIT,         50, NORMAL,        100, 10,   0      ;WEATHER_BALL
 	move EFFECT_HEAL_BELL,           0, GRASS,         100,  5,   0      ;AROMATHERAPY
-	move EFFECT_SP_DEF_DOWN,         0, DARK,          100, 20,   0      ;FAKE_TEARS EFFECT_SP_DEF_DOWN_2
+	move EFFECT_SP_DEF_DOWN_2,       0, DARK,          100, 20,   0      ;FAKE_TEARS
 	move EFFECT_NORMAL_HIT,         55, FLYING,         95, 25,   0      ;AIR_CUTTER
 	move EFFECT_NORMAL_HIT,        140, FIRE,           90,  5,   0      ;OVERHEAT EFFECT_SELF_SPATK_DN_2_HIT
 	move EFFECT_FORESIGHT,           0, NORMAL,        100, 40,   0      ;ODOR_SLEUTH
 	move EFFECT_SPEED_DOWN_HIT,     50, ROCK,           80, 10, 100      ;ROCK_TOMB
 	move EFFECT_ALL_UP_HIT,         60, BUG,           100,  5,  10      ;SILVER_WIND
-	move EFFECT_NORMAL_HIT,          0, STEEL,          85, 40,   0      ;METAL_SOUND EFFECT_SP_DEF_DOWN_2
+	move EFFECT_SP_DEF_DOWN_2,       0, STEEL,          85, 40,   0      ;METAL_SOUND
 	move EFFECT_SLEEP,               0, GRASS,          55, 15,   0      ;GRASSWHISTLE
 	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 20,   0      ;TICKLE EFFECT_TICKLE
 	move EFFECT_NORMAL_HIT,          0, PSYCHIC_TYPE,  100, 20,   0      ;COSMIC_POWER
