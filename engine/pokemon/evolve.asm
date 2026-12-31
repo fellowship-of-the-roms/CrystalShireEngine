@@ -691,11 +691,11 @@ DetermineEvolutionItemResults::
 ; out: de: species ID or zero; a, b, hl: clobbered
 	ld h, d
 	ld l, e
-	ld de, 0
 	ld a, b
 	ldh [hTemp], a
 .loop
 	call GetNextEvoAttackByte
+	ld de, 0 ; GetEvoItem may have left a rejected item in de
 	and a
 	ret z
 	cp EVOLVE_HAPPINESS
@@ -704,7 +704,7 @@ DetermineEvolutionItemResults::
 	jr z, .skip_two_species_parameter_byte
 	cp EVOLVE_LEVEL
 	jr z, .skip_species_parameter_byte
-	cp EVOLVE_HAPPINESS
+	cp EVOLVE_HAPPINESS_TIME
 	jr z, .skip_species_parameter_byte
 	cp EVOLVE_ITEM
 	jr nz, .skip_species_parameter_word
