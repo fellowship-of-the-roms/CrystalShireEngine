@@ -397,6 +397,7 @@ wPlayerConfuseCount:: db
 wPlayerToxicCount:: db
 wPlayerDisableCount:: db
 wPlayerEncoreCount:: db
+wPlayerEncoreMoveNum:: db
 wPlayerPerishCount:: db
 wPlayerFuryCutterCount:: db
 wPlayerProtectCount:: db
@@ -407,6 +408,7 @@ wEnemyConfuseCount:: db
 wEnemyToxicCount:: db
 wEnemyDisableCount:: db
 wEnemyEncoreCount:: db
+wEnemyEncoreMoveNum:: db
 wEnemyPerishCount:: db
 wEnemyFuryCutterCount:: db
 wEnemyProtectCount:: db

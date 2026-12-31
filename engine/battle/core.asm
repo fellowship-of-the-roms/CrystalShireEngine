@@ -594,13 +594,28 @@ CheckPlayerLockedIn:
 	scf
 	ret
 
+GetEncoredMove:
+; hl = moves, c = slot, a = disabled move
+	ld b, 0
+	add hl, bc
+	cp [hl]
+	ld a, [hl]
+	ret nz
+	ld hl, STRUGGLE
+	jmp GetMoveIDFromIndex
+
 ParsePlayerAction:
 	call CheckPlayerLockedIn
 	jmp c, .locked_in
 	ld hl, wPlayerSubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .not_encored
-	ld a, [wLastPlayerMove]
+	ld a, [wPlayerEncoreMoveNum]
+	ld [wCurMoveNum], a
+	ld c, a
+	ld hl, wBattleMonMoves
+	ld a, [wDisabledMove]
+	call GetEncoredMove
 	ld [wCurPlayerMove], a
 	jr .encored
 
@@ -721,7 +736,7 @@ HandleEncore:
 	dec [hl]
 	jr z, .end_player_encore
 	ld hl, wBattleMonPP
-	ld a, [wCurMoveNum]
+	ld a, [wPlayerEncoreMoveNum]
 	ld c, a
 	ld b, 0
 	add hl, bc
@@ -744,7 +759,7 @@ HandleEncore:
 	dec [hl]
 	jr z, .end_enemy_encore
 	ld hl, wEnemyMonPP
-	ld a, [wCurEnemyMoveNum]
+	ld a, [wEnemyEncoreMoveNum]
 	ld c, a
 	ld b, 0
 	add hl, bc
@@ -5651,12 +5666,11 @@ ParseEnemyAction:
 	jmp nz, .skip_load
 	ld a, [wEnemySubStatus3]
 	and 1 << SUBSTATUS_CHARGED | 1 << SUBSTATUS_RAMPAGE | 1 << SUBSTATUS_BIDE
-	jr nz, .skip_load
+	jmp nz, .skip_load
 
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
-	ld a, [wLastEnemyMove]
-	jr nz, .finish
+	jr nz, .encored
 	ld hl, wEnemyMonMoves
 	ld b, 0
 	add hl, bc
@@ -5667,7 +5681,13 @@ ParseEnemyAction:
 	ld hl, wEnemySubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .skip_encore
-	ld a, [wLastEnemyMove]
+.encored
+	ld a, [wEnemyEncoreMoveNum]
+	ld [wCurEnemyMoveNum], a
+	ld c, a
+	ld hl, wEnemyMonMoves
+	ld a, [wEnemyDisabledMove]
+	call GetEncoredMove
 	jr .finish
 
 .skip_encore
