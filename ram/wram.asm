@@ -524,11 +524,13 @@ wEnemyScreens::
 wPlayerSafeguardCount:: db
 wPlayerLightScreenCount:: db
 wPlayerReflectCount:: db
+wPlayerMistCount:: db
 
 
 wEnemySafeguardCount:: db
 wEnemyLightScreenCount:: db
 wEnemyReflectCount:: db
+wEnemyMistCount:: db
 
 
 wTempIVs:: ds 4

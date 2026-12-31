@@ -783,6 +783,11 @@ EnemyHitTimesText:
 	text " times!"
 	prompt
 
+BattleText_MistFaded:
+	text "<USER>'s"
+	line "MIST faded!"
+	prompt
+
 MistText:
 	text "<USER>'s"
 	line "shrouded in MIST!"
