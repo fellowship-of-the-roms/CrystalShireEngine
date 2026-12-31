@@ -29,7 +29,7 @@ BattleCommandPointers2:
 	dw BattleCommand_BeatUp
 	dw BattleCommand_KickCounter
 	dw BattleCommand_TripleKick
-	dw BattleCommand_RageDamage
+	dw DoNothing
 	dw BattleCommand_BuildOpponentRage
 	dw BattleCommand_Rage
 	dw BattleCommand_PayDay

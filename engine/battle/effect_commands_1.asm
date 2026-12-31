@@ -2080,7 +2080,8 @@ BattleCommand_ApplyDamage:
 .update_damage_taken
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVar
-	bit SUBSTATUS_SUBSTITUTE, a
+	and 1 << SUBSTATUS_SUBSTITUTE
+	ld [wHitSubstitute], a ; remember even if the substitute breaks
 	ret nz
 
 	ld de, wPlayerDamageTaken + 1

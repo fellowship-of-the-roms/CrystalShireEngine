@@ -581,8 +581,7 @@ wExpShareExp:: dw
 
 wPlayerFutureSightDamage:: dw
 wEnemyFutureSightDamage:: dw
-wPlayerRageCounter:: db
-wEnemyRageCounter:: db
+wHitSubstitute:: db
 
 wBeatUpHitAtLeastOnce:: db
 

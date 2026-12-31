@@ -1255,14 +1255,13 @@ AI_Smart_Rage:
 
 	dec [hl]
 
-; Encourage this move based on Rage's counter.
+; Encourage another Rage when Attack has risen.
 .encourage
-	ld a, [wEnemyRageCounter]
-	cp 2
+	ld a, [wEnemyAtkLevel]
+	cp BASE_STAT_LEVEL + 2
 	ret c
 	dec [hl]
-	ld a, [wEnemyRageCounter]
-	cp 3
+	cp BASE_STAT_LEVEL + 3
 	ret c
 	dec [hl]
 	ret
