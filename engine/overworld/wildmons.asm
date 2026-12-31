@@ -561,10 +561,21 @@ ApplyAbilityEffectsOnEncounterMon:
 	call Random
 	rrca
 	ret c
-	ld a, c
-	cp 100
-	ret nc
-	inc c
+	ld hl, wCurPartyLevel
+	ld a, [hl]
+	rrca
+	rrca
+	rrca
+	and %00011111
+	jr nz, .add_level
+	inc a
+.add_level
+	add [hl]
+	cp MAX_LEVEL + 1
+	jr c, .store_level
+	ld a, MAX_LEVEL
+.store_level
+	ld [hl], a
 	ret
 
 .Intimidate:
