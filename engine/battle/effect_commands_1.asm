@@ -341,19 +341,14 @@ CantMove:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	push hl
-	ld hl, .fly_dig_moves
+	ld hl, HiddenMoves
 	call CheckMoveInList
 	pop hl
 	ret nc
 
-	res SUBSTATUS_UNDERGROUND, [hl]
-	res SUBSTATUS_FLYING, [hl]
+	call ClearHiddenState
 	jmp AppearUserRaiseSub
 
-.fly_dig_moves
-	dw FLY
-	dw DIG
-	dw -1
 
 OpponentCantMove:
 	call BattleCommand_SwitchTurn
@@ -508,11 +503,9 @@ CheckEnemyTurn:
 	call HitSelfInConfusion
 	call BattleCommand_LowerSub
 
-	; Flicker the monster pic unless flying or underground.
+	; Flicker the monster pic unless hidden.
 	ld de, ANIM_HIT_CONFUSION
-	ld a, BATTLE_VARS_SUBSTATUS3_OPP
-	call GetBattleVar
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsOpponentHidden
 	call z, PlayFXAnimID
 
 	ld c, TRUE
@@ -602,11 +595,9 @@ HitConfusion:
 	call HitSelfInConfusion
 	call BattleCommand_LowerSub
 
-	; Flicker the monster pic unless flying or underground.
+	; Flicker the monster pic unless hidden.
 	ld de, ANIM_HIT_CONFUSION
-	ld a, BATTLE_VARS_SUBSTATUS3_OPP
-	call GetBattleVar
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsOpponentHidden
 	call z, PlayFXAnimID
 
 	farcall UpdatePlayerHUD
@@ -1648,8 +1639,12 @@ BattleCommand_CheckHit:
 	ret
 
 .FlyDigMoves:
-; Check for moves that can hit underground/flying opponents.
 ; Return z if the current move can hit the opponent.
+	ld a, BATTLE_VARS_SUBSTATUS2_OPP
+	call GetBattleVar
+	bit SUBSTATUS_DIVING, a
+	ld hl, .DiveMoves
+	jr nz, .check_move_in_list
 
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVar
@@ -1668,6 +1663,11 @@ BattleCommand_CheckHit:
 	sbc a
 	inc a
 	ret
+
+.DiveMoves:
+	dw SURF
+	dw WHIRLPOOL
+	dw -1
 
 .FlyMoves:
 	dw GUST
@@ -1916,15 +1916,11 @@ BattleCommand_MoveAnimNoSub:
 
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	ld hl, .fly_dig_moves
+	ld hl, HiddenMoves
 	call CheckMoveInList
 	ret nc
 	jmp AppearUserLowerSub
 
-.fly_dig_moves
-	dw FLY
-	dw DIG
-	dw -1
 
 .alternate_anim
 	ld a, [wBattleAnimParam]
@@ -2011,7 +2007,7 @@ BattleCommand_FailureText:
 	call GetBattleVarAddr
 
 	push hl
-	ld hl, .fly_dig_moves
+	ld hl, HiddenMoves
 	call CheckMoveInList
 	pop hl
 	jr c, .fly_dig
@@ -2036,15 +2032,10 @@ BattleCommand_FailureText:
 .fly_dig
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVarAddr
-	res SUBSTATUS_UNDERGROUND, [hl]
-	res SUBSTATUS_FLYING, [hl]
+	call ClearHiddenState
 	call AppearUserRaiseSub
 	jmp EndMoveEffect
 
-.fly_dig_moves
-	dw FLY
-	dw DIG
-	dw -1
 
 BattleCommand_ApplyDamage:
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
@@ -2806,6 +2797,19 @@ HitSelfInConfusion:
 BattleCommand_DamageCalc:
 ; Return a damage value for move power d, player level e, enemy defense c and player attack b.
 
+; Surf and Whirlpool have twice their normal power against a diving target.
+	ld a, BATTLE_VARS_SUBSTATUS2_OPP
+	call GetBattleVar
+	bit SUBSTATUS_DIVING, a
+	jr z, .not_diving
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	ld hl, BattleCommand_CheckHit.DiveMoves
+	call CheckMoveInList
+	jr nc, .not_diving
+	sla d
+.not_diving
+
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 
@@ -3248,9 +3252,7 @@ INCLUDE "engine/battle/move_effects/heal_bell.asm"
 FarPlayBattleAnimation:
 ; play animation de
 
-	ld a, BATTLE_VARS_SUBSTATUS3
-	call GetBattleVar
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsUserHidden
 	ret nz
 
 	; fallthrough
@@ -3422,9 +3424,7 @@ DoSubstituteDamage:
 
 	call BattleCommand_SwitchTurn
 	call BattleCommand_LowerSubNoAnim
-	ld a, BATTLE_VARS_SUBSTATUS3
-	call GetBattleVar
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsUserHidden
 	call z, AppearUserLowerSub
 	call BattleCommand_SwitchTurn
 
@@ -5291,14 +5291,29 @@ BattleCommand_OHKO:
 	ld [wAttackMissed], a
 	ret
 
+HiddenMoves:
+	dw FLY
+	dw DIG
+	dw BOUNCE
+	dw DIVE
+	dw -1
+
+; hl points to the user's SubStatus3.
+ClearHiddenState:
+	res SUBSTATUS_UNDERGROUND, [hl]
+	res SUBSTATUS_FLYING, [hl]
+	ld a, BATTLE_VARS_SUBSTATUS2
+	call GetBattleVarAddr
+	res SUBSTATUS_DIVING, [hl]
+	ret
+
 BattleCommand_CheckCharge:
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVarAddr
 	bit SUBSTATUS_CHARGED, [hl]
 	ret z
 	res SUBSTATUS_CHARGED, [hl]
-	res SUBSTATUS_UNDERGROUND, [hl]
-	res SUBSTATUS_FLYING, [hl]
+	call ClearHiddenState
 	ld b, charge_command
 	jmp SkipToBattleCommand
 
@@ -5330,6 +5345,15 @@ BattleCommand_Charge:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	ld h, a
+	ld bc, DIVE
+	call CompareMove
+	jr z, .dive
+	ld a, h
+	ld bc, BOUNCE
+	call CompareMove
+	ld a, 1 << SUBSTATUS_FLYING
+	jr z, .got_move_type
+	ld a, h
 	ld bc, FLY
 	call CompareMove
 	ld a, 1 << SUBSTATUS_FLYING
@@ -5360,6 +5384,17 @@ BattleCommand_Charge:
 	ld a, c
 	or [hl]
 	ld [hl], a
+	jr .history
+
+.dive
+	push hl ; keep the move ID in h
+	call DisappearUser
+	ld a, BATTLE_VARS_SUBSTATUS2
+	call GetBattleVarAddr
+	set SUBSTATUS_DIVING, [hl]
+	pop bc
+
+.history
 	call CheckUserIsCharging
 	jr nz, .mimic
 	ld a, BATTLE_VARS_LAST_COUNTER_MOVE
@@ -5412,7 +5447,19 @@ BattleCommand_Charge:
 	dw SKY_ATTACK, .BattleGlowingText
 	dw FLY,        .BattleFlewText
 	dw DIG,        .BattleDugText
+	dw DIVE,       .BattleDoveText
+	dw BOUNCE,     .BattleBouncedText
 	dw -1
+
+.BattleDoveText:
+	text_start
+	line "dove underwater!"
+	prompt
+
+.BattleBouncedText:
+	text_start
+	line "sprang up high!"
+	prompt
 
 .BattleMadeWhirlwindText:
 	text_far _BattleMadeWhirlwindText
@@ -6040,10 +6087,7 @@ CheckHiddenOpponent:
 	and 1 << SUBSTATUS_LOCK_ON
 	ret z
 
-	ld a, BATTLE_VARS_SUBSTATUS3_OPP
-	call GetBattleVar
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
-	ret
+	jmp IsOpponentHidden
 
 CheckProtectedOpponent:
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP

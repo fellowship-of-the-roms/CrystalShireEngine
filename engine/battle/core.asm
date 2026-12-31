@@ -1065,9 +1065,7 @@ ResidualDamage:
 	xor a
 	ld [wBattleAfterAnim], a
 	ld de, ANIM_SAP
-	ld a, BATTLE_VARS_SUBSTATUS3_OPP
-	call GetBattleVar
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsOpponentHidden
 	call z, Call_PlayBattleAnim_OnlyIfVisible
 	call SwitchTurnCore
 
@@ -1246,9 +1244,7 @@ HandleWrap:
 	dec [hl]
 	jr z, .release_from_bounds
 
-	ld a, BATTLE_VARS_SUBSTATUS3
-	call GetBattleVar
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsUserHidden
 	jr nz, .skip_anim
 
 	call SwitchTurnCore
@@ -1734,6 +1730,10 @@ HandleWeather:
 	call SetPlayerTurn
 
 .SandstormDamage:
+	ld a, BATTLE_VARS_SUBSTATUS2
+	call GetBattleVar
+	bit SUBSTATUS_DIVING, a
+	ret nz
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
 	bit SUBSTATUS_UNDERGROUND, a
@@ -1787,6 +1787,10 @@ HandleWeather:
 	call SetPlayerTurn
 
 .HailDamage:
+	ld a, BATTLE_VARS_SUBSTATUS2
+	call GetBattleVar
+	bit SUBSTATUS_DIVING, a
+	ret nz
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
 	bit SUBSTATUS_UNDERGROUND, a
@@ -6957,9 +6961,7 @@ _BattleRandom::
 	ret
 
 Call_PlayBattleAnim_OnlyIfVisible:
-	ld a, BATTLE_VARS_SUBSTATUS3
-	call GetBattleVar
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsUserHidden
 	ret nz
 
 Call_PlayBattleAnim:
