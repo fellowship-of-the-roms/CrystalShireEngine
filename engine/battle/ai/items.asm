@@ -709,10 +709,10 @@ EnemyUsedGuardSpec:
 	call AIUsedItemSound
 	ld hl, wEnemySubStatus4
 	set SUBSTATUS_MIST, [hl]
-	push hl
+	ld a, 5
+	ld [wEnemyMistCount], a
 	ld hl, GUARD_SPEC
 	call GetItemIDFromIndex
-	pop hl
 	jr PrintText_UsedItemOn_AND_AIUpdateHUD
 
 EnemyUsedDireHit:

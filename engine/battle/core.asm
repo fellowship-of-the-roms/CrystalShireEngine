@@ -1643,6 +1643,8 @@ HandleScreens:
 
 .CheckPlayer:
 	call SetPlayerTurn
+	ld hl, wPlayerMistCount
+	call .TickMist
 	ld de, .Your
 	call .Copy
 	ld hl, wPlayerScreens
@@ -1651,6 +1653,8 @@ HandleScreens:
 
 .CheckEnemy:
 	call SetEnemyTurn
+	ld hl, wEnemyMistCount
+	call .TickMist
 	ld de, .Enemy
 	call .Copy
 	ld hl, wEnemyScreens
@@ -1671,6 +1675,18 @@ HandleScreens:
 	db "Your@"
 .Enemy:
 	db "Enemy@"
+
+.TickMist:
+	ld a, [hl]
+	and a
+	ret z
+	dec [hl]
+	ret nz
+	ld a, BATTLE_VARS_SUBSTATUS4
+	call GetBattleVarAddr
+	res SUBSTATUS_MIST, [hl]
+	ld hl, BattleText_MistFaded
+	jmp StdBattleTextbox
 
 .LightScreenTick:
 	ld a, [de]
@@ -3576,9 +3592,13 @@ NewEnemyMonStatus:
 	ld [wLastEnemyCounterMove], a
 	ld [wLastEnemyMove], a
 	ld hl, wEnemySubStatus1
-rept 4
+rept 3
 	ld [hli], a
 endr
+	ld a, [hl]
+	and 1 << SUBSTATUS_MIST ; protects the entire side
+	ld [hli], a
+	xor a
 	ld [hl], a
 	ld [wEnemyDisableCount], a
 	ld [wEnemyFuryCutterCount], a
@@ -4058,9 +4078,13 @@ NewBattleMonStatus:
 	ld [wLastEnemyCounterMove], a
 	ld [wLastPlayerMove], a
 	ld hl, wPlayerSubStatus1
-rept 4
+rept 3
 	ld [hli], a
 endr
+	ld a, [hl]
+	and 1 << SUBSTATUS_MIST ; protects the entire side
+	ld [hli], a
+	xor a
 	ld [hl], a
 	ld hl, wPlayerUsedMoves
 	ld [hli], a

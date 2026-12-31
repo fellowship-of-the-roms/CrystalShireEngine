@@ -1757,6 +1757,8 @@ GuardSpecEffect:
 	bit SUBSTATUS_MIST, [hl]
 	jmp nz, WontHaveAnyEffect_NotUsedMessage
 	set SUBSTATUS_MIST, [hl]
+	ld a, 5
+	ld [wPlayerMistCount], a
 	jmp UseItemText
 
 DireHitEffect:
