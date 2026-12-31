@@ -105,6 +105,10 @@ UpdateBattleMonInParty::
 	ld a, [wCurBattleMon]
 
 UpdateBattleMon::
+	ld e, a
+	ld hl, wPlayerToxicParty
+	ld a, [wPlayerSubStatus5]
+	call SaveToxicFlag
 	ld hl, wPartyMon1Level
 	call GetPartyLocation
 
@@ -123,6 +127,10 @@ UpdateEnemyMonInParty::
 	ret z
 
 	ld a, [wCurOTMon]
+	ld e, a
+	ld hl, wEnemyToxicParty
+	ld a, [wEnemySubStatus5]
+	call SaveToxicFlag
 	ld hl, wOTPartyMon1Level
 	call GetPartyLocation
 
@@ -131,6 +139,18 @@ UpdateEnemyMonInParty::
 	ld hl, wEnemyMonLevel
 	ld bc, wEnemyMonMaxHP - wEnemyMonLevel
 	jmp CopyBytes
+
+SaveToxicFlag:
+; Return the party index in a for GetPartyLocation.
+	assert SUBSTATUS_TOXIC == 0 && RESET_FLAG == 0 && SET_FLAG == 1
+	and 1 << SUBSTATUS_TOXIC
+	ld b, a
+	ld d, 0
+	push de
+	call FlagAction
+	pop de
+	ld a, e
+	ret
 
 RefreshBattleHuds::
 	call UpdateBattleHuds

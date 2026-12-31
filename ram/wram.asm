@@ -591,6 +591,10 @@ wEnemyCharging:: db
 
 wBattleEnded:: db
 
+; Bad poison persists per party slot for this battle.
+wPlayerToxicParty:: db
+wEnemyToxicParty:: db
+
 wWildMonMoves:: ds NUM_MOVES
 wWildMonPP:: ds NUM_MOVES
 
