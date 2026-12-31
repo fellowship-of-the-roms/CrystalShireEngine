@@ -1462,6 +1462,7 @@ FlameWheel:
 	checkobedience
 	usedmovetext
 	doturn
+	defrost
 	critical
 	damagestats
 	damagecalc
@@ -1474,7 +1475,6 @@ FlameWheel:
 	applydamage
 	criticaltext
 	supereffectivetext
-	defrost
 	checkfaint
 	buildopponentrage
 	burntarget
@@ -1673,6 +1673,7 @@ SacredFire:
 	checkobedience
 	usedmovetext
 	doturn
+	defrost
 	critical
 	damagestats
 	damagecalc
@@ -1685,7 +1686,6 @@ SacredFire:
 	applydamage
 	criticaltext
 	supereffectivetext
-	defrost
 	checkfaint
 	buildopponentrage
 	burntarget
