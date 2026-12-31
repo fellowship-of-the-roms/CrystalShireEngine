@@ -1747,7 +1747,7 @@ BattleCommand_CheckHit:
 
 	bit SUBSTATUS_FLYING, a
 	ld hl, .FlyMoves
-	jr z, .check_move_in_list
+	jr nz, .check_move_in_list
 	ld hl, .DigMoves
 .check_move_in_list
 	; returns z (and a = 0) if the current move is in a given list, or nz (and a = 1) if not
@@ -2034,7 +2034,7 @@ BattleCommand_MoveAnimNoSub:
 	xor 1
 	ld [wBattleAnimParam], a
 	ld a, [de]
-	cp 1
+	dec a
 	push af
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
@@ -5166,7 +5166,7 @@ BattleCommand_ForceSwitch:
 	jr c, .fail
 
 	ld a, [wEnemyGoesFirst]
-	cp $1
+	dec a
 	jr z, .switch_fail
 
 	call UpdateBattleMonInParty
@@ -5312,20 +5312,16 @@ BattleCommand_EndLoop:
 	and a
 	jr nz, .check_ot_beat_up
 	ld a, [wPartyCount]
-	cp 1
-	jr z, .only_one_beatup
-	dec a
-	jr .double_hit
+	jr .got_party_count
 
 .check_ot_beat_up
 	ld a, [wBattleMode]
 	cp WILD_BATTLE
 	jr z, .only_one_beatup
 	ld a, [wOTPartyCount]
-	cp 1
-	jr z, .only_one_beatup
+.got_party_count
 	dec a
-	jr .double_hit
+	jr nz, .double_hit
 
 .only_one_beatup
 	ld a, BATTLE_VARS_SUBSTATUS3
