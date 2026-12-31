@@ -23,11 +23,7 @@ BattleCommand_Metronome:
 	ld h, b
 	ld l, c
 	call GetMoveIDFromIndex
-
-; No moves the user already has.
 	ld b, a
-	call CheckUserMove
-	jr z, .GetMove
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVarAddr
