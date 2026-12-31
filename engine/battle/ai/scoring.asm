@@ -1473,7 +1473,7 @@ AI_Smart_SleepTalk:
 
 	ld a, [wEnemyMonStatus]
 	and SLP_MASK
-	cp 1
+	dec a
 	jr z, .discourage
 
 	dec [hl]
@@ -2333,7 +2333,7 @@ AI_Smart_RapidSpin:
 	jr nz, .encourage
 
 	ld a, [wEnemyScreens]
-	bit SCREENS_SPIKES, a
+	and SCREENS_SPIKES_MASK
 	ret z
 
 .encourage

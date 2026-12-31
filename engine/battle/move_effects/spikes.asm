@@ -6,14 +6,11 @@ BattleCommand_Spikes:
 	ld hl, wPlayerScreens
 .got_screens
 
-; Fails if spikes are already down!
-
-	bit SCREENS_SPIKES, [hl]
-	jr nz, .failed
-
-; Nothing else stops it from working.
-
-	set SCREENS_SPIKES, [hl]
+	ld a, [hl]
+	and SCREENS_SPIKES_MASK
+	cp 3
+	jr z, .failed
+	inc [hl]
 
 	ld hl, SpikesText
 	farjp AnimateCurrentMoveText

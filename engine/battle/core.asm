@@ -4099,7 +4099,8 @@ SpikesDamage:
 	ld bc, UpdateEnemyHUD
 .ok
 
-	bit SCREENS_SPIKES, [hl]
+	ld a, [hl]
+	and SCREENS_SPIKES_MASK
 	ret z
 
 	; Flying-types aren't affected by Spikes.
@@ -4112,11 +4113,31 @@ SpikesDamage:
 	ret z
 
 	push bc
-
-	ld hl, BattleText_UserHurtBySpikes ; "hurt by SPIKES!"
+	push hl
+	ld hl, BattleText_UserHurtBySpikes
 	call StdBattleTextbox
+	pop hl
 
-	call GetEighthMaxHP
+; One, two and three layers cost 1/8, 1/6 and 1/4 of max HP.
+	ld a, [hl]
+	and SCREENS_SPIKES_MASK
+	ld d, a
+	call GetMaxHP
+	ld a, 5
+	sub d
+	add a
+	ldh [hDivisor], a
+	ld a, b
+	ldh [hDividend], a
+	ld a, c
+	ldh [hDividend + 1], a
+	ld b, 2
+	call Divide
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	call FloorBC
 	call SubtractHPFromTarget
 
 	pop hl
