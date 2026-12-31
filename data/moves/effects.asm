@@ -1459,6 +1459,7 @@ Nightmare:
 	endmove
 
 FlameWheel:
+SacredFire:
 	checkobedience
 	usedmovetext
 	doturn
@@ -1667,28 +1668,6 @@ Safeguard:
 	usedmovetext
 	doturn
 	safeguard
-	endmove
-
-SacredFire:
-	checkobedience
-	usedmovetext
-	doturn
-	defrost
-	critical
-	damagestats
-	damagecalc
-	stab
-	damagevariation
-	checkhit
-	effectchance
-	moveanim
-	failuretext
-	applydamage
-	criticaltext
-	supereffectivetext
-	checkfaint
-	buildopponentrage
-	burntarget
 	endmove
 
 Magnitude:
