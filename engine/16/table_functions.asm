@@ -63,6 +63,7 @@ MoveTableGarbageCollection:
 	push de
 	ldh a, [rSVBK]
 	push af
+	___conversion_bitmap_initialize wMoveIndexTable, MOVE_TABLE, .set_bit
 	ld a, 1
 	ldh [rSVBK], a
 	FOR ___move, NUM_MOVES
