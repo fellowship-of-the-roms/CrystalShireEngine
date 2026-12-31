@@ -1,7 +1,7 @@
 CheckPartyFullAfterContest:
 	ld a, [wContestMonSpecies]
 	and a
-	jmp z, .DidntCatchAnything
+	jmp z, .NoHandoff
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 	call GetBaseData
@@ -82,7 +82,8 @@ CheckPartyFullAfterContest:
 
 .TryAddToBox:
 	farcall NewStorageBoxPointer
-	jr c, .BoxFull
+	; Keep the catch and leave the previous buffer destination untouched on failure.
+	jr c, .NoHandoff
 	push bc
 	xor a
 	ld [wCurPartyMon], a
@@ -119,7 +120,6 @@ CheckPartyFullAfterContest:
 	rst CopyBytes
 	farcall UpdateStorageBoxMonFromTemp
 
-.BoxFull:
 	ld a, [wBufferMonLevel]
 	ld [wCurPartyLevel], a
 	call SetBoxMonCaughtData
@@ -132,7 +132,7 @@ CheckPartyFullAfterContest:
 	ld [wScriptVar], a
 	ret
 
-.DidntCatchAnything:
+.NoHandoff:
 	ld a, BUGCONTEST_NO_CATCH
 	ld [wScriptVar], a
 	ret

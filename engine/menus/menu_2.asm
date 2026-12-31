@@ -221,14 +221,11 @@ FindApricornsInBag:
 
 	ld hl, ApricornBalls
 .loop
-	push hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	cphl16 $ffff
+	call GetItemIDFromHL
+	cp -1
 	jr z, .done
-	call GetItemIDFromIndex
 	ld [wCurItem], a
+	push hl
 	ld hl, wNumItems
 	call CheckItem
 	pop hl
@@ -237,7 +234,6 @@ FindApricornsInBag:
 	call c, .addtobuffer
 	jr .loop
 .done
-	pop hl
 	farcall ItemTableGarbageCollection
 	ld a, [wKurtApricornCount]
 	and a

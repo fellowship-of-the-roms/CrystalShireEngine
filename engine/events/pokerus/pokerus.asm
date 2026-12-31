@@ -65,7 +65,7 @@ GivePokerusAndConvertBerries:
 	ret nc ; 1/3 chance
 
 	ld a, [wPartyCount]
-	cp 1
+	dec a
 	ret z ; only one mon, nothing to do
 
 	ld c, [hl]
@@ -82,11 +82,11 @@ GivePokerusAndConvertBerries:
 	and a
 	jr z, .infectMon
 	ld c, a
-	and $3
+	and $f
 	ret z ; if mon has cured pokerus, stop searching
 	dec b ; go on to next mon
 	ld a, b
-	cp 1
+	dec a
 	jr nz, .checkFollowingMonsLoop ; no more mons left
 	ret
 
@@ -104,7 +104,7 @@ GivePokerusAndConvertBerries:
 	and a
 	jr z, .infectMon
 	ld c, a
-	and $3
+	and $f
 	ret z ; if mon has cured pokerus, stop searching
 	inc b ; go on to next mon
 	jr .checkPreviousMonsLoop
@@ -146,7 +146,12 @@ ConvertBerriesToBerryJuice:
 	ld a, [hl]
 	push hl
 	call GetItemIndexFromID
-	cphl16 BERRY
+	ld a, h
+	cp HIGH(BERRY)
+	jr nz, .checked_berry
+	ld a, l
+	cp LOW(BERRY)
+.checked_berry
 	pop hl
 	jr z, .convertToJuice
 

@@ -141,9 +141,14 @@ CheckBreedmonCompatibility:
 .SetGenderData:
 	ld a, [wCurPartySpecies]
 	call GetPokemonIndexFromID
-	cphl16 DITTO
+	ld a, h
+	cp HIGH(DITTO)
+	jr nz, .check_gender
+	ld a, l
+	cp LOW(DITTO)
 	ld a, 1 << BREEDGEN_DITTO
 	ret z
+.check_gender
 	ld a, TEMPMON
 	ld [wMonType], a
 	push bc

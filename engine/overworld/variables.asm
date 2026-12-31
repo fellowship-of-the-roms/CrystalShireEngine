@@ -137,8 +137,38 @@ _GetVarAction::
 	ret
 
 .BoxFreeSpace:
-; Remaining database entries
+; Count empty box slots, capped by the number of free database entries.
 	farcall CheckFreeDatabaseEntries
+	and a
+	jmp z, .loadstringbuffer2
+	ld d, a
+	ld e, 0
+	ld a, BANK(sNewBox1)
+	call OpenSRAM
+	ld hl, sNewBox1Entries
+	ld b, NUM_BOXES
+.next_box
+	ld c, MONS_PER_BOX
+.next_slot
+	ld a, [hli]
+	and a
+	jr nz, .occupied
+	inc e
+	ld a, e
+	cp d
+	jr z, .done_boxes
+.occupied
+	dec c
+	jr nz, .next_slot
+	push de
+	ld de, sNewBox2 - sNewBox1 - MONS_PER_BOX
+	add hl, de
+	pop de
+	dec b
+	jr nz, .next_box
+.done_boxes
+	call CloseSRAM
+	ld a, e
 	jmp .loadstringbuffer2
 
 .BattleResult:

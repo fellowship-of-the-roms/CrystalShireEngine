@@ -62,9 +62,11 @@ sLuckyIDNumber::  dw
 
 SECTION "Saved 16-bit conversion tables", SRAM
 ; the Pokémon index table isn't stored here to improve save data packing
+; Copy and checksum each move/item pair in the same order as WRAM.
+assert wMoveIndexTableEnd == wItemIndexTable
 sMoveIndexTable:: ds wMoveIndexTableEnd - wMoveIndexTable
-sBackupMoveIndexTable:: ds wMoveIndexTableEnd - wMoveIndexTable
 sItemIndexTable:: ds wItemIndexTableEnd - wItemIndexTable
+sBackupMoveIndexTable:: ds wMoveIndexTableEnd - wMoveIndexTable
 sBackupItemIndexTable:: ds wItemIndexTableEnd - wItemIndexTable
 
 SECTION "Backup Save", SRAM

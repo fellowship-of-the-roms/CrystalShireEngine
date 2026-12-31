@@ -467,7 +467,9 @@ Script_verbosegiveitemvar:
 	rst GetScriptByte
 	ld h, a
 
-	cphl16 ITEM_FROM_MEM ; for fruit trees and what not
+	assert ITEM_FROM_MEM == $ffff
+	and l
+	inc a
 	jr z, .from_mem
 
 	call GetItemIDFromIndex
@@ -1668,7 +1670,9 @@ Script_giveitem:
 	rst GetScriptByte
 	ld h, a
 
-	cphl16 ITEM_FROM_MEM ; for fruit trees and what not
+	assert ITEM_FROM_MEM == $ffff
+	and l
+	inc a
 	jr z, .from_mem
 
 	call GetItemIDFromIndex

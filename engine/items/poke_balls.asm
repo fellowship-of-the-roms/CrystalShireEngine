@@ -12,10 +12,15 @@ GetModifiedCaptureRate:
 	ret z
 	ld a, [wCurItem]
 	call GetItemIndexFromID
-	cphl16 MASTER_BALL
+	ld a, h
+	cp HIGH(MASTER_BALL)
+	jr nz, .calculate_rate
+	ld a, l
+	cp LOW(MASTER_BALL)
 	ld a, $ff
 	ret z
 
+.calculate_rate
 	; Start with 3M-2H
 	ld hl, wEnemyMonHP
 	ld a, [hli]

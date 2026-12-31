@@ -171,38 +171,22 @@ AI_TryItem:
 	ld c, l
 	ld hl, AI_Items
 .loop
-	ld de, wEnemyTrainerItem1
-	push hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	cphl16 -1
-	pop hl
+	call GetItemIDFromHL
+	cp -1
 	ret z
 
 	push hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	call GetItemIDFromIndex
-	ld h, a
-	ld a, [de]
-	cp h
-	pop hl
-	jr z, .has_item
-	inc de
-	push hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	call GetItemIDFromIndex
-	ld h, a
-	ld a, [de]
-	cp h
+	ld hl, wEnemyTrainerItem1
+	cp [hl]
+	jr z, .checked_items
+	inc hl
+	cp [hl]
+.checked_items
+	ld d, h
+	ld e, l
 	pop hl
 	jr z, .has_item
 
-	dec de
 	inc hl
 	inc hl
 	inc hl
@@ -679,7 +663,9 @@ AI_Switch:
 	farcall ResetBattleParticipants
 	ld a, [wLinkMode]
 	and a
-	ret nz
+	ret nz ; link switches handle Spikes in the battle core
+	call SetEnemyTurn
+	farcall SpikesDamage
 	scf
 	ret
 

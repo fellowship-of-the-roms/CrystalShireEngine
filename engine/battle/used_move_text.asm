@@ -357,7 +357,7 @@ ENDC
 
 DisplayUsedMoveText:
 IF DEF(_DEBUG)
-	jp .no_animate_all_moves ; comment this line to animate all moves
+	jr .no_animate_all_moves ; comment this line to animate all moves
 	ld de, MoveTable
 .loop
 	ld a, BATTLE_VARS_MOVE
@@ -377,16 +377,21 @@ IF DEF(_DEBUG)
 	pop hl
 	ld [hl], a
 
-	call GetMoveIndexFromID
-	cphl16 SOLARBEAM
+	; BC still holds the move index from MoveTable.
+	assert HIGH(SOLARBEAM | DIG | CURSE | FLY | SUBSTITUTE) == 0
+	ld a, b
+	and a
+	jr nz, .done_special_handling
+	ld a, c
+	cp SOLARBEAM
 	jr z, .chargeup_moves
-	cphl16 DIG
+	cp DIG
 	jr z, .chargeup_moves
-	cphl16 CURSE
+	cp CURSE
 	jr z, .chargeup_moves
-	cphl16 FLY
+	cp FLY
 	jr z, .chargeup_moves
-	cphl16 SUBSTITUTE
+	cp SUBSTITUTE
 	jr nz, .done_special_handling
 
 	call .DoMoveAnim

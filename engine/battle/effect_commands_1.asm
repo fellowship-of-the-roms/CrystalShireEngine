@@ -1148,15 +1148,17 @@ BattleCommand_Critical:
 	endc
 	jr nz, .Farfetchd
 	ld a, b
-	push hl
 	call GetItemIndexFromID
-	cphl16 LUCKY_PUNCH
-	pop hl
+	ld a, h
+	cp HIGH(LUCKY_PUNCH)
+	jr nz, .FocusEnergy
+	ld a, l
+	cp LOW(LUCKY_PUNCH)
 	jr nz, .FocusEnergy
 
 ; +2 critical level
 	ld c, 2
-	jr .Tally
+	jr .FocusEnergy
 
 .Farfetchd:
 	ld a, l
@@ -1174,15 +1176,16 @@ BattleCommand_Critical:
 	endc
 	jr nz, .FocusEnergy
 	ld a, b
-	push hl
 	call GetItemIndexFromID
-	cphl16 STICK
-	pop hl
+	ld a, h
+	cp HIGH(STICK)
+	jr nz, .FocusEnergy
+	ld a, l
+	cp LOW(STICK)
 	jr nz, .FocusEnergy
 
 ; +2 critical level
 	ld c, 2
-	jr .Tally
 
 .FocusEnergy:
 	ld a, BATTLE_VARS_SUBSTATUS4
@@ -1190,24 +1193,18 @@ BattleCommand_Critical:
 	bit SUBSTATUS_FOCUS_ENERGY, a
 	jr z, .CheckCritical
 
-; +1 critical level
+; +2 critical levels
+	inc c
 	inc c
 
 .CheckCritical:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	call GetMoveIndexFromID
-	ld de, 2
 	ld hl, CriticalHitMoves
-	push bc
-	ld b, h
-	ld c, l
-	call IsInWordArray
-	pop bc
+	call CheckMoveInList
 	jr nc, .ScopeLens
 
-; +2 critical level
-	inc c
+; +1 critical level
 	inc c
 
 .ScopeLens:
@@ -1653,8 +1650,7 @@ BattleCommand_CheckHit:
 	ret
 
 .LockOn:
-; Return nz if we are locked-on and aren't trying to use Earthquake,
-; Fissure or Magnitude on a monster that is flying.
+; Return nz if locked on, except for Earthquake or Magnitude against Fly.
 	ld a, BATTLE_VARS_SUBSTATUS5_OPP
 	call GetBattleVarAddr
 	bit SUBSTATUS_LOCK_ON, [hl]
@@ -1699,7 +1695,7 @@ BattleCommand_CheckHit:
 
 	bit SUBSTATUS_FLYING, a
 	ld hl, .FlyMoves
-	jr z, .check_move_in_list
+	jr nz, .check_move_in_list
 	ld hl, .DigMoves
 .check_move_in_list
 	; returns z (and a = 0) if the current move is in a given list, or nz (and a = 1) if not
@@ -1712,14 +1708,13 @@ BattleCommand_CheckHit:
 
 .FlyMoves:
 	dw GUST
-	dw WHIRLWIND
 	dw THUNDER
 	dw TWISTER
+	dw SKY_UPPERCUT
 	dw -1
 
 .DigMoves:
 	dw EARTHQUAKE
-	dw FISSURE
 	dw MAGNITUDE
 	dw -1
 
@@ -1999,7 +1994,7 @@ BattleCommand_MoveAnimNoSub:
 	xor 1
 	ld [wBattleAnimParam], a
 	ld a, [de]
-	cp 1
+	dec a
 	push af
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
@@ -2431,62 +2426,44 @@ EndMoveEffect:
 	ret
 
 DittoMetalPowder:
-	ld a, MON_SPECIES
-	call BattlePartyAttr
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [hl]
-	jr nz, .got_species
-	ld a, [wTempEnemyMonSpecies]
-
-.got_species
-	push hl
-	call GetPokemonIndexFromID
-	ld a, l
-	sub LOW(DITTO)
-	if HIGH(DITTO) == 0
-		or h
-		pop hl
-	else
-		ld a, h
-		pop hl
-		ret nz
-		if HIGH(DITTO) == 1
-			dec a
-		else
-			cp HIGH(DITTO)
-		endc
-	endc
+; Double physical Defense in bc only for an untransformed Ditto.
+	ld a, BATTLE_VARS_SUBSTATUS5_OPP
+	call GetBattleVar
+	bit SUBSTATUS_TRANSFORMED, a
 	ret nz
 
-	push bc
-	call GetOpponentItem
-	ld a, [hl]
-	push hl
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wEnemyMonSpecies
+	jr z, .got_target
+	ld hl, wBattleMonSpecies
+.got_target
+	assert wBattleMonItem == wBattleMonSpecies + 1
+	assert wEnemyMonItem == wEnemyMonSpecies + 1
+	ld a, [hli]
+	ld e, [hl] ; held item ID
+	call GetPokemonIndexFromID
+	ld a, h
+	cp HIGH(DITTO)
+	ret nz
+	ld a, l
+	cp LOW(DITTO)
+	ret nz
+
+	ld a, e
 	call GetItemIndexFromID
-	cphl16 METAL_POWDER
-	pop hl
-	pop bc
+	ld a, h
+	cp HIGH(METAL_POWDER)
+	ret nz
+	ld a, l
+	cp LOW(METAL_POWDER)
 	ret nz
 
 	ld h, b
 	ld l, c
-	srl b
-	rr c
-	add hl, bc
+	call DoubleStatCapped
 	ld b, h
 	ld c, l
-
-	ld a, HIGH(MAX_STAT_VALUE)
-	cp b
-	jr c, .cap
-	ret nz
-	ld a, LOW(MAX_STAT_VALUE)
-	cp c
-	ret nc
-
-.cap
-	ld bc, MAX_STAT_VALUE
 	ret
 
 BattleCommand_DamageStats:
@@ -2565,14 +2542,13 @@ PlayerAttackDamage:
 
 .thickclub
 ; Note: Returns player attack at hl in hl.
-	call ThickClubBoost
+	call ApplyPhysicalItemBoosts
 
 .done
 	call TruncateHL_BC
 
 	ld a, [wBattleMonLevel]
 	ld e, a
-	call DittoMetalPowder
 
 	ld a, 1
 	and a
@@ -2665,6 +2641,12 @@ CheckDamageStatsCritical:
 	pop hl
 	ret
 
+ApplyPhysicalItemBoosts:
+; Apply Metal Powder before packing the two stats into b and c.
+	push hl ; attack address
+	call DittoMetalPowder
+	pop hl
+	; fallthrough
 ThickClubBoost:
 ; Return in hl the stat value at hl.
 
@@ -2749,12 +2731,14 @@ DoubleStatIfSpeciesHoldingItem:
 	cp d
 	ret nz
 
-; Double the stat
+	; fallthrough
+DoubleStatCapped:
 	add hl, hl
 
 	ld a, HIGH(MAX_STAT_VALUE)
 	cp h
 	jr c, .cap
+	ret nz
 	ld a, LOW(MAX_STAT_VALUE)
 	cp l
 	ret nc
@@ -2828,14 +2812,13 @@ EnemyAttackDamage:
 	jr .done
 
 .thickclub
-	call ThickClubBoost
+	call ApplyPhysicalItemBoosts
 
 .done
 	call TruncateHL_BC
 
 	ld a, [wEnemyMonLevel]
 	ld e, a
-	call DittoMetalPowder
 
 	ld a, 1
 	and a
@@ -4318,6 +4301,7 @@ BattleCommand_StatDown:
 	jr c, .Failed
 
 .DidntMiss:
+; CheckHit already tested visibility and consumed any Lock-On.
 	call CheckSubstituteOpp
 	jr nz, .Failed
 
@@ -4327,9 +4311,6 @@ BattleCommand_StatDown:
 
 	ld a, [wEffectFailed]
 	and a
-	jr nz, .Failed
-
-	call CheckHiddenOpponent
 	jr nz, .Failed
 
 ; Accuracy/Evasion reduction don't involve stats.
@@ -5015,7 +4996,7 @@ BattleCommand_ForceSwitch:
 	jr c, .fail
 
 	ld a, [wEnemyGoesFirst]
-	cp $1
+	dec a
 	jr z, .switch_fail
 
 	call UpdateBattleMonInParty
@@ -5154,20 +5135,16 @@ BattleCommand_EndLoop:
 	and a
 	jr nz, .check_ot_beat_up
 	ld a, [wPartyCount]
-	cp 1
-	jr z, .only_one_beatup
-	dec a
-	jr .double_hit
+	jr .got_party_count
 
 .check_ot_beat_up
 	ld a, [wBattleMode]
 	cp WILD_BATTLE
 	jr z, .only_one_beatup
 	ld a, [wOTPartyCount]
-	cp 1
-	jr z, .only_one_beatup
+.got_party_count
 	dec a
-	jr .double_hit
+	jr nz, .double_hit
 
 .only_one_beatup
 	ld a, BATTLE_VARS_SUBSTATUS3

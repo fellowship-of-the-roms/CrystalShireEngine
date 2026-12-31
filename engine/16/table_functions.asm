@@ -63,6 +63,7 @@ MoveTableGarbageCollection:
 	push de
 	ldh a, [rSVBK]
 	push af
+	___conversion_bitmap_initialize wMoveIndexTable, MOVE_TABLE, .set_bit
 	ld a, 1
 	ldh [rSVBK], a
 	FOR ___move, NUM_MOVES
@@ -109,7 +110,9 @@ ItemTableGarbageCollection:
 	ldh a, [rSVBK]
 	push af
 
-; init used items bitmap
+; FindApricornsInBag can call the collector from a different WRAM bank.
+	ld a, BANK(wItemIndexTable)
+	ldh [rSVBK], a
 	___conversion_bitmap_initialize wItemIndexTable, ITEM_TABLE, .set_bit
 
 ; goto where items are used
@@ -126,6 +129,7 @@ ItemTableGarbageCollection:
 
 ; check individual variables
 	___conversion_bitmap_check_values .set_bit, \
+		wBreedMon1Item, wBreedMon2Item, wBufferMonItem, \
 		wSwitchItem, wPackUsedItem, wTempMonItem, wMartItemID, \
 		wCurItem, wEnemyMonItem, wBattleMonItem, wWhichMomItem, \
 		wItemBallItemID, wContestMonItem, wBattleAnimParam, \
@@ -133,23 +137,25 @@ ItemTableGarbageCollection:
 		wEnemyTrainerItem2, wNamedObjectIndex, wBaseItem1, \
 		wBaseItem2, wRegisteredItem
 
-; battle tower stuff should be here but this ROM hack doesn't care
-
-	ld a, BANK(wItemIndexTable)
-	ldh [rSVBK], a
-	___conversion_bitmap_free_unused wItemIndexTable, ITEM_TABLE
-
-	pop af
-	ldh [rSVBK], a
-
+; Mark pending rewards before releasing item IDs.
 	ldh a, [hSRAMBank]
 	push af
 	ld a, BANK(sBattleTowerReward)
 	call OpenSRAM
-	___conversion_bitmap_check_values .set_bit, \
-		sBattleTowerReward, sBackupMysteryGiftItem
+	ld a, [sBattleTowerReward]
+	call .set_bit
+	assert BANK(sMysteryGiftItem) == BANK(sBackupMysteryGiftItem)
+	ld a, BANK(sMysteryGiftItem)
+	call OpenSRAM
+	___conversion_bitmap_check_values .set_bit, sMysteryGiftItem, sBackupMysteryGiftItem
 	pop af
 	call OpenSRAM
+
+	ld a, BANK(wItemIndexTable)
+	ldh [rSVBK], a
+	___conversion_bitmap_free_unused wItemIndexTable, ITEM_TABLE
+	pop af
+	ldh [rSVBK], a
 
 	pop de
 	ret

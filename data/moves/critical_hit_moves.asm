@@ -6,4 +6,8 @@ CriticalHitMoves:
 	dw AEROBLAST
 	dw CROSS_CHOP
 	dw SKY_ATTACK
+	dw BLAZE_KICK
+	dw AIR_CUTTER
+	dw POISON_TAIL
+	dw LEAF_BLADE
 	dw -1

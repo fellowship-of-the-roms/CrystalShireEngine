@@ -170,9 +170,9 @@ StandardMart:
 	call VerticalMenu
 	jr c, .quit
 	ld a, [wMenuCursorY]
-	cp $1
+	dec a
 	jr z, .buy
-	cp $2
+	dec a
 	jr z, .sell
 .quit
 	ld a, STANDARDMART_QUIT
@@ -339,18 +339,10 @@ ReadMart:
 	ld de, wCurMartItems
 .loop
 ; copy the items to wCurMartItems
-	push hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	push hl
-	call GetItemIDFromIndex
-	pop hl
+	call GetItemIDFromHL
 	ld [de], a
 	inc de
-; -1 is the terminator
-	cphl16 -1
-	pop hl
+	inc a ; -1 is the terminator
 	jr z, .done
 
 ; set hl to the price
@@ -422,7 +414,7 @@ MartAskPurchaseQuantity:
 	ld a, [hl]
 	and a
 	jmp z, StandardMartAskPurchaseQuantity
-	cp 1
+	dec a
 	jmp z, BargainShopAskPurchaseQuantity
 	jmp RooftopSaleAskPurchaseQuantity
 

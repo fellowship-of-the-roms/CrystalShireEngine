@@ -41,29 +41,3 @@ MACRO? maskbits
 	endc
 	and x
 ENDM
-
-MACRO smartcp
-	IF \1 == 0
-		and a
-	ELSE
-		cp \1
-	ENDC
-ENDM
-
-MACRO cphl16
-; arg1: 16 bit register
-; arg2: value to compare to
-	IF \1 == 0
-		ld a, h
-		or l
-		jp z, .done\@
-	ELSE
-		ld a, h
-		smartcp HIGH(\1)
-		jr c, .done\@
-		jr nz, .done\@
-		ld a, l
-		smartcp LOW(\1)
-	ENDC
-.done\@
-ENDM

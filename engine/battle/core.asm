@@ -354,7 +354,12 @@ HandleBerserkGene:
 	ld [wNamedObjectIndex], a
 	push hl
 	call GetItemIndexFromID
-	cphl16 BERSERK_GENE
+	ld a, h
+	cp HIGH(BERSERK_GENE)
+	jr nz, .checked_berserk_gene
+	ld a, l
+	cp LOW(BERSERK_GENE)
+.checked_berserk_gene
 	pop hl
 	pop bc
 	pop de
@@ -906,6 +911,12 @@ Battle_PlayerFirst:
 	ld [wEnemyGoesFirst], a
 	call SetEnemyTurn
 	farcall AI_SwitchOrTryItem
+	jr nc, .player_turn
+	; Spikes can knock out the replacement before the player attacks.
+	call HasEnemyFainted
+	jmp z, HandleEnemyMonFaint
+	scf ; the opponent already acted
+.player_turn
 	push af
 	call PlayerTurn_EndOpponentProtectEndureDestinyBond
 	pop bc
@@ -2184,7 +2195,7 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ld bc, wEnemyMonEnd - wEnemyMonBaseStats
 	rst CopyBytes
 	xor a
-	ld [wGivingExperienceToExpShareHolders], a
+	ld [wBattleParticipantsWithEVs], a
 	call GiveExperiencePoints
 	call IsAnyMonHoldingExpShare
 	ret z
@@ -2197,8 +2208,6 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ld de, wEnemyMonBaseStats
 	ld bc, wEnemyMonEnd - wEnemyMonBaseStats
 	rst CopyBytes
-	ld a, $1
-	ld [wGivingExperienceToExpShareHolders], a
 	call GiveExperiencePoints
 	pop af
 	ld [wBattleParticipantsNotFainted], a
@@ -2227,11 +2236,13 @@ IsAnyMonHoldingExpShare:
 	add hl, bc
 	pop bc
 	ld a, [hl]
-	pop hl
-
-	push hl
 	call GetItemIndexFromID
-	cphl16 EXP_SHARE
+	ld a, h
+	cp HIGH(EXP_SHARE)
+	jr nz, .checked_exp_share
+	ld a, l
+	cp LOW(EXP_SHARE)
+.checked_exp_share
 	pop hl
 	jr nz, .next
 	ld a, d
@@ -3495,7 +3506,6 @@ ShowBattleTextEnemySentOut:
 
 ShowSetEnemyMonAndSendOutAnimation:
 	ld a, [wTempEnemyMonSpecies]
-	call SetSeenMon
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 	call GetBaseData
@@ -6992,6 +7002,12 @@ GiveExperiencePoints:
 	pop bc
 	jmp z, .next_mon
 
+	; A holds this recipient's bit. A participating holder still gets both XP shares.
+	push bc
+	ld hl, wBattleParticipantsWithEVs
+	and [hl]
+	jr nz, .evs_done
+
 ; Give EVs
 	ld hl, MON_POKERUS
 	add hl, bc
@@ -7004,7 +7020,6 @@ GiveExperiencePoints:
 	ld [wPokerusBuffer], a
 	ld hl, MON_EVS
 	add hl, bc
-	push bc
 	ld a, [wEnemyMonSpecies]
 	ld [wCurSpecies], a
 	call GetBaseData
@@ -7125,7 +7140,12 @@ GiveExperiencePoints:
 	call GetPartyParamLocation
 	ld a, [hl]
 	call GetItemIndexFromID
-	cphl16 LUCKY_EGG
+	ld a, h
+	cp HIGH(LUCKY_EGG)
+	jr nz, .checked_lucky_egg
+	ld a, l
+	cp LOW(LUCKY_EGG)
+.checked_lucky_egg
 	call z, BoostExp
 	ldh a, [hQuotient + 3]
 	ld [wStringBuffer2 + 1], a
@@ -7371,6 +7391,9 @@ GiveExperiencePoints:
 	jmp .loop
 
 .done
+	; Save the whole group for the Exp. Share pass before resetting to the active mon.
+	ld a, [wBattleParticipantsNotFainted]
+	ld [wBattleParticipantsWithEVs], a
 	jmp ResetBattleParticipants
 
 .EvenlyDivideExpAmongParticipants:
