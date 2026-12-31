@@ -1136,10 +1136,9 @@ AI_Smart_Fly:
 ; Fly, Dig
 
 ; Greatly encourage this move if the player is
-; flying or underground, and slower than the enemy.
+; hidden, and slower than the enemy.
 
-	ld a, [wPlayerSubStatus3]
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsPlayerHidden
 	ret z
 
 	call AICompareSpeed
@@ -1473,7 +1472,7 @@ AI_Smart_SleepTalk:
 
 	ld a, [wEnemyMonStatus]
 	and SLP_MASK
-	cp 1
+	dec a
 	jr z, .discourage
 
 	dec [hl]
@@ -1626,9 +1625,8 @@ AI_Smart_PriorityHit:
 	call AICompareSpeed
 	ret c
 
-; Dismiss this move if the player is flying or underground.
-	ld a, [wPlayerSubStatus3]
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+; Dismiss this move if the player is hidden.
+	call IsPlayerHidden
 	jmp nz, AIDiscourageMove
 
 ; Greatly encourage this move if it will KO the player.
@@ -2652,13 +2650,12 @@ AI_Smart_Gust:
 
 AI_Smart_FutureSight:
 ; Greatly encourage this move if the player is
-; flying or underground, and slower than the enemy.
+; hidden, and slower than the enemy.
 
 	call AICompareSpeed
 	ret nc
 
-	ld a, [wPlayerSubStatus3]
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsPlayerHidden
 	ret z
 
 	dec [hl]

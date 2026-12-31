@@ -111,3 +111,31 @@ BattleVarLocations:
 	dw wLastPlayerCounterMove,     wLastEnemyCounterMove
 	dw wLastPlayerMove,            wLastEnemyMove
 	assert_table_length NUM_BATTLE_VAR_LOCATION_PAIRS
+
+; Return nz during the hidden turn of Fly, Bounce, Dig or Dive.
+IsUserHidden::
+	ldh a, [hBattleTurn]
+	and a
+	jr z, IsPlayerHidden
+	jr IsEnemyHidden
+
+IsOpponentHidden::
+	ldh a, [hBattleTurn]
+	and a
+	jr z, IsEnemyHidden
+	; fallthrough
+IsPlayerHidden::
+	ld a, [wPlayerSubStatus2]
+	bit SUBSTATUS_DIVING, a
+	ret nz
+	ld a, [wPlayerSubStatus3]
+	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	ret
+
+IsEnemyHidden::
+	ld a, [wEnemySubStatus2]
+	bit SUBSTATUS_DIVING, a
+	ret nz
+	ld a, [wEnemySubStatus3]
+	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	ret

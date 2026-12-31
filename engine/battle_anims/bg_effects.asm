@@ -1242,8 +1242,8 @@ BattleBGEffect_AcidArmor:
 	ldh a, [hLYOverrideEnd]
 	ld l, a
 	ld a, [hl]
-	cp $1
-	jr c, .okay
+	and a
+	jr z, .okay
 	cp $90
 	jr z, .okay
 	ld [hl], $0
@@ -2840,15 +2840,8 @@ BGEffect_CheckFlyDigStatus:
 	ldh a, [hBattleTurn]
 	and $1
 	xor [hl]
-	jr nz, .player
-	ld a, [wEnemySubStatus3] ; EnemySubStatus3
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
-	ret
-
-.player
-	ld a, [wPlayerSubStatus3] ; PlayerSubStatus3
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
-	ret
+	jmp z, IsEnemyHidden
+	jmp IsPlayerHidden
 
 BattleBGEffects_CheckSGB:
 	ldh a, [hSGB]
