@@ -163,8 +163,7 @@ EvolveAfterBattle_MasterLoop:
 
 	pop hl
 
-	cp 4
-
+	cp 5 ; 0-4 for SILCOON, 5-9 for CASCOON
 	call nc, GetNextEvoAttackWord ; high_pv
 	jr .proceed
 
