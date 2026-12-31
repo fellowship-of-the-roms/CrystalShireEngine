@@ -1,7 +1,7 @@
 	db 0 ; species ID placeholder
 
 	db  20,  40,  90,  25,  30,  90
-	evs  0,   0,   0,   0,   0,   1
+	evs  0,   0,   1,   0,   0,   1
 	;   hp  atk  def  spd  sat  sdf
 
 	db GHOST, GHOST ; type
