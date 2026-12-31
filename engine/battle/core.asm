@@ -3834,10 +3834,8 @@ InitBattleMon:
 	ld de, wBattleMonIVs
 	ld bc, MON_POKERUS - MON_IVS
 	rst CopyBytes
-	inc hl
-	inc hl
-	inc hl
-	inc hl
+	ld bc, MON_LEVEL - MON_POKERUS
+	add hl, bc
 	ld de, wBattleMonLevel
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_LEVEL
 	rst CopyBytes
@@ -3928,9 +3926,8 @@ InitEnemyMon:
 	ld de, wEnemyMonIVs
 	ld bc, MON_POKERUS - MON_IVS
 	rst CopyBytes
-	inc hl
-	inc hl
-	inc hl
+	ld bc, MON_LEVEL - MON_POKERUS
+	add hl, bc
 	ld de, wEnemyMonLevel
 	ld bc, PARTYMON_STRUCT_LENGTH - MON_LEVEL
 	rst CopyBytes
