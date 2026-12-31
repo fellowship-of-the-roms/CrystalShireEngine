@@ -1487,10 +1487,12 @@ HandleFutureSight:
 
 .do_it
 	ld hl, wPlayerFutureSightCount
+	ld de, wPlayerFutureSightMove
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .okay
 	ld hl, wEnemyFutureSightCount
+	ld de, wEnemyFutureSightMove
 
 .okay
 	ld a, [hl]
@@ -1501,17 +1503,17 @@ HandleFutureSight:
 	dec a
 	ret nz
 
-	ld hl, BattleText_TargetWasHitByFutureSight
-	call StdBattleTextbox
-
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVarAddr
 	push af
-	push hl
-	ld hl, FUTURE_SIGHT
-	call GetMoveIDFromIndex
-	pop hl
+	ld a, [de]
 	ld [hl], a
+	ld [wNamedObjectIndex], a
+	xor a
+	ld [de], a
+	call GetMoveName
+	ld hl, BattleText_TargetWasHitByFutureSight
+	call StdBattleTextbox
 
 	farcall UpdateMoveData
 	xor a

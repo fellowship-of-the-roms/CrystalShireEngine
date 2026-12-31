@@ -9,12 +9,10 @@ BattleCommand_CheckFutureSight:
 .ok
 
 	ld a, [hl]
-	and a
-	ret z
-	cp 1
+	dec a
 	ret nz
 
-	ld [hl], 0
+	ld [hl], a
 	ld a, [de]
 	inc de
 	ld [wCurDamage], a
@@ -37,17 +35,29 @@ BattleCommand_FutureSight:
 	ld [hl], b
 .AlreadyChargingFutureSight:
 	ld hl, wPlayerFutureSightCount
+	ld de, wPlayerFutureSightMove
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .GotFutureSightCount
 	ld hl, wEnemyFutureSightCount
+	ld de, wEnemyFutureSightMove
 .GotFutureSightCount:
 	ld a, [hl]
 	and a
 	jr nz, .failed
 	ld [hl], 4
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	ld [de], a
+	push af
 	call BattleCommand_LowerSub
+	pop af
+	ld bc, DOOM_DESIRE
+	call CompareMove
 	ld hl, ForesawAttackText
+	jr nz, .announce
+	ld hl, ChoseDoomDesireText
+.announce
 	call DelayedMoveText
 	call BattleCommand_RaiseSub
 	ld de, wPlayerFutureSightDamage

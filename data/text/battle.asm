@@ -109,8 +109,10 @@ BattleText_UserRecoveredPPUsing:
 
 BattleText_TargetWasHitByFutureSight:
 	text "<TARGET>"
-	line "was hit by FUTURE"
-	cont "SIGHT!"
+	line "was hit by"
+	cont "@"
+	text_ram wStringBuffer1
+	text "!"
 	prompt
 
 BattleText_SafeguardFaded:
@@ -1089,6 +1091,12 @@ CopiedStatsText:
 
 	para "changes of"
 	line "<TARGET>!"
+	prompt
+
+ChoseDoomDesireText:
+	text "<USER>"
+	line "chose DOOM DESIRE"
+	cont "as its destiny!"
 	prompt
 
 ForesawAttackText:

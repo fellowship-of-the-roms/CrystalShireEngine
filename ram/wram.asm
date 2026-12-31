@@ -572,6 +572,8 @@ wLastEnemyMove:: db
 
 wPlayerFutureSightCount:: db
 wEnemyFutureSightCount:: db
+wPlayerFutureSightMove:: db
+wEnemyFutureSightMove:: db
 
 wBattleParticipantsWithEVs:: db
 
