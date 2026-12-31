@@ -6937,6 +6937,7 @@ GiveExperiencePoints:
 	add a
 .no_pokerus_boost
 ; Make sure total EVs never surpass 510
+	push de ; preserve the Pokérus flag while e counts stats and tracks the award
 	push bc
 	push hl
 	ld d, a
@@ -6977,6 +6978,7 @@ GiveExperiencePoints:
 	pop hl
 	pop bc
 	ld a, e
+	pop de
 	add [hl]
 	jr c, .ev_overflow
 	cp MAX_EV + 1
