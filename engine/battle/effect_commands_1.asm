@@ -271,28 +271,6 @@ BattleCommand_CheckTurn:
 	jmp EndTurn
 
 .not_confused
-
-	ld a, [wPlayerSubStatus1]
-	add a ; bit SUBSTATUS_ATTRACT
-	jr nc, .not_infatuated
-
-	ld hl, InLoveWithText
-	call StdBattleTextbox
-	ld de, ANIM_IN_LOVE
-	call FarPlayBattleAnimation
-
-	; 50% chance of infatuation
-	call BattleRandom
-	cp 50 percent + 1
-	jr c, .not_infatuated
-
-	ld hl, InfatuationText
-	call StdBattleTextbox
-	call CantMove
-	jmp EndTurn
-
-.not_infatuated
-
 	; We can't disable a move that doesn't exist.
 	ld a, [wDisabledMove]
 	and a
@@ -308,17 +286,32 @@ BattleCommand_CheckTurn:
 	jmp EndTurn
 
 .no_disabled_move
-
-	ld hl, wBattleMonStatus
-	bit PAR, [hl]
-	ret z
-
-	; 25% chance to be fully paralyzed
+	ld a, [wBattleMonStatus]
+	bit PAR, a
+	jr z, CheckAttraction
 	call BattleRandom
-	cp 25 percent
-	ret nc
+	cp 25 percent + 1
+	jr c, FullyParalyzed
 
+CheckAttraction:
+	ld a, BATTLE_VARS_SUBSTATUS1
+	call GetBattleVar
+	bit SUBSTATUS_IN_LOVE, a
+	ret z
+	ld hl, InLoveWithText
+	call StdBattleTextbox
+	ld de, ANIM_IN_LOVE
+	call FarPlayBattleAnimation
+	call BattleRandom
+	cp 50 percent + 1
+	ret c
+
+	ld hl, InfatuationText
+	jr PrintCantMove
+
+FullyParalyzed:
 	ld hl, FullyParalyzedText
+PrintCantMove:
 	call StdBattleTextbox
 	call CantMove
 	jmp EndTurn
@@ -521,28 +514,6 @@ CheckEnemyTurn:
 	jr EndTurn
 
 .not_confused
-
-	ld a, [wEnemySubStatus1]
-	add a ; bit SUBSTATUS_ATTRACT
-	jr nc, .not_infatuated
-
-	ld hl, InLoveWithText
-	call StdBattleTextbox
-	ld de, ANIM_IN_LOVE
-	call FarPlayBattleAnimation
-
-	; 50% chance of infatuation
-	call BattleRandom
-	cp 50 percent + 1
-	jr c, .not_infatuated
-
-	ld hl, InfatuationText
-	call StdBattleTextbox
-	call CantMove
-	jr EndTurn
-
-.not_infatuated
-
 	; We can't disable a move that doesn't exist.
 	ld a, [wEnemyDisabledMove]
 	and a
@@ -559,21 +530,13 @@ CheckEnemyTurn:
 	jr EndTurn
 
 .no_disabled_move
-
-	ld hl, wEnemyMonStatus
-	bit PAR, [hl]
-	ret z
-
-	; 25% chance to be fully paralyzed
+	ld a, [wEnemyMonStatus]
+	bit PAR, a
+	jmp z, CheckAttraction
 	call BattleRandom
-	cp 25 percent
-	ret nc
-
-	ld hl, FullyParalyzedText
-	call StdBattleTextbox
-	call CantMove
-
-	; fallthrough
+	cp 25 percent + 1
+	jmp c, FullyParalyzed
+	jmp CheckAttraction
 
 EndTurn:
 	ld a, $1
