@@ -289,7 +289,7 @@ SECTION "Moves Gen 3", ROMX
 MovesGen3:
 	move EFFECT_NORMAL_HIT,         40, NORMAL,        100, 10, 100      ;FAKE_OUT
 	move EFFECT_NORMAL_HIT,         50, NORMAL,        100, 10,   0      ;UPROAR
-	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 20,   0      ;STOCKPILE
+	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 10,   0      ;STOCKPILE
 	move EFFECT_NORMAL_HIT,          1, NORMAL,        100, 10,   0      ;SPIT_UP
 	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 10,   0      ;SWALLOW
 	move EFFECT_BURN_HIT,          100, FIRE,           90, 10,  10      ;HEAT_WAVE
@@ -324,7 +324,7 @@ MovesGen3:
 	move EFFECT_NORMAL_HIT,          0, GHOST,         100,  5,   0      ;GRUDGE
 	move EFFECT_NORMAL_HIT,          0, DARK,          100, 10,   0      ;SNATCH EFFECT_SNATCH
 	move EFFECT_NORMAL_HIT,         70, NORMAL,        100, 20,  30      ;SECRET_POWER EFFECT_SECRET_POWER
-	move EFFECT_FLY,                80, WATER,         100, 10,   0      ;DIVE
+	move EFFECT_FLY,                60, WATER,         100, 10,   0      ;DIVE
 	move EFFECT_MULTI_HIT,          15, FIGHTING,      100, 20,   0      ;ARM_THRUST
 	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 20,   0      ;CAMOUFLAGE
 	move EFFECT_NORMAL_HIT,          0, BUG,           100, 20,   0      ;TAIL_GLOW
@@ -381,7 +381,7 @@ MovesGen3:
 	move EFFECT_ALWAYS_HIT,         60, GRASS,         100, 20,   0      ;MAGICAL_LEAF
 	move EFFECT_NORMAL_HIT,          0, WATER,         100, 15,   0      ;WATER_SPORT
 	move EFFECT_NORMAL_HIT,          0, PSYCHIC_TYPE,  100, 20,   0      ;CALM_MIND EFFECT_CALM_MIND
-	move EFFECT_NORMAL_HIT,         90, GRASS,         100, 15,   0      ;LEAF_BLADE
+	move EFFECT_NORMAL_HIT,         70, GRASS,         100, 15,   0      ;LEAF_BLADE
 	move EFFECT_NORMAL_HIT,          0, DRAGON,        100, 20,   0      ;DRAGON_DANCE EFFECT_DRAGON_DANCE
 	move EFFECT_MULTI_HIT,          25, ROCK,           80, 10,   0      ;ROCK_BLAST
 	move EFFECT_ALWAYS_HIT,         60, ELECTRIC,      100, 20,   0      ;SHOCK_WAVE
