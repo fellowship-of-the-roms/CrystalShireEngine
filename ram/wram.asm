@@ -341,7 +341,8 @@ wBattleMonNickname:: ds MON_NAME_LENGTH
 
 wBattleMon:: battle_struct wBattleMon
 
-	ds 2
+wPlayerUsedItem:: db
+wEnemyUsedItem:: db
 
 wWildMon:: db
 	ds 1
@@ -432,7 +433,7 @@ wPlayerDefense:: dw
 wPlayerSpeed::   dw
 wPlayerSpAtk::   dw
 wPlayerSpDef::   dw
-	ds 1
+wPlayerLastTakenMove:: db
 
 wEnemyStats::
 wEnemyAttack::  dw
@@ -440,7 +441,7 @@ wEnemyDefense:: dw
 wEnemySpeed::   dw
 wEnemySpAtk::   dw
 wEnemySpDef::   dw
-	ds 1
+wEnemyLastTakenMove:: db
 
 wPlayerStatLevels::
 wPlayerAtkLevel::  db
@@ -480,7 +481,8 @@ wLinkBattleRNCount::
 	db
 
 wEnemyItemState:: db
-	ds 2
+wLastPlayerPrintedMove:: db
+wLastEnemyPrintedMove:: db
 wCurEnemyMoveNum:: db
 
 wEnemyHPAtTimeOfPlayerSwitch:: dw
@@ -522,11 +524,13 @@ wEnemyScreens::
 wPlayerSafeguardCount:: db
 wPlayerLightScreenCount:: db
 wPlayerReflectCount:: db
+wPlayerMistCount:: db
 
 
 wEnemySafeguardCount:: db
 wEnemyLightScreenCount:: db
 wEnemyReflectCount:: db
+wEnemyMistCount:: db
 
 
 wTempIVs:: ds 4
@@ -568,17 +572,18 @@ wLastEnemyMove:: db
 
 wPlayerFutureSightCount:: db
 wEnemyFutureSightCount:: db
+wPlayerFutureSightMove:: db
+wEnemyFutureSightMove:: db
 
 wBattleParticipantsWithEVs:: db
 
-wBackupEnemyMonBaseStats:: ds NUM_EXP_STATS
-wBackupEnemyMonCatchRate:: db
-wBackupEnemyMonBaseExp:: db
+wExpShareHolders:: db
+wParticipantExp:: dw
+wExpShareExp:: dw
 
 wPlayerFutureSightDamage:: dw
 wEnemyFutureSightDamage:: dw
-wPlayerRageCounter:: db
-wEnemyRageCounter:: db
+wHitSubstitute:: db
 
 wBeatUpHitAtLeastOnce:: db
 
@@ -591,6 +596,11 @@ wEnemyCharging:: db
 
 wBattleEnded:: db
 
+; Knock Off suppresses the battle copy until the battle ends.
+wPlayerKnockedOff:: db ; one bit per party member
+wEnemyKnockedOff:: db
+wWildKnockedOffItem:: db ; wild opponents have no party record
+
 wWildMonMoves:: ds NUM_MOVES
 wWildMonPP:: ds NUM_MOVES
 
@@ -598,8 +608,6 @@ wAmuletCoin:: db
 
 wSomeoneIsRampaging:: db
 
-wPlayerJustGotFrozen:: db
-wEnemyJustGotFrozen:: db
 wBattleEnd::
 
 

@@ -19,7 +19,7 @@ BattleCommand_Curse:
 	cp GHOST
 	jr z, .ghost
 
-; If no stats can be increased, don't.
+; Fail only if neither boost nor the Speed drop can take effect.
 
 ; Attack
 	ld a, [bc]
@@ -30,7 +30,13 @@ BattleCommand_Curse:
 	inc bc
 	ld a, [bc]
 	cp MAX_STAT_LEVEL
-	jr nc, .cantraise
+	jr c, .raise
+
+; Speed
+	inc bc
+	ld a, [bc]
+	dec a ; stage 1 is the minimum
+	jr z, .cantraise
 
 .raise
 

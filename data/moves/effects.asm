@@ -809,7 +809,6 @@ Rampage:
 	checkrampage
 	checkobedience
 	doturn
-	rampage
 	usedmovetext
 	checkhit
 	critical
@@ -818,6 +817,7 @@ Rampage:
 	stab
 	damagevariation
 	clearmissdamage
+	rampage
 	moveanim
 	failuretext
 	applydamage
@@ -851,6 +851,7 @@ MultiHit:
 	clearmissdamage
 	moveanimnosub
 	failuretext
+	kingsrock ; check each hit before it can break a substitute
 	applydamage
 	criticaltext
 	cleartext
@@ -859,7 +860,6 @@ MultiHit:
 	buildopponentrage
 	endloop
 	raisesub
-	kingsrock
 	endmove
 
 PoisonMultiHit:
@@ -869,7 +869,6 @@ PoisonMultiHit:
 	startloop
 	lowersub
 	checkhit
-	effectchance
 	critical
 	damagestats
 	damagecalc
@@ -886,7 +885,6 @@ PoisonMultiHit:
 	buildopponentrage
 	endloop
 	raisesub
-	kingsrock
 	poisontarget
 	endmove
 
@@ -1005,6 +1003,28 @@ Transform:
 	transform
 	endmove
 
+BrickBreak:
+	checkobedience
+	usedmovetext
+	doturn
+	checkhit
+	breakscreens
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	clearmissdamage
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	buildopponentrage
+	kingsrock
+	endmove
+
 LightScreen:
 Reflect:
 	checkobedience
@@ -1031,6 +1051,15 @@ TriAttack:
 	checkfaint
 	buildopponentrage
 	tristatuschance
+	endmove
+
+DoBurn:
+	checkobedience
+	usedmovetext
+	doturn
+	checkhit
+	checksafeguard
+	burntarget
 	endmove
 
 Toxic:
@@ -1114,7 +1143,6 @@ Rage:
 	damagecalc
 	stab
 	checkhit
-	ragedamage
 	damagevariation
 	moveanim
 	failuretext
@@ -1184,6 +1212,30 @@ RazorWind:
 	checkfaint
 	buildopponentrage
 	kingsrock
+	endmove
+
+Bounce:
+	checkcharge
+	checkobedience
+	doturn
+	charge
+	usedmovetext
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	effectchance
+	moveanimnosub
+	raisesub
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	buildopponentrage
+	paralyzetarget
 	endmove
 
 Fly:
@@ -1402,14 +1454,15 @@ TripleKick:
 	lowersub
 	checkhit
 	critical
+	triplekick
 	damagestats
 	damagecalc
-	triplekick
 	stab
 	damagevariation
 	clearmissdamage
 	moveanimnosub
 	failuretext
+	kingsrock ; check each hit before it can break a substitute
 	applydamage
 	criticaltext
 	cleartext
@@ -1419,7 +1472,13 @@ TripleKick:
 	kickcounter
 	endloop
 	raisesub
-	kingsrock
+	endmove
+
+Recycle:
+	checkobedience
+	usedmovetext
+	doturn
+	recycle
 	endmove
 
 Thief:
@@ -1444,6 +1503,14 @@ Thief:
 	kingsrock
 	endmove
 
+Trick:
+	checkobedience
+	usedmovetext
+	doturn
+	checkhit
+	trick
+	endmove
+
 MeanLook:
 	checkobedience
 	usedmovetext
@@ -1459,9 +1526,11 @@ Nightmare:
 	endmove
 
 FlameWheel:
+SacredFire:
 	checkobedience
 	usedmovetext
 	doturn
+	defrost
 	critical
 	damagestats
 	damagecalc
@@ -1474,7 +1543,6 @@ FlameWheel:
 	applydamage
 	criticaltext
 	supereffectivetext
-	defrost
 	checkfaint
 	buildopponentrage
 	burntarget
@@ -1669,28 +1737,6 @@ Safeguard:
 	safeguard
 	endmove
 
-SacredFire:
-	checkobedience
-	usedmovetext
-	doturn
-	critical
-	damagestats
-	damagecalc
-	stab
-	damagevariation
-	checkhit
-	effectchance
-	moveanim
-	failuretext
-	applydamage
-	criticaltext
-	supereffectivetext
-	defrost
-	checkfaint
-	buildopponentrage
-	burntarget
-	endmove
-
 Magnitude:
 	checkobedience
 	usedmovetext
@@ -1821,10 +1867,22 @@ FakeOut:
 	checkobedience
 	usedmovetext
 	doturn
-	checkhit
 	fakeout
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	checkhit
+	effectchance
 	moveanim
 	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	buildopponentrage
+	flinchtarget
 	endmove
 
 BellyDrum:
@@ -2048,6 +2106,7 @@ BeatUp:
 	clearmissdamage
 	moveanimnosub
 	failuretext
+	kingsrock ; check each hit before it can break a substitute
 	applydamage
 	criticaltext
 	cleartext
@@ -2057,7 +2116,6 @@ BeatUp:
 	endloop
 	beatupfailtext
 	raisesub
-	kingsrock
 	endmove
 
 DefenseCurl:

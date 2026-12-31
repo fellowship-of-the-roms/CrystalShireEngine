@@ -32,6 +32,8 @@ BattleCommand_BatonPass:
 	call SetDefaultBGPAndOBP
 	call BatonPass_LinkPlayerSwitch
 
+	xor a
+	ld [wPlayerMinimized], a
 	farcall PassedBattleMonEntrance
 
 	jr ResetBatonPassStatus
@@ -52,6 +54,7 @@ BattleCommand_BatonPass:
 ; Passed enemy PartyMon entrance
 	xor a
 	ld [wEnemySwitchMonIndex], a
+	ld [wEnemyMinimized], a
 	farcall EnemySwitch_SetMode
 	; Pursuit hits the recipient at normal power after Baton Pass.
 	xor a
@@ -108,16 +111,29 @@ BatonPass_LinkEnemySwitch:
 ResetBatonPassStatus:
 ; Reset status changes that aren't passed by Baton Pass.
 
-	; Nightmare isn't passed.
+; Keep the stat stages, but drop Defense Curl and identification.
+	ld a, BATTLE_VARS_SUBSTATUS2
+	call GetBattleVarAddr
+	res SUBSTATUS_CURLED, [hl]
+	ld a, BATTLE_VARS_SUBSTATUS1
+	call GetBattleVarAddr
+	res SUBSTATUS_IDENTIFIED, [hl]
+
 	ld a, BATTLE_VARS_STATUS
 	call GetBattleVar
 	and SLP_MASK
 	jr nz, .ok
-
-	ld a, BATTLE_VARS_SUBSTATUS1
-	call GetBattleVarAddr
 	res SUBSTATUS_NIGHTMARE, [hl]
 .ok
+
+	; The recipient gets its own first turn.
+	ld hl, wPlayerTurnsTaken
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .reset_turns
+	ld hl, wEnemyTurnsTaken
+.reset_turns
+	ld [hl], 0
 
 	; Disable isn't passed.
 	call ResetActorDisable
@@ -127,7 +143,6 @@ ResetBatonPassStatus:
 	res SUBSTATUS_IN_LOVE, [hl]
 	ld hl, wEnemySubStatus1
 	res SUBSTATUS_IN_LOVE, [hl]
-	ld hl, wPlayerSubStatus5
 
 	ld a, BATTLE_VARS_SUBSTATUS5
 	call GetBattleVarAddr

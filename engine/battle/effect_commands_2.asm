@@ -87,29 +87,38 @@ BattleCommand_Screen:
 	farjp BattleEffect_ButItFailed
 
 BattleCommand_Recoil:
+; Double-Edge and Volt Tackle cost a third of the HP actually lost.
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	call GetMoveIndexFromID
+	ld b, h
+	ld c, l
+	ld hl, .third_recoil_moves
+	ld de, 2
+	call IsInWordArray
+	ld a, 4
+	sbc 0 ; carry means one third
+	ldh [hDivisor], a
+	ld a, [wCurDamage]
+	ldh [hDividend], a
+	ld a, [wCurDamage + 1]
+	ldh [hDividend + 1], a
+	ld b, 2
+	call Divide
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	or b
+	jr nz, .min_damage
+	inc c
+.min_damage
 	ld hl, wBattleMonMaxHP
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .got_hp
 	ld hl, wEnemyMonMaxHP
 .got_hp
-	ld a, BATTLE_VARS_MOVE_ANIM
-	call GetBattleVar
-	ld d, a
-; get 1/4 damage or 1 HP, whichever is higher
-	ld a, [wCurDamage]
-	ld b, a
-	ld a, [wCurDamage + 1]
-	ld c, a
-	srl b
-	rr c
-	srl b
-	rr c
-	ld a, b
-	or c
-	jr nz, .min_damage
-	inc c
-.min_damage
 	ld a, [hli]
 	ld [wHPBuffer1 + 1], a
 	ld a, [hl]
@@ -147,6 +156,11 @@ BattleCommand_Recoil:
 	call RefreshBattleHuds
 	ld hl, RecoilText
 	jmp StdBattleTextbox
+
+.third_recoil_moves
+	dw DOUBLE_EDGE
+	dw VOLT_TACKLE
+	dw -1
 
 BattleCommand_TrapTarget:
 	ld a, [wAttackMissed]
@@ -207,6 +221,7 @@ BattleCommand_TrapTarget:
 	dw FIRE_SPIN, FireSpinTrapText  ; 'was trapped!'
 	dw CLAMP,     ClampedByText     ; 'was CLAMPED by'
 	dw WHIRLPOOL, WhirlpoolTrapText ; 'was trapped!'
+	dw SAND_TOMB, SandTombTrapText  ; 'was trapped!'
 
 BattleCommand_Curl:
 	ld a, BATTLE_VARS_SUBSTATUS2
@@ -215,65 +230,47 @@ BattleCommand_Curl:
 	ret
 
 BattleCommand_BuildOpponentRage:
-.start
-	ld a, [wAttackMissed]
-	and a
-	ret nz
-
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVar
 	bit SUBSTATUS_RAGE, a
 	ret z
+	ld a, [wHitSubstitute]
+	and a
+	ret nz
+	ld hl, wCurDamage
+	ld a, [hli]
+	or [hl]
+	ret z
 
-	ld de, wEnemyRageCounter
+; Gain one Attack stage for each damaging hit, even on a multi-hit move.
+	ld hl, wEnemyAtkLevel
 	ldh a, [hBattleTurn]
 	and a
-	jr z, .player
-	ld de, wPlayerRageCounter
-.player
-	ld a, [de]
-	inc a
-	ret z
-	ld [de], a
-
+	jr z, .check
+	ld hl, wPlayerAtkLevel
+.check
+	ld a, [hl]
+	cp MAX_STAT_LEVEL
+	ret nc
+	inc [hl]
 	farcall BattleCommand_SwitchTurn
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .enemy
+	farcall CalcPlayerStats
+	jr .text
+.enemy
+	farcall CalcEnemyStats
+.text
 	ld hl, RageBuildingText
 	call StdBattleTextbox
 	farjp BattleCommand_SwitchTurn
-
-BattleCommand_RageDamage:
-	ld a, [wCurDamage]
-	ld h, a
-	ld b, a
-	ld a, [wCurDamage + 1]
-	ld l, a
-	ld c, a
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [wPlayerRageCounter]
-	jr z, .rage_loop
-	ld a, [wEnemyRageCounter]
-.rage_loop
-	and a
-	jr z, .done
-	dec a
-	add hl, bc
-	jr nc, .rage_loop
-	ld hl, $ffff
-.done
-	ld a, h
-	ld [wCurDamage], a
-	ld a, l
-	ld [wCurDamage + 1], a
-	ret
 
 INCLUDE "engine/battle/move_effects/thunder.asm"
 
 INCLUDE "engine/battle/move_effects/mirror_coat.asm"
 
 INCLUDE "engine/battle/move_effects/rapid_spin.asm"
-
-INCLUDE "engine/battle/move_effects/magnitude.asm"
 
 INCLUDE "engine/battle/move_effects/perish_song.asm"
 
@@ -284,6 +281,8 @@ INCLUDE "engine/battle/move_effects/endure.asm"
 INCLUDE "engine/battle/move_effects/protect.asm"
 
 INCLUDE "engine/battle/move_effects/thief.asm"
+
+INCLUDE "engine/battle/move_effects/trick.asm"
 
 INCLUDE "engine/battle/move_effects/leech_seed.asm"
 

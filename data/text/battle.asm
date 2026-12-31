@@ -109,13 +109,20 @@ BattleText_UserRecoveredPPUsing:
 
 BattleText_TargetWasHitByFutureSight:
 	text "<TARGET>"
-	line "was hit by FUTURE"
-	cont "SIGHT!"
+	line "was hit by"
+	cont "@"
+	text_ram wStringBuffer1
+	text "!"
 	prompt
 
 BattleText_SafeguardFaded:
 	text "<USER>'s"
 	line "SAFEGUARD faded!"
+	prompt
+
+BattleText_WallShattered:
+	text "The wall"
+	line "shattered!"
 	prompt
 
 BattleText_MonsLightScreenFell:
@@ -292,6 +299,14 @@ BattleText_UserHurtBySpikes:
 	line "hurt by SPIKES!"
 	prompt
 
+RecycledItemText:
+	text "<USER>"
+	line "found a"
+	cont "@"
+	text_ram wStringBuffer1
+	text "!"
+	prompt
+
 RecoveredUsingText:
 	text "<TARGET>"
 	line "recovered using a"
@@ -440,6 +455,7 @@ UsedBindText:
 	cont "<TARGET>!"
 	prompt
 
+SandTombTrapText:
 WhirlpoolTrapText:
 	text "<TARGET>"
 	line "was trapped!"
@@ -470,6 +486,14 @@ StoringEnergyText:
 UnleashedEnergyText:
 	text "<USER>"
 	line "unleashed energy!"
+	prompt
+
+KnockedOffText:
+	text "<TARGET>'s"
+	line "@"
+	text_ram wStringBuffer1
+	text_start
+	cont "was knocked off!"
 	prompt
 
 HungOnText:
@@ -762,6 +786,11 @@ EnemyHitTimesText:
 	text " times!"
 	prompt
 
+BattleText_MistFaded:
+	text "<USER>'s"
+	line "MIST faded!"
+	prompt
+
 MistText:
 	text "<USER>'s"
 	line "shrouded in MIST!"
@@ -928,6 +957,11 @@ MirrorMoveFailedText:
 	next "failed!"
 	prompt
 
+SwappedItemsText:
+	text "<USER>"
+	line "swapped items!"
+	prompt
+
 StoleText:
 	text "<USER>"
 	line "stole @"
@@ -1057,6 +1091,12 @@ CopiedStatsText:
 
 	para "changes of"
 	line "<TARGET>!"
+	prompt
+
+ChoseDoomDesireText:
+	text "<USER>"
+	line "chose DOOM DESIRE"
+	cont "as its destiny!"
 	prompt
 
 ForesawAttackText:

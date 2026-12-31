@@ -58,7 +58,7 @@ ItemEffects1:
 	dw NoEffect            ; LUCKY_PUNCH
 	dw VitaminEffect       ; CALCIUM
 	dw RareCandyEffect     ; RARE_CANDY
-	dw XAccuracyEffect     ; X_ACCURACY
+	dw XItemEffect         ; X_ACCURACY
 	dw EvoStoneEffect      ; LEAF_STONE
 	dw NoEffect            ; METAL_POWDER
 	dw NoEffect            ; NUGGET
@@ -347,7 +347,11 @@ PokeBallEffect:
 	push af
 	push hl
 	ld hl, wEnemyMonItem
+	ld a, [wWildKnockedOffItem]
+	and a
+	jr nz, .got_item
 	ld a, [hl]
+.got_item
 	push af
 	push hl
 	ld hl, wEnemySubStatus5
@@ -1728,13 +1732,6 @@ RepelUsedEarlierIsStillInEffectText:
 	text_far _RepelUsedEarlierIsStillInEffectText
 	text_end
 
-XAccuracyEffect:
-	ld hl, wPlayerSubStatus4
-	bit SUBSTATUS_X_ACCURACY, [hl]
-	jmp nz, WontHaveAnyEffect_NotUsedMessage
-	set SUBSTATUS_X_ACCURACY, [hl]
-	jmp UseItemText
-
 PokeDollEffect:
 	ld a, [wBattleMode]
 	dec a ; WILD_BATTLE?
@@ -1757,6 +1754,8 @@ GuardSpecEffect:
 	bit SUBSTATUS_MIST, [hl]
 	jmp nz, WontHaveAnyEffect_NotUsedMessage
 	set SUBSTATUS_MIST, [hl]
+	ld a, 5
+	ld [wPlayerMistCount], a
 	jmp UseItemText
 
 DireHitEffect:
@@ -2076,17 +2075,16 @@ BattleRestorePP:
 	cp [hl]
 	jr nz, .next
 	push hl
-	push de
 	push bc
-rept NUM_MOVES + 2 ; wBattleMonPP - wBattleMonMoves
-	inc de
-endr
 	ld bc, MON_PP - MON_MOVES
 	add hl, bc
 	ld a, [hl]
-	ld [de], a
+	ld h, d
+	ld l, e
+	ld bc, wBattleMonPP - wBattleMonMoves
+	add hl, bc
+	ld [hl], a
 	pop bc
-	pop de
 	pop hl
 
 .next

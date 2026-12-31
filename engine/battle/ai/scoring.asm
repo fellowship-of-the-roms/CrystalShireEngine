@@ -322,7 +322,6 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_RAZOR_WIND,       AI_Smart_RazorWind
 	dbw EFFECT_SUPER_FANG,       AI_Smart_SuperFang
 	dbw EFFECT_TRAP_TARGET,      AI_Smart_TrapTarget
-	dbw EFFECT_UNUSED_2B,        AI_Smart_Unused2B
 	dbw EFFECT_CONFUSE,          AI_Smart_Confuse
 	dbw EFFECT_SP_DEF_UP_2,      AI_Smart_SpDefenseUp2
 	dbw EFFECT_REFLECT,          AI_Smart_Reflect
@@ -1031,7 +1030,6 @@ AI_Smart_TrapTarget:
 	ret
 
 AI_Smart_RazorWind:
-AI_Smart_Unused2B:
 	ld a, [wEnemySubStatus1]
 	bit SUBSTATUS_PERISH, a
 	jr z, .no_perish_count
@@ -1136,10 +1134,9 @@ AI_Smart_Fly:
 ; Fly, Dig
 
 ; Greatly encourage this move if the player is
-; flying or underground, and slower than the enemy.
+; hidden, and slower than the enemy.
 
-	ld a, [wPlayerSubStatus3]
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsPlayerHidden
 	ret z
 
 	call AICompareSpeed
@@ -1258,14 +1255,13 @@ AI_Smart_Rage:
 
 	dec [hl]
 
-; Encourage this move based on Rage's counter.
+; Encourage another Rage when Attack has risen.
 .encourage
-	ld a, [wEnemyRageCounter]
-	cp 2
+	ld a, [wEnemyAtkLevel]
+	cp BASE_STAT_LEVEL + 2
 	ret c
 	dec [hl]
-	ld a, [wEnemyRageCounter]
-	cp 3
+	cp BASE_STAT_LEVEL + 3
 	ret c
 	dec [hl]
 	ret
@@ -1473,7 +1469,7 @@ AI_Smart_SleepTalk:
 
 	ld a, [wEnemyMonStatus]
 	and SLP_MASK
-	cp 1
+	dec a
 	jr z, .discourage
 
 	dec [hl]
@@ -1626,9 +1622,8 @@ AI_Smart_PriorityHit:
 	call AICompareSpeed
 	ret c
 
-; Dismiss this move if the player is flying or underground.
-	ld a, [wPlayerSubStatus3]
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+; Dismiss this move if the player is hidden.
+	call IsPlayerHidden
 	jmp nz, AIDiscourageMove
 
 ; Greatly encourage this move if it will KO the player.
@@ -2652,13 +2647,12 @@ AI_Smart_Gust:
 
 AI_Smart_FutureSight:
 ; Greatly encourage this move if the player is
-; flying or underground, and slower than the enemy.
+; hidden, and slower than the enemy.
 
 	call AICompareSpeed
 	ret nc
 
-	ld a, [wPlayerSubStatus3]
-	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
+	call IsPlayerHidden
 	ret z
 
 	dec [hl]
@@ -3154,10 +3148,14 @@ AI_Status:
 	call AIGetEnemyMove
 
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	ld c, POISON
 	cp EFFECT_TOXIC
-	jr z, .poisonimmunity
+	jr z, .statusimmunity
 	cp EFFECT_POISON
-	jr z, .poisonimmunity
+	jr z, .statusimmunity
+	ld c, FIRE
+	cp EFFECT_BURN
+	jr z, .statusimmunity
 	cp EFFECT_SLEEP
 	jr z, .typeimmunity
 	cp EFFECT_PARALYZE
@@ -3169,12 +3167,12 @@ AI_Status:
 
 	jr .typeimmunity
 
-.poisonimmunity
+.statusimmunity
 	ld a, [wBattleMonType1]
-	cp POISON
+	cp c
 	jr z, .immune
 	ld a, [wBattleMonType2]
-	cp POISON
+	cp c
 	jr z, .immune
 
 .typeimmunity

@@ -13,46 +13,16 @@ BattleCommand_Teleport:
 	call GetBattleVar
 	bit SUBSTATUS_CANT_RUN, a
 	jr nz, .failed
+	ld a, [wBattleMode]
+	dec a ; wild battle
+	jr nz, .failed
+
+; A player's Teleport has no level check in Gen III.
 	ldh a, [hBattleTurn]
 	and a
-	jr nz, .enemy_turn
+	jr z, .run_away
 
-	; Can't teleport from a trainer battle
-	ld a, [wBattleMode]
-	dec a
-	jr nz, .failed
-	; b = player level
-	ld a, [wCurPartyLevel]
-	ld b, a
-	; If player level >= enemy level, Teleport will succeed
-	ld a, [wBattleMonLevel]
-	cp b
-	jr nc, .run_away
-	; c = player level + enemy level + 1
-	add b
-	ld c, a
-	inc c
-	; Generate a number less than c
-.loop_player
-	call BattleRandom
-	cp c
-	jr nc, .loop_player
-	; b = enemy level / 4
-	srl b
-	srl b
-	; If the random number >= enemy level / 4, Teleport will succeed
-	cp b
-	jr nc, .run_away
-
-.failed
-	jmp BattleEffect_ButItFailed
-
-.enemy_turn
-	; Can't teleport from a trainer battle
-	ld a, [wBattleMode]
-	dec a
-	jr nz, .failed
-	; b = enemy level
+; Keep the wild user's level check. b = player level.
 	ld a, [wBattleMonLevel]
 	ld b, a
 	; If enemy level >= player level, Teleport will succeed
@@ -73,7 +43,10 @@ BattleCommand_Teleport:
 	srl b
 	srl b
 	cp b
-	jr c, .failed
+	jr nc, .run_away
+
+.failed
+	jmp BattleEffect_ButItFailed
 
 .run_away
 	call UpdateBattleMonInParty

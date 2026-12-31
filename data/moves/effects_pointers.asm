@@ -38,13 +38,13 @@ MoveEffectsPointers:
 	dw PayDay
 	dw LightScreen
 	dw TriAttack
-	dw NormalHit
+	dw Trick
 	dw OHKOHit
 	dw RazorWind
 	dw SuperFang
 	dw StaticDamage
 	dw TrapTarget
-	dw NormalHit
+	dw Recycle
 	dw MultiHit
 	dw NormalHit
 	dw Mist
@@ -79,7 +79,7 @@ MoveEffectsPointers:
 	dw SkyAttack
 	dw ConfuseHit
 	dw PoisonMultiHit
-	dw NormalHit
+	dw Bounce
 	dw Substitute
 	dw HyperBeam
 	dw Rage
@@ -131,7 +131,7 @@ MoveEffectsPointers:
 	dw BatonPass
 	dw Pursuit
 	dw RapidSpin
-	dw NormalHit
+	dw BrickBreak
 	dw NormalHit
 	dw MorningSun
 	dw Synthesis
@@ -159,6 +159,8 @@ MoveEffectsPointers:
 	dw Fly
 	dw DefenseCurl
 	dw FreezeHit ; for Blizzard, purposefully with different EFFECT_* constant
+	dw DoBurn
 	dw Hail
 	dw LowKick
+	dw Thief ; Knock Off
 	assert_table_length NUM_MOVE_EFFECTS

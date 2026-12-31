@@ -163,8 +163,7 @@ EvolveAfterBattle_MasterLoop:
 
 	pop hl
 
-	cp 4
-
+	cp 5 ; 0-4 for SILCOON, 5-9 for CASCOON
 	call nc, GetNextEvoAttackWord ; high_pv
 	jr .proceed
 
@@ -691,11 +690,11 @@ DetermineEvolutionItemResults::
 ; out: de: species ID or zero; a, b, hl: clobbered
 	ld h, d
 	ld l, e
-	ld de, 0
 	ld a, b
 	ldh [hTemp], a
 .loop
 	call GetNextEvoAttackByte
+	ld de, 0 ; GetEvoItem may have left a rejected item in de
 	and a
 	ret z
 	cp EVOLVE_HAPPINESS
@@ -704,7 +703,7 @@ DetermineEvolutionItemResults::
 	jr z, .skip_two_species_parameter_byte
 	cp EVOLVE_LEVEL
 	jr z, .skip_species_parameter_byte
-	cp EVOLVE_HAPPINESS
+	cp EVOLVE_HAPPINESS_TIME
 	jr z, .skip_species_parameter_byte
 	cp EVOLVE_ITEM
 	jr nz, .skip_species_parameter_word
@@ -739,57 +738,58 @@ GetNextEvoAttackWord:
 	ret
 
 GiveShedinja:
-; Generate Evolved Mon's OT Name
-	push hl
-	ld a, [wCurPartyMon]
-	ld bc, NAME_LENGTH
-	ld hl, wPartyMonOTs
-	rst AddNTimes
-	ld e, l
-	ld d, h
-	pop hl
-	push de
-; Add Shedinja to Party
 	xor a ; PARTYMON
 	ld [wMonType], a
 	ld hl, SHEDINJA
 	call GetPokemonIDFromIndex
 	ld [wCurPartySpecies], a
 	predef TryAddMonToParty
-; Get Evolved Mon's OT Name and set
-; the OT Name of the new Shedinja
-	pop de
+	ret nc
+
+; Keep the original trainer.
+	ld a, [wCurPartyMon]
+	ld hl, wPartyMonOTs
+	call SkipNames
+	ld d, h
+	ld e, l
 	ld a, [wPartyCount]
 	dec a
 	ld hl, wPartyMonOTs
 	call SkipNames
 	call CopyName2
-; Starting at Move 1 in the Pokemon Data Structure,
-; transfer the Evolved Mon's bytes up to Level to
-; the new Shedinja
-	ld bc, PARTYMON_STRUCT_LENGTH
+
+; Inherit Ninjask's moves through level, including Nincada's caught data.
+; The new member has its own item slot, status and battle stats.
 	ld a, [wPartyCount]
 	dec a
-	ld hl, wPartyMon1Moves
-	rst AddNTimes
-	push hl
-	ld bc, PARTYMON_STRUCT_LENGTH
+	ld hl, wPartyMon1Item
+	call GetPartyLocation
+	xor a ; NO_ITEM
+	ld [hli], a
+	ld d, h
+	ld e, l
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMon1Moves
-	rst AddNTimes
-	ld e, l
+	call GetPartyLocation
+	ld bc, MON_STATUS - MON_MOVES
+	rst CopyBytes
+
+	ld h, d
+	ld l, e
+	xor a
+	ld [hli], a ; status
+	ld [hli], a ; unused
+	ld [hli], a ; HP high
+	inc a
+	ld [hli], a ; HP low
+
+; Recalculate from Shedinja's base stats and the inherited IVs and EVs.
 	ld d, h
-	pop hl
-.loop
-	ld a, [de]
-	ld [hli], a
-	inc de
-	inc b
-	ld a, b
-	cp MON_LEVEL
-	jr nz, .loop
-; Set the approprite Caught Data for Shedinja
-	farjp SetGiftPartyMonCaughtData
+	ld e, l
+	ld bc, MON_EVS - 1 - MON_MAXHP
+	add hl, bc
+	ld b, TRUE
+	predef_jump CalcMonStats
 
 GetEvoItem:
 ; Return evolution item in register b

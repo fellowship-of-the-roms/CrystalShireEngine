@@ -79,11 +79,14 @@ MoveTableGarbageCollection:
 	endr
 	ld a, [wNamedObjectIndex] ;or any of its aliases...
 	call .set_bit
+	; Keep delayed attacks live after their users have switched out.
+	___conversion_bitmap_check_values .set_bit, wPlayerFutureSightMove, wEnemyFutureSightMove
 	; only valid sometimes
 	___conversion_bitmap_check_values .set_bit, wCurPlayerMove, wCurEnemyMove, wDisabledMove, wEnemyDisabledMove, wUnusedPlayerLockedMove, \
+	                                            wLastPlayerPrintedMove, wLastEnemyPrintedMove, \
 	                                            wLastPlayerMove, wLastEnemyMove, wLastPlayerCounterMove, wLastEnemyCounterMove, \
 	                                            wPlayerTrappingMove, wEnemyTrappingMove, wPlayerMoveStructAnimation, wEnemyMoveStructAnimation, \
-	                                            wPutativeTMHMMove
+	                                            wPlayerLastTakenMove, wEnemyLastTakenMove, wPutativeTMHMMove
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wMoveIndexTable, MOVE_TABLE
@@ -132,10 +135,10 @@ ItemTableGarbageCollection:
 		wBreedMon1Item, wBreedMon2Item, wBufferMonItem, \
 		wSwitchItem, wPackUsedItem, wTempMonItem, wMartItemID, \
 		wCurItem, wEnemyMonItem, wBattleMonItem, wWhichMomItem, \
-		wItemBallItemID, wContestMonItem, wBattleAnimParam, \
+		wItemBallItemID, wContestMonItem, wBattleAnimParam, wWildKnockedOffItem, \
 		wScriptVar, wCurEnemyItem, wEnemyTrainerItem1, \
 		wEnemyTrainerItem2, wNamedObjectIndex, wBaseItem1, \
-		wBaseItem2, wRegisteredItem
+		wBaseItem2, wRegisteredItem, wPlayerUsedItem, wEnemyUsedItem
 
 ; Mark pending rewards before releasing item IDs.
 	ldh a, [hSRAMBank]

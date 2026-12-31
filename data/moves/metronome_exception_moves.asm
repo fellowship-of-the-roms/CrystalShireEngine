@@ -13,4 +13,8 @@ MetronomeExcepts:
 	dw DESTINY_BOND
 	dw SLEEP_TALK
 	dw THIEF
+	dw SNATCH
+	dw COVET
+	dw TRICK
+	dw FOCUS_PUNCH
 	dw -1
