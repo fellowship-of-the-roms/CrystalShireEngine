@@ -392,7 +392,12 @@ IsMonHoldingEverstone:
 	rst AddNTimes
 	ld a, [hl]
 	call GetItemIndexFromID
-	cphl16 EVERSTONE
+	ld a, h
+	cp HIGH(EVERSTONE)
+	jr nz, .checked_everstone
+	ld a, l
+	cp LOW(EVERSTONE)
+.checked_everstone
 	pop hl
 	ret
 

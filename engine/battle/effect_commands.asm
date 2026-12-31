@@ -1176,10 +1176,12 @@ BattleCommand_Critical:
 	endc
 	jr nz, .Farfetchd
 	ld a, b
-	push hl
 	call GetItemIndexFromID
-	cphl16 LUCKY_PUNCH
-	pop hl
+	ld a, h
+	cp HIGH(LUCKY_PUNCH)
+	jr nz, .FocusEnergy
+	ld a, l
+	cp LOW(LUCKY_PUNCH)
 	jr nz, .FocusEnergy
 
 ; +2 critical level
@@ -1202,10 +1204,12 @@ BattleCommand_Critical:
 	endc
 	jr nz, .FocusEnergy
 	ld a, b
-	push hl
 	call GetItemIndexFromID
-	cphl16 STICK
-	pop hl
+	ld a, h
+	cp HIGH(STICK)
+	jr nz, .FocusEnergy
+	ld a, l
+	cp LOW(STICK)
 	jr nz, .FocusEnergy
 
 ; +2 critical level

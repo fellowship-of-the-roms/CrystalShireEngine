@@ -3,10 +3,10 @@ PrintItemDescription:
 
 	ld a, [wCurSpecies]
 	call GetItemIndexFromID
-	cphl16 FIRST_TMHM_ITEM
+	ld a, h
+	cp HIGH(FIRST_TMHM_ITEM)
 	jr c, .not_a_tm
-	call GetItemIDFromIndex
-
+	ld a, [wCurSpecies]
 	ld [wCurItem], a
 	push de
 	farcall GetTMHMItemMove
@@ -17,8 +17,6 @@ PrintItemDescription:
 
 .not_a_tm
 	push de
-	ld a, [wCurSpecies]
-	call GetItemIndexFromID
 	ld b, h
 	ld c, l
 	ld a, BANK(ItemDescriptions)

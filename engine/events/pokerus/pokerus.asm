@@ -146,7 +146,12 @@ ConvertBerriesToBerryJuice:
 	ld a, [hl]
 	push hl
 	call GetItemIndexFromID
-	cphl16 BERRY
+	ld a, h
+	cp HIGH(BERRY)
+	jr nz, .checked_berry
+	ld a, l
+	cp LOW(BERRY)
+.checked_berry
 	pop hl
 	jr z, .convertToJuice
 

@@ -265,7 +265,12 @@ PokeBallEffect:
 	jmp z, .catch_without_fail
 	ld a, [wCurItem]
 	call GetItemIndexFromID
-	cphl16 MASTER_BALL
+	ld a, h
+	cp HIGH(MASTER_BALL)
+	jr nz, .checked_master_ball
+	ld a, l
+	cp LOW(MASTER_BALL)
+.checked_master_ball
 	jmp z, .catch_without_fail
 	ld c, a
 
@@ -305,11 +310,15 @@ PokeBallEffect:
 .skip_or_return_from_ball_fn
 	ld a, [wCurItem]
 	call GetItemIndexFromID
-	cphl16 LEVEL_BALL
+	ld a, h
+	cp HIGH(LEVEL_BALL)
+	jr nz, .checked_level_ball
+	ld a, l
+	cp LOW(LEVEL_BALL)
+.checked_level_ball
 	ld a, b
 	jmp z, .skip_hp_calc
 
-	ld a, b
 	ldh [hMultiplicand + 2], a
 
 	ld hl, wEnemyMonHP
@@ -429,7 +438,11 @@ PokeBallEffect:
 	ld a, [wCurItem]
 	ld [wBattleAnimParam], a
 	call GetItemIndexFromID
-	cphl16 POKE_BALL + 1 ; Assumes Master/Ultra/Great come before
+	; Master, Ultra and Great Balls come before the Poké Ball.
+	ld a, l
+	sub LOW(POKE_BALL + 1)
+	ld a, h
+	sbc HIGH(POKE_BALL + 1)
 	jr c, .not_kurt_ball
 	ld hl, POKE_BALL
 	call GetItemIDFromIndex
@@ -590,7 +603,11 @@ PokeBallEffect:
 
 	ld a, [wCurItem]
 	call GetItemIndexFromID
-	cphl16 FRIEND_BALL
+	ld a, h
+	cp HIGH(FRIEND_BALL)
+	jr nz, .SkipPartyMonFriendBall
+	ld a, l
+	cp LOW(FRIEND_BALL)
 	jr nz, .SkipPartyMonFriendBall
 
 	ld a, [wPartyCount]
@@ -652,7 +669,11 @@ PokeBallEffect:
 .BoxNotFullYet:
 	ld a, [wCurItem]
 	call GetItemIndexFromID
-	cphl16 FRIEND_BALL
+	ld a, h
+	cp HIGH(FRIEND_BALL)
+	jr nz, .SkipBoxMonFriendBall
+	ld a, l
+	cp LOW(FRIEND_BALL)
 	jr nz, .SkipBoxMonFriendBall
 	; The captured mon is now first in the box
 	ld a, FRIEND_BALL_HAPPINESS
@@ -1170,10 +1191,13 @@ EvoStoneEffect:
 	call GetPartyParamLocation
 
 	ld a, [hl]
-	push hl
 	call GetItemIndexFromID
-	cphl16 EVERSTONE
-	pop hl
+	ld a, h
+	cp HIGH(EVERSTONE)
+	jr nz, .checked_everstone
+	ld a, l
+	cp LOW(EVERSTONE)
+.checked_everstone
 	jr z, .NoEffect
 
 	ld a, TRUE
@@ -1637,10 +1661,13 @@ RevivePokemon:
 	xor a
 	ld [wLowHealthAlarm], a
 	ld a, [wCurItem]
-	push hl
 	call GetItemIndexFromID
-	cphl16 REVIVE
-	pop hl
+	ld a, h
+	cp HIGH(REVIVE)
+	jr nz, .checked_revive
+	ld a, l
+	cp LOW(REVIVE)
+.checked_revive
 	jr z, .revive_half_hp
 
 	call ReviveFullHP
@@ -2018,22 +2045,14 @@ GetOneFifthMaxHP:
 GetHealingItemAmount:
 	push hl
 	ld hl, HealingHPAmounts
-	; [hl] == $ffff?
 .check
-	push hl
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	cphl16 $ffff
-	pop hl
-	jr z, .not_found ; branch if $ffff
 	call GetItemIDFromHL
+	inc hl
+	inc hl ; hl at amount
+	cp -1
+	jr z, .not_found
 	ld b, a
 	ld a, [wCurItem]
-
-	inc hl
-	inc hl ; hl at price
-
 	cp b
 	jr z, .done
 	inc hl
@@ -2041,8 +2060,6 @@ GetHealingItemAmount:
 	jr .check
 
 .not_found:
-	inc hl
-	inc hl
 	scf
 .done
 	ld a, [hli]
@@ -2366,17 +2383,28 @@ RestorePPEffect:
 .loop2
 	ld a, [wTempRestorePPItem]
 	call GetItemIndexFromID
-	cphl16 MAX_ELIXER
+	ld a, h
+	cp HIGH(MAX_ELIXER)
+	jr nz, .checked_max_elixer
+	ld a, l
+	cp LOW(MAX_ELIXER)
+.checked_max_elixer
 	jmp z, Elixer_RestorePPofAllMoves
-	cphl16 ELIXER
+	ld a, h
+	cp HIGH(ELIXER)
+	jr nz, .checked_elixer
+	ld a, l
+	cp LOW(ELIXER)
+.checked_elixer
 	jmp z, Elixer_RestorePPofAllMoves
 
+	ld a, h
+	cp HIGH(PP_UP)
+	jr nz, .checked_prompt_item
+	ld a, l
+	cp LOW(PP_UP)
+.checked_prompt_item
 	ld hl, RaiseThePPOfWhichMoveText
-	ld a, [wTempRestorePPItem]
-	push hl
-	call GetItemIndexFromID
-	cphl16 PP_UP
-	pop hl
 	jr z, .ppup
 	ld hl, RestoreThePPOfWhichMoveText
 
@@ -2409,7 +2437,12 @@ RestorePPEffect:
 	ld a, [wTempRestorePPItem]
 	push hl
 	call GetItemIndexFromID
-	cphl16 PP_UP
+	ld a, h
+	cp HIGH(PP_UP)
+	jr nz, .checked_pp_up
+	ld a, l
+	cp LOW(PP_UP)
+.checked_pp_up
 	pop hl
 	jmp nz, Not_PP_Up
 
@@ -2570,21 +2603,31 @@ RestorePP:
 	ld a, [wTempRestorePPItem]
 	push hl
 	call GetItemIndexFromID
-	cphl16 MAX_ELIXER
+	ld a, h
+	cp HIGH(MAX_ELIXER)
+	jr nz, .checked_max_elixer_amount
+	ld a, l
+	cp LOW(MAX_ELIXER)
+.checked_max_elixer_amount
+	jr z, .max_item
+	ld a, h
+	cp HIGH(MAX_ETHER)
+	jr nz, .check_berry
+	ld a, l
+	cp LOW(MAX_ETHER)
+	jr nz, .check_berry
+.max_item
 	pop hl
-	jr z, .restore_all
-	ld a, [wTempRestorePPItem]
-	push hl
-	call GetItemIndexFromID
-	cphl16 MAX_ETHER
-	pop hl
-	jr z, .restore_all
+	jr .restore_all
 
+.check_berry
 	ld c, 5
-	ld a, [wTempRestorePPItem]
-	push hl
-	call GetItemIndexFromID
-	cphl16 MYSTERYBERRY
+	ld a, h
+	cp HIGH(MYSTERYBERRY)
+	jr nz, .checked_mysteryberry
+	ld a, l
+	cp LOW(MYSTERYBERRY)
+.checked_mysteryberry
 	pop hl
 	jr z, .restore_some
 

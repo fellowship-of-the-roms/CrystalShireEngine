@@ -52,10 +52,12 @@ OmanyteChamber:
 	call GetPartyParamLocation
 	pop bc
 	ld a, [hl]
-	push hl
 	call GetItemIndexFromID
-	cphl16 WATER_STONE
-	pop hl
+	ld a, h
+	cp HIGH(WATER_STONE)
+	jr nz, .loop
+	ld a, l
+	cp LOW(WATER_STONE)
 	jr nz, .loop
 
 .open
