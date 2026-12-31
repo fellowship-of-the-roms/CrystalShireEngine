@@ -126,6 +126,7 @@ ItemTableGarbageCollection:
 
 ; check individual variables
 	___conversion_bitmap_check_values .set_bit, \
+		wBreedMon1Item, wBreedMon2Item, wBufferMonItem, \
 		wSwitchItem, wPackUsedItem, wTempMonItem, wMartItemID, \
 		wCurItem, wEnemyMonItem, wBattleMonItem, wWhichMomItem, \
 		wItemBallItemID, wContestMonItem, wBattleAnimParam, \
