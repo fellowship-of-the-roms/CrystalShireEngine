@@ -2420,12 +2420,6 @@ WinTrainerBattle:
 	ld c, BATTLETOWERTEXT_LOSS_TEXT
 	farcall BattleTowerText
 	call WaitPressAorB_BlinkCursor
-	ld hl, wPayDayMoney
-	ld a, [hli]
-	or [hl]
-	inc hl
-	or [hl]
-	ret nz
 	call ClearTilemap
 	jmp ClearBGPalettes
 
@@ -4924,6 +4918,11 @@ BattleMenu_Pack:
 .run
 	xor a
 	ld [wWildMon], a
+; A capture ends the battle without collecting Pay Day money.
+	ld hl, wPayDayMoney
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
 	ld a, [wBattleResult]
 	and BATTLERESULT_BITMASK
 	ld [wBattleResult], a ; WIN
@@ -8286,6 +8285,10 @@ CleanUpBattleRAM:
 	jmp WaitSFX
 
 CheckPayDay:
+	ld a, [wInBattleTowerBattle]
+	bit IN_BATTLE_TOWER_BATTLE_F, a
+	ret nz
+
 	ld hl, wPayDayMoney
 	ld a, [hli]
 	or [hl]
@@ -8312,12 +8315,7 @@ CheckPayDay:
 	ld de, wMoney + 2
 	call AddBattleMoneyToAccount
 	ld hl, BattleText_PlayerPickedUpPayDayMoney
-	call StdBattleTextbox
-	ld a, [wInBattleTowerBattle]
-	bit IN_BATTLE_TOWER_BATTLE_F, a
-	ret z
-	call ClearTilemap
-	jmp ClearBGPalettes
+	jmp StdBattleTextbox
 
 ShowLinkBattleParticipantsAfterEnd:
 	farcall StubbedTrainerRankings_LinkBattles
