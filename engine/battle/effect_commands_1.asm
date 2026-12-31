@@ -5928,7 +5928,9 @@ ResetTurn:
 	jmp EndMoveEffect
 
 BattleCommand_ArenaTrap:
-; Doesn't work on an absent opponent.
+; Mean Look, Spider Web and Block bypass accuracy but respect protection.
+	call CheckProtectedOpponent
+	jmp nz, FailMove
 
 	call CheckHiddenOpponent
 	jmp nz, BattleEffect_ButItFailed
