@@ -928,6 +928,11 @@ MirrorMoveFailedText:
 	next "failed!"
 	prompt
 
+SwappedItemsText:
+	text "<USER>"
+	line "swapped items!"
+	prompt
+
 StoleText:
 	text "<USER>"
 	line "stole @"

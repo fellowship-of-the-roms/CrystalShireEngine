@@ -304,7 +304,7 @@ MovesGen3:
 	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 20,   0      ;NATURE_POWER EFFECT_NATURE_POWER
 	move EFFECT_NORMAL_HIT,          0, ELECTRIC,      100, 20,   0      ;CHARGE EFFECT_CHARGE
 	move EFFECT_NORMAL_HIT,          0, DARK,          100, 20,   0      ;TAUNT EFFECT_TAUNT
-	move EFFECT_NORMAL_HIT,          0, PSYCHIC_TYPE,  100, 10,   0      ;TRICK
+	move EFFECT_TRICK,               0, PSYCHIC_TYPE,  100, 10,   0      ;TRICK
 	move EFFECT_NORMAL_HIT,          0, PSYCHIC_TYPE,  100, 10,   0      ;ROLE_PLAY
 	move EFFECT_HEAL,                0, NORMAL,        100, 10,   0      ;WISH
 	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 20,   0      ;ASSIST EFFECT_ASSIST

@@ -38,7 +38,7 @@ MoveEffectsPointers:
 	dw PayDay
 	dw LightScreen
 	dw TriAttack
-	dw NormalHit
+	dw Trick
 	dw OHKOHit
 	dw RazorWind
 	dw SuperFang
