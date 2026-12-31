@@ -2536,15 +2536,23 @@ DittoMetalPowder:
 
 .got_species
 	call GetPokemonIndexFromID
-	cphl16 DITTO
+	ld a, h
+	cp HIGH(DITTO)
+	ret nz
+	ld a, l
+	cp LOW(DITTO)
 	ret nz
 
 	push bc
 	call GetOpponentItem
 	ld a, [hl]
 	call GetItemIndexFromID
-	cphl16 METAL_POWDER
 	pop bc
+	ld a, h
+	cp HIGH(METAL_POWDER)
+	ret nz
+	ld a, l
+	cp LOW(METAL_POWDER)
 	ret nz
 
 	ld h, b
