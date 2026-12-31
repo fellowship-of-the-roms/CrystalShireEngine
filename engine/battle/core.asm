@@ -594,6 +594,14 @@ CheckPlayerLockedIn:
 	scf
 	ret
 
+GetPlayerEncoredMove:
+	ld a, [wPlayerEncoreMoveNum]
+	ld [wCurMoveNum], a
+	ld c, a
+	ld hl, wBattleMonMoves
+	ld a, [wDisabledMove]
+	; fallthrough
+
 GetEncoredMove:
 ; hl = moves, c = slot, a = disabled move
 	ld b, 0
@@ -610,12 +618,7 @@ ParsePlayerAction:
 	ld hl, wPlayerSubStatus5
 	bit SUBSTATUS_ENCORED, [hl]
 	jr z, .not_encored
-	ld a, [wPlayerEncoreMoveNum]
-	ld [wCurMoveNum], a
-	ld c, a
-	ld hl, wBattleMonMoves
-	ld a, [wDisabledMove]
-	call GetEncoredMove
+	call GetPlayerEncoredMove
 	ld [wCurPlayerMove], a
 	jr .encored
 
