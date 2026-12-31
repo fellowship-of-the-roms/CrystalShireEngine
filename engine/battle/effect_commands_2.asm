@@ -221,6 +221,7 @@ BattleCommand_TrapTarget:
 	dw FIRE_SPIN, FireSpinTrapText  ; 'was trapped!'
 	dw CLAMP,     ClampedByText     ; 'was CLAMPED by'
 	dw WHIRLPOOL, WhirlpoolTrapText ; 'was trapped!'
+	dw SAND_TOMB, SandTombTrapText  ; 'was trapped!'
 
 BattleCommand_Curl:
 	ld a, BATTLE_VARS_SUBSTATUS2
