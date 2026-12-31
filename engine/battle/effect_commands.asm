@@ -4448,6 +4448,7 @@ BattleCommand_StatDown:
 	jr c, .Failed
 
 .DidntMiss:
+; CheckHit already tested visibility and consumed any Lock-On.
 	call CheckSubstituteOpp
 	jr nz, .Failed
 
@@ -4457,9 +4458,6 @@ BattleCommand_StatDown:
 
 	ld a, [wEffectFailed]
 	and a
-	jr nz, .Failed
-
-	call CheckHiddenOpponent
 	jr nz, .Failed
 
 ; Accuracy/Evasion reduction don't involve stats.
