@@ -49,7 +49,15 @@ BattleCommand_Thief:
 	jr .stole
 
 .enemy
+; Wild Pokémon and ordinary trainers can deal damage but can't take the item.
+	ld a, [wLinkMode]
+	and a
+	jr nz, .can_steal
+	ld a, [wInBattleTowerBattle]
+	and a
+	ret z
 
+.can_steal
 ; The enemy can't already have an item.
 
 	call .enemyitem
@@ -74,9 +82,6 @@ BattleCommand_Thief:
 	ld a, [wEffectFailed]
 	and a
 	ret nz
-
-; If the enemy steals your item,
-; it's gone for good if you don't get it back.
 
 	call .playeritem
 	xor a
