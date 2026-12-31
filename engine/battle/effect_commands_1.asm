@@ -184,29 +184,8 @@ BattleCommand_CheckTurn:
 	dw -1
 
 .not_asleep
-
-	ld hl, wBattleMonStatus
-	bit FRZ, [hl]
-	jr z, .not_frozen
-
-	; Flame Wheel and Sacred Fire thaw the user.
-	ld a, [wCurPlayerMove]
-	ld hl, .thawing_moves
-	call CheckMoveInList
-	jr c, .not_frozen
-
-	ld hl, FrozenSolidText
-	call StdBattleTextbox
-
-	call CantMove
-	jmp EndTurn
-
-.thawing_moves
-	dw FLAME_WHEEL
-	dw SACRED_FIRE
-	dw -1
-
-.not_frozen
+	call HandleDefrost
+	jmp c, EndTurn
 
 	ld hl, wPlayerSubStatus3
 	bit SUBSTATUS_FLINCHED, [hl]
@@ -411,28 +390,8 @@ CheckEnemyTurn:
 	dw -1
 
 .not_asleep
-
-	ld hl, wEnemyMonStatus
-	bit FRZ, [hl]
-	jr z, .not_frozen
-
-	; Flame Wheel and Sacred Fire thaw the user.
-	ld a, [wCurEnemyMove]
-	ld hl, .thawing_moves
-	call CheckMoveInList
-	jr c, .not_frozen
-
-	ld hl, FrozenSolidText
-	call StdBattleTextbox
-	call CantMove
-	jmp EndTurn
-
-.thawing_moves
-	dw FLAME_WHEEL
-	dw SACRED_FIRE
-	dw -1
-
-.not_frozen
+	call HandleDefrost
+	jmp c, EndTurn
 
 	ld hl, wEnemySubStatus3
 	bit SUBSTATUS_FLINCHED, [hl]
@@ -2287,7 +2246,7 @@ BattleCommand_CheckFaint:
 .got_hp
 	ld a, [hli]
 	or [hl]
-	ret nz
+	jmp nz, CheckFireThaw
 
 	ld a, BATTLE_VARS_SUBSTATUS5_OPP
 	call GetBattleVar
@@ -3821,7 +3780,7 @@ BattleCommand_BurnTarget:
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
 	and a
-	jr nz, Defrost
+	ret nz
 	ld a, [wTypeModifier]
 	and EFFECTIVENESS_MASK
 	ret z
@@ -3851,28 +3810,33 @@ BattleCommand_BurnTarget:
 
 	farjp UseHeldStatusHealingItem
 
-Defrost:
-	ld a, [hl]
-	and 1 << FRZ
+CheckFireThaw:
+; Only a surviving target damaged by a Fire move can thaw.
+	ld a, BATTLE_VARS_STATUS_OPP
+	call GetBattleVarAddr
+	bit FRZ, a
 	ret z
-
-	xor a
-	ld [hl], a
-
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [wCurOTMon]
-	ld hl, wOTPartyMon1Status
-	jr z, .ok
-	ld hl, wPartyMon1Status
-	ld a, [wCurBattleMon]
-.ok
-
-	call GetPartyLocation
-	xor a
-	ld [hl], a
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	cp FIRE
+	ret nz
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_HIDDEN_POWER
+	ret z
+	ld a, [wCurDamage]
+	ld b, a
+	ld a, [wCurDamage + 1]
+	or b
+	ret z
+	ld [wEffectFailed], a ; the same hit cannot also burn
+	; fallthrough
+Defrost:
+	bit FRZ, [hl]
+	ret z
+	res FRZ, [hl]
 	call UpdateOpponentInParty
-
+	call RefreshBattleHuds
 	ld hl, DefrostedOpponentText
 	jmp StdBattleTextbox
 
@@ -3916,15 +3880,7 @@ BattleCommand_FreezeTarget:
 	ret nz
 
 	call OpponentCantMove
-	call EndRechargeOpp
-	ld hl, wEnemyJustGotFrozen
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .finish
-	ld hl, wPlayerJustGotFrozen
-.finish
-	ld [hl], $1
-	ret
+	jmp EndRechargeOpp
 
 BattleCommand_ParalyzeTarget:
 	call CheckSubstituteOpp
@@ -5941,6 +5897,47 @@ BattleCommand_ArenaTrap:
 
 INCLUDE "engine/battle/move_effects/nightmare.asm"
 
+HandleDefrost:
+; Return carry if the acting Pokémon stays frozen and loses its action.
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVar
+	and 1 << FRZ
+	ret z
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .do_enemy_turn
+.do_player_turn
+	call BattleRandom
+	jr .roll
+.do_enemy_turn
+	call BattleRandom
+.roll
+	cp 20 percent
+	jr c, .thaw
+
+; Flame Wheel and Sacred Fire thaw the user when the move starts.
+	ld a, BATTLE_VARS_MOVE
+	call GetBattleVar
+	ld hl, .thawing_moves
+	call CheckMoveInList
+	jr c, .can_move
+	ld hl, FrozenSolidText
+	call StdBattleTextbox
+	call CantMove
+	scf
+	ret
+
+.thaw
+	call BattleCommand_Defrost
+.can_move
+	and a
+	ret
+
+.thawing_moves
+	dw FLAME_WHEEL
+	dw SACRED_FIRE
+	dw -1
+
 BattleCommand_Defrost:
 ; Thaw the user.
 
@@ -5950,22 +5947,7 @@ BattleCommand_Defrost:
 	ret z
 	res FRZ, [hl]
 
-; Don't update the enemy's party struct in a wild battle.
-
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .party
-
-	ld a, [wBattleMode]
-	dec a
-	jr z, .done
-
-.party
-	ld a, MON_STATUS
-	call UserPartyAttr
-	res FRZ, [hl]
-
-.done
+	call UpdateUserInParty
 	call RefreshBattleHuds
 	ld hl, WasDefrostedText
 	jmp StdBattleTextbox

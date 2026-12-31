@@ -1491,9 +1491,11 @@ Nightmare:
 	endmove
 
 FlameWheel:
+SacredFire:
 	checkobedience
 	usedmovetext
 	doturn
+	defrost
 	critical
 	damagestats
 	damagecalc
@@ -1506,7 +1508,6 @@ FlameWheel:
 	applydamage
 	criticaltext
 	supereffectivetext
-	defrost
 	checkfaint
 	buildopponentrage
 	burntarget
@@ -1699,28 +1700,6 @@ Safeguard:
 	usedmovetext
 	doturn
 	safeguard
-	endmove
-
-SacredFire:
-	checkobedience
-	usedmovetext
-	doturn
-	critical
-	damagestats
-	damagecalc
-	stab
-	damagevariation
-	checkhit
-	effectchance
-	moveanim
-	failuretext
-	applydamage
-	criticaltext
-	supereffectivetext
-	defrost
-	checkfaint
-	buildopponentrage
-	burntarget
 	endmove
 
 Magnitude:
