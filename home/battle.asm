@@ -105,14 +105,17 @@ UpdateBattleMonInParty::
 	ld a, [wCurBattleMon]
 
 UpdateBattleMon::
+	ld e, a
+	ld hl, wPlayerToxicParty
+	ld a, [wPlayerSubStatus5]
+	call SaveToxicFlag
 	ld hl, wPartyMon1Level
 	call GetPartyLocation
 
 	ld d, h
 	ld e, l
 	ld hl, wBattleMonLevel
-	ld bc, wBattleMonMaxHP - wBattleMonLevel
-	jmp CopyBytes
+	jr CopyBattleMonToParty
 
 UpdateEnemyMonInParty::
 ; Update level, status, current HP
@@ -123,14 +126,51 @@ UpdateEnemyMonInParty::
 	ret z
 
 	ld a, [wCurOTMon]
+	ld e, a
+	ld hl, wEnemyToxicParty
+	ld a, [wEnemySubStatus5]
+	call SaveToxicFlag
 	ld hl, wOTPartyMon1Level
 	call GetPartyLocation
 
 	ld d, h
 	ld e, l
 	ld hl, wEnemyMonLevel
-	ld bc, wEnemyMonMaxHP - wEnemyMonLevel
+	; fallthrough
+
+CopyBattleMonToParty:
+	ld a, [hli] ; level
+	ld [de], a
+	inc de
+
+; While asleep, only a blocked action commits the countdown to the party.
+; Snore and Sleep Talk spend a turn on the field but skip that update.
+	ld a, [hl]
+	and SLP_MASK
+	jr z, .copy_status
+	ld a, [de]
+	and SLP_MASK
+	jr nz, .skip_status
+.copy_status
+	ld a, [hl]
+	ld [de], a
+.skip_status
+	inc hl
+	inc de
+	ld bc, wBattleMonMaxHP - (wBattleMonStatus + 1)
 	jmp CopyBytes
+
+SaveToxicFlag:
+; Return the party index in a for GetPartyLocation.
+	assert SUBSTATUS_TOXIC == 0 && RESET_FLAG == 0 && SET_FLAG == 1
+	and 1 << SUBSTATUS_TOXIC
+	ld b, a
+	ld d, 0
+	push de
+	call FlagAction
+	pop de
+	ld a, e
+	ret
 
 RefreshBattleHuds::
 	call UpdateBattleHuds

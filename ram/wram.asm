@@ -398,6 +398,7 @@ wPlayerConfuseCount:: db
 wPlayerToxicCount:: db
 wPlayerDisableCount:: db
 wPlayerEncoreCount:: db
+wPlayerEncoreMoveNum:: db
 wPlayerPerishCount:: db
 wPlayerFuryCutterCount:: db
 wPlayerProtectCount:: db
@@ -408,6 +409,7 @@ wEnemyConfuseCount:: db
 wEnemyToxicCount:: db
 wEnemyDisableCount:: db
 wEnemyEncoreCount:: db
+wEnemyEncoreMoveNum:: db
 wEnemyPerishCount:: db
 wEnemyFuryCutterCount:: db
 wEnemyProtectCount:: db
@@ -426,6 +428,7 @@ wBattleScriptBufferAddress:: dw
 wTurnEnded:: db
 
 wIsConfusionDamage:: db
+wFocusBandActivated:: db
 
 wPlayerStats::
 wPlayerAttack::  dw
@@ -509,8 +512,7 @@ wPlayerMinimized:: db
 
 wPlayerScreens::
 ; bit
-; 0 spikes
-; 1
+; 0-1 Spikes layers
 ; 2 safeguard
 ; 3 light screen
 ; 4 reflect
@@ -561,6 +563,10 @@ wPlayerUsedMoves::
 ; add a move that has been used once by the player
 ; added in order of use
 	ds NUM_MOVES
+
+; Bad poison persists per party slot for this battle.
+wPlayerToxicParty:: db
+wEnemyToxicParty:: db
 
 wEnemyAISwitchScore:: db
 wEnemySwitchMonParam:: db

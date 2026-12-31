@@ -63,6 +63,20 @@ The field rules describe the [intended encounter effects](https://github.com/fel
 
 ## Crystal systems that affect a port
 
+### Eevee's friendship evolutions
+
+Level up Eevee with [at least 220 friendship](https://wiki.pokemonwiki.com/wiki/進化) and no Everstone. The result depends on the clock.
+
+| Game | Espeon | Umbreon |
+| --- | --- | --- |
+| [CSE](../data/pokemon/evos_attacks_kanto.asm) | 04:00–16:59 | 17:00–03:59 |
+| [Ruby, Sapphire and Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/pokemon.c#L5534-L5548) | 12:00–23:59 | 00:00–11:59 |
+| [FireRed and LeafGreen](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/src/pokemon.c#L5057-L5075) | Unavailable | Unavailable |
+
+CSE groups [morning and day, then evening and night](../engine/rtc/rtc.asm). [Evening starts at 17:00](../constants/misc_constants.asm), so an Eevee that levels up at 17:30 evolves into Umbreon in CSE and Espeon in Emerald. For evolutions that follow CSE's clock, use `TR_MORNDAY` and `TR_EVENITE` in the evolution table.
+
+### Other Crystal systems
+
 - **Whirlpool.** Keep Whirlpool protected alongside the [eight Gen III HMs](../constants/item_constants.asm). Johto still [checks for Whirlpool](../engine/events/overworld.asm) to cross whirlpools. Losing the move there can strand the player. The [protected move list](../home/hm_moves.asm) prevents ordinary move replacement and release through Bill's PC. HM06 still teaches Rock Smash, as in [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/include/constants/tms_hms.h#L56-L64).
 - **Move IDs.** CSE omits Follow Me and Helping Hand from its [singles move list](../constants/move_constants.asm). Use the named constants when importing movesets. For example, Trick is 269 in CSE and [271 in Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/include/constants/moves.h#L270-L275).
 - **Berries.** CSE keeps the Johto items. [MysteryBerry restores 5 PP](../engine/items/item_effects.asm). A [Leppa Berry restores 10 PP in Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/data/items.h#L1689-L1696). After reaching Goldenrod, the [post-battle Shuckle check](../engine/events/pokerus/pokerus.asm) has a 1 in 16 chance to turn a held Berry into Berry Juice. It checks the first eligible Shuckle in the party.

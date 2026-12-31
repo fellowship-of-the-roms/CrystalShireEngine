@@ -4,9 +4,11 @@ BattleCommand_FalseSwipe:
 	ld hl, wEnemyMonHP
 	ldh a, [hBattleTurn]
 	and a
-	jr z, .got_hp
+	jr z, LimitDamageTo1HP
 	ld hl, wBattleMonHP
-.got_hp
+	; fallthrough
+
+LimitDamageTo1HP:
 	ld de, wCurDamage
 	ld c, 2
 	push hl
