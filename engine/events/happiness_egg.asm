@@ -73,17 +73,44 @@ ChangeHappiness:
 	ld d, 0
 	add hl, de
 	ld a, [hl]
-	cp $64 ; why not $80?
 	pop de
+	and a
+	ret z
+	bit 7, a
+	jr nz, .negative
 
+; Each bonus adds one point to a positive gain, after selecting its tier.
+	ld hl, MON_CAUGHTBALL - MON_HAPPINESS
+	add hl, de
+	push de
+	ld d, a
+	ld a, [hli]
+	and CAUGHT_BALL_MASK
+	cp LUXURY_BALL - FIRST_BALL_ITEM + 1
+	jr nz, .location
+	inc d
+
+.location
+	inc hl ; CaughtLevel -> CaughtLocation
+	ld a, [wMapGroup]
+	ld b, a
+	ld a, [wMapNumber]
+	ld c, a
+	call GetWorldMapLocation
+	cp [hl]
+	ld b, d
+	pop de
+	jr nz, .apply
+	inc b
+.apply
 	ld a, [de]
-	jr nc, .negative
-	add [hl]
+	add b
 	jr nc, .done
 	ld a, -1
 	jr .done
 
 .negative
+	ld a, [de]
 	add [hl]
 	jr c, .done
 	xor a
