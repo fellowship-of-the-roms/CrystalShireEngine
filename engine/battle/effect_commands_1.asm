@@ -1567,9 +1567,6 @@ BattleCommand_CheckHit:
 	call CheckProtectedOpponent
 	jr nz, .Miss
 
-	call .DrainSub
-	jr z, .Miss
-
 	call .LockOn
 	ret nz
 
@@ -1644,9 +1641,15 @@ BattleCommand_CheckHit:
 	cp EFFECT_DREAM_EATER
 	ret nz
 
+	call CheckSubstituteOpp
+	jr nz, .blocked
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVar
 	and SLP_MASK
+	ret
+
+.blocked
+	xor a
 	ret
 
 .LockOn:
@@ -1662,24 +1665,6 @@ BattleCommand_CheckHit:
 	bit SUBSTATUS_FLYING, a
 	ld hl, .DigMoves
 	jr nz, .check_move_in_list
-	ld a, 1
-	and a
-	ret
-
-.DrainSub:
-; Return z if using an HP drain move on a substitute.
-	call CheckSubstituteOpp
-	jr z, .not_draining_sub
-
-	ld a, BATTLE_VARS_MOVE_EFFECT
-	call GetBattleVar
-
-	cp EFFECT_LEECH_HIT
-	ret z
-	cp EFFECT_DREAM_EATER
-	ret z
-
-.not_draining_sub
 	ld a, 1
 	and a
 	ret
@@ -3462,19 +3447,24 @@ DoSubstituteDamage:
 	jr z, .got_hp
 	ld de, wPlayerSubstituteHP
 .got_hp
-
 	ld hl, wCurDamage
 	ld a, [hli]
 	and a
 	jr nz, .broke
-
 	ld a, [de]
 	sub [hl]
-	ld [de], a
+	jr c, .broke
 	jr z, .broke
-	jr nc, .done
+	ld [de], a
+	jr .done
 
 .broke
+; Recoil and draining use the HP lost by the substitute, capped at its HP.
+	ld a, [de]
+	ld [hld], a
+	xor a
+	ld [hl], a
+	ld [de], a
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVarAddr
 	res SUBSTATUS_SUBSTITUTE, [hl]
@@ -3502,11 +3492,21 @@ DoSubstituteDamage:
 	jr z, .ok
 	cp EFFECT_BEAT_UP
 	jr z, .ok
+	cp EFFECT_RECOIL_HIT
+	jr z, .ok
+	cp EFFECT_LEECH_HIT
+	jr z, .ok
 	xor a
 	ld [hl], a
 .ok
 	call RefreshBattleHuds
 .done
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_RECOIL_HIT
+	ret z
+	cp EFFECT_LEECH_HIT
+	ret z
 	jmp ResetDamage
 
 UpdateMoveData:
