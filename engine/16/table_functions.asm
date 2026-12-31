@@ -132,7 +132,7 @@ ItemTableGarbageCollection:
 		wBreedMon1Item, wBreedMon2Item, wBufferMonItem, \
 		wSwitchItem, wPackUsedItem, wTempMonItem, wMartItemID, \
 		wCurItem, wEnemyMonItem, wBattleMonItem, wWhichMomItem, \
-		wItemBallItemID, wContestMonItem, wBattleAnimParam, \
+		wItemBallItemID, wContestMonItem, wBattleAnimParam, wWildKnockedOffItem, \
 		wScriptVar, wCurEnemyItem, wEnemyTrainerItem1, \
 		wEnemyTrainerItem2, wNamedObjectIndex, wBaseItem1, \
 		wBaseItem2, wRegisteredItem
