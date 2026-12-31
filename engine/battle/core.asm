@@ -204,43 +204,45 @@ BattleTurn:
 	jr .loop
 
 HandleBetweenTurnEffects:
-	ldh a, [hSerialConnectionStatus]
-	cp USING_EXTERNAL_CLOCK
-	jr z, .CheckEnemyFirst
-	call CheckFaint_PlayerThenEnemy
-	ret c
-	call HandleFutureSight
-	call CheckFaint_PlayerThenEnemy
+	call CheckBetweenTurnFaints
 	ret c
 	call HandleWeather
-	call CheckFaint_PlayerThenEnemy
+	call CheckBetweenTurnFaints
 	ret c
-	call HandleWrap
-	call CheckFaint_PlayerThenEnemy
-	ret c
-	call HandlePerishSong
-	call CheckFaint_PlayerThenEnemy
-	ret c
-	jr .NoMoreFaintingConditions
 
-.CheckEnemyFirst:
-	call CheckFaint_EnemyThenPlayer
+; Resolve each battler's recovery and damage in Speed order.
+; Reuse the turn's ordering for tied speeds.
+	ld de, wBattleMonSpeed
+	ld hl, wEnemyMonSpeed
+	ld c, 2
+	call CompareBytes
+	jr c, .enemy_first
+	jr nz, .player_first
+	ld a, [wEnemyGoesFirst]
+	and a
+	jr nz, .enemy_first
+
+.player_first
+	call SetPlayerTurn
+	call .effects
+	ret c
+	call SetEnemyTurn
+	jr .second
+
+.enemy_first
+	call SetEnemyTurn
+	call .effects
+	ret c
+	call SetPlayerTurn
+.second
+	call .effects
 	ret c
 	call HandleFutureSight
-	call CheckFaint_EnemyThenPlayer
-	ret c
-	call HandleWeather
-	call CheckFaint_EnemyThenPlayer
-	ret c
-	call HandleWrap
-	call CheckFaint_EnemyThenPlayer
+	call CheckBetweenTurnFaints
 	ret c
 	call HandlePerishSong
-	call CheckFaint_EnemyThenPlayer
+	call CheckBetweenTurnFaints
 	ret c
-
-.NoMoreFaintingConditions:
-	call HandleLeftovers
 	call HandleMysteryberry
 	call HandleDefrost
 	call HandleSafeguard
@@ -250,6 +252,18 @@ HandleBetweenTurnEffects:
 	call UpdateBattleMonInParty
 	call LoadTilemapToTempTilemap
 	jmp HandleEncore
+
+.effects
+	call HandleLeftovers
+	call ResidualDamage
+	call nz, HandleWrap
+	; fallthrough
+
+CheckBetweenTurnFaints:
+	ldh a, [hSerialConnectionStatus]
+	cp USING_EXTERNAL_CLOCK
+	jr z, CheckFaint_EnemyThenPlayer
+	jr CheckFaint_PlayerThenEnemy
 
 HasAnyoneFainted:
 	call HasPlayerFainted
@@ -886,9 +900,6 @@ Battle_EnemyFirst:
 	jmp z, HandleEnemyMonFaint
 
 .switch_item
-	call SetEnemyTurn
-	call ResidualDamage
-	jmp z, HandleEnemyMonFaint
 	call RefreshBattleHuds
 	call PlayerTurn_EndOpponentProtectEndureDestinyBond
 	ld a, [wForcedSwitch]
@@ -897,9 +908,6 @@ Battle_EnemyFirst:
 	call HasEnemyFainted
 	jmp z, HandleEnemyMonFaint
 	call HasPlayerFainted
-	jmp z, HandlePlayerMonFaint
-	call SetPlayerTurn
-	call ResidualDamage
 	jmp z, HandlePlayerMonFaint
 	call RefreshBattleHuds
 	xor a ; BATTLEPLAYERACTION_USEMOVE
@@ -928,11 +936,6 @@ Battle_PlayerFirst:
 	call HasPlayerFainted
 	jmp z, HandlePlayerMonFaint
 	push bc
-	call SetPlayerTurn
-	call ResidualDamage
-	pop bc
-	jmp z, HandlePlayerMonFaint
-	push bc
 	call RefreshBattleHuds
 	pop af
 	jr c, .switched_or_used_item
@@ -949,9 +952,6 @@ Battle_PlayerFirst:
 	jmp z, HandleEnemyMonFaint
 
 .switched_or_used_item
-	call SetEnemyTurn
-	call ResidualDamage
-	jmp z, HandleEnemyMonFaint
 	call RefreshBattleHuds
 	xor a ; BATTLEPLAYERACTION_USEMOVE
 	ld [wBattlePlayerAction], a
@@ -1000,18 +1000,11 @@ CheckIfHPIsZero:
 	or [hl]
 	ret
 
-ResidualDamage:
-; Return z if the user fainted before
-; or as a result of residual damage.
-; For Sandstorm damage, see HandleWeather.
-
-	call HasUserFainted
-	ret z
-
+PoisonBurnDamage:
 	ld a, BATTLE_VARS_STATUS
 	call GetBattleVar
 	and 1 << PSN | 1 << BRN
-	jr z, .did_psn_brn
+	ret z
 
 	ld hl, HurtByPoisonText
 	ld de, ANIM_PSN
@@ -1053,11 +1046,15 @@ ResidualDamage:
 	ld c, l
 .did_toxic
 
-	call SubtractHPFromUser
-.did_psn_brn
+	jmp SubtractHPFromUser
+
+ResidualDamage:
+; Return z if the user fainted before
+; or as a result of residual damage.
+; For Sandstorm damage, see HandleWeather.
 
 	call HasUserFainted
-	jmp z, .fainted
+	ret z
 
 	ld a, BATTLE_VARS_SUBSTATUS4
 	call GetBattleVarAddr
@@ -1082,7 +1079,9 @@ ResidualDamage:
 	ld hl, LeechSeedSapsText
 	call StdBattleTextbox
 .not_seeded
-
+	call HasUserFainted
+	jr z, .fainted
+	call PoisonBurnDamage
 	call HasUserFainted
 	jr z, .fainted
 
@@ -1204,20 +1203,6 @@ HandlePerishSong:
 	ret
 
 HandleWrap:
-	ldh a, [hSerialConnectionStatus]
-	cp USING_EXTERNAL_CLOCK
-	jr z, .EnemyFirst
-	call SetPlayerTurn
-	call .do_it
-	call SetEnemyTurn
-	jr .do_it
-
-.EnemyFirst:
-	call SetEnemyTurn
-	call .do_it
-	call SetPlayerTurn
-
-.do_it
 	ld hl, wPlayerWrapCount
 	ld de, wPlayerTrappingMove
 	ldh a, [hBattleTurn]
@@ -1279,20 +1264,6 @@ SwitchTurnCore:
 	ret
 
 HandleLeftovers:
-	ldh a, [hSerialConnectionStatus]
-	cp USING_EXTERNAL_CLOCK
-	jr z, .DoEnemyFirst
-	call SetPlayerTurn
-	call .do_it
-	call SetEnemyTurn
-	jr .do_it
-
-.DoEnemyFirst:
-	call SetEnemyTurn
-	call .do_it
-	call SetPlayerTurn
-.do_it
-
 	farcall GetUserItem
 	ld a, [hl]
 	and a
@@ -1327,7 +1298,8 @@ HandleLeftovers:
 	call SwitchTurnCore
 	call RestoreHP
 	ld hl, BattleText_TargetRecoveredWithItem
-	jmp StdBattleTextbox
+	call StdBattleTextbox
+	jr SwitchTurnCore
 
 HandleMysteryberry:
 	ldh a, [hSerialConnectionStatus]
