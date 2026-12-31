@@ -440,6 +440,7 @@ UsedBindText:
 	cont "<TARGET>!"
 	prompt
 
+SandTombTrapText:
 WhirlpoolTrapText:
 	text "<TARGET>"
 	line "was trapped!"
