@@ -2888,6 +2888,9 @@ ConfusionDamageCalc:
 	inc hl
 	ld [hl], d
 	call Multiply
+	ld a, [wIsConfusionDamage]
+	and a
+	call z, ApplyConsecutivePower
 
 ; * Attack
 	ld [hl], b
