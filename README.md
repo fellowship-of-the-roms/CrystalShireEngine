@@ -43,3 +43,5 @@ We warmly welcome contributions to the CrystalShireEngine project. If you're int
 
 - **core:** The default branch, aimed at integrating optimizations, bug & design flaw fixes, and various other engine improvements to support rom hacking.
 - **gen3, gen4, ...:** Upcoming branches set to incorporate a plethora of features (pokemon, moves, mechanics, etc.) from respective generations into the Crystal engine.
+
+For differences from the Game Boy Advance games, see [Where CSE differs from Generation III](docs/gen3_deviations.md).

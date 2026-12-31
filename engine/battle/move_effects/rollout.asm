@@ -52,38 +52,61 @@ BattleCommand_RolloutPower:
 .hit
 	inc [hl]
 	ld a, [hl]
-	ld b, a
 	cp MAX_ROLLOUT_COUNT
 	jr c, .not_done_with_rollout
 
 	ld a, BATTLE_VARS_SUBSTATUS1
 	call GetBattleVarAddr
 	res SUBSTATUS_ROLLOUT, [hl]
-	jr .done_with_substatus_flag
+	ret
 
 .not_done_with_rollout
 	ld a, BATTLE_VARS_SUBSTATUS1
 	call GetBattleVarAddr
 	set SUBSTATUS_ROLLOUT, [hl]
+	ret
 
-.done_with_substatus_flag
+; Apply the power bonus to the running product before either division.
+; A fifth Rollout after Defense Curl reaches 960, too much for d.
+; Keep bc (Attack and Defense) and hl (hMultiplier) intact.
+ApplyConsecutivePower:
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_ROLLOUT
+	jr z, .rollout
+	cp EFFECT_FURY_CUTTER
+	ret nz
+
+	ldh a, [hBattleTurn]
+	and a
+	ld a, [wPlayerFuryCutterCount]
+	jr z, .scale
+	ld a, [wEnemyFuryCutterCount]
+	jr .scale
+
+.rollout
+	ldh a, [hBattleTurn]
+	and a
+	ld a, [wPlayerRolloutCount]
+	jr z, .curl
+	ld a, [wEnemyRolloutCount]
+.curl
+	ld d, a
 	ld a, BATTLE_VARS_SUBSTATUS2
 	call GetBattleVar
 	bit SUBSTATUS_CURLED, a
-	jr z, .not_curled
-	inc b
-.not_curled
-.loop
-	dec b
+	ld a, d
+	jr z, .scale
+	inc a
+
+.scale
+	and a
 	ret z
-
-	ld hl, wCurDamage + 1
-	sla [hl]
-	dec hl
-	rl [hl]
-	jr nc, .loop
-
-	ld a, $ff
-	ld [hli], a
+	ld d, a
+	ld a, 1
+.double
+	add a
+	dec d
+	jr nz, .double
 	ld [hl], a
-	ret
+	jmp Multiply

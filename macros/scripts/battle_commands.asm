@@ -54,7 +54,7 @@ ENDM
 	command cleartext               ; 2f
 	command charge                  ; 30
 	command checkcharge             ; 31
-	command effect0x3c              ; 32
+	command breakscreens            ; 32
 	command rampage                 ; 33
 	command checkrampage            ; 34
 	command constantdamage          ; 35
@@ -78,7 +78,7 @@ ENDM
 	command startsandstorm          ; 47
 	command checkrollout            ; 48
 	command rolloutpower            ; 49
-	command effect0x5d              ; 4a
+	command recycle                 ; 4a
 	command furycutter              ; 4b
 	command attract                 ; 4c
 	command present                 ; 4d
@@ -183,6 +183,7 @@ DEF EFFECT_COMMANDS_1 EQU const_value - 1
 	command happinesspower          ; af
 	command frustrationpower        ; b0
 	command lowkick                 ; b1
+	command trick                   ; b2
 DEF EFFECT_COMMANDS_2 EQU const_value - 1
 
 	const_def -1, -1

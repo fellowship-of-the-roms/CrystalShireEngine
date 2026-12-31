@@ -51,7 +51,7 @@ BattleCommandPointers1:
 	dw BattleCommand_ClearText
 	dw BattleCommand_Charge
 	dw BattleCommand_CheckCharge
-	dw DoNothing
+	dw BattleCommand_BreakScreens
 	dw BattleCommand_Rampage
 	dw BattleCommand_CheckRampage
 	dw BattleCommand_ConstantDamage
@@ -75,7 +75,7 @@ BattleCommandPointers1:
 	dw BattleCommand_StartSandstorm
 	dw BattleCommand_CheckRollout
 	dw BattleCommand_RolloutPower
-	dw DoNothing
+	dw BattleCommand_Recycle
 	dw BattleCommand_FuryCutter
 	dw BattleCommand_Attract
 	dw BattleCommand_Present

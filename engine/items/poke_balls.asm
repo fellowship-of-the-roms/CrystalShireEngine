@@ -59,6 +59,17 @@ GetModifiedCaptureRate:
 	ld a, [wCurItem]
 	call GetItemIndexFromID
 
+; Heavy Ball adjusts the rate for this throw instead of scaling 3M - 2H.
+	ld a, h
+	cp HIGH(HEAVY_BALL)
+	jr nz, .normal_ball
+	ld a, l
+	cp LOW(HEAVY_BALL)
+	jr nz, .normal_ball
+	call HeavyBallCatchRate
+	jr .apply_rate
+
+.normal_ball
 	ld de, BallMultiplierFunctionTable
 .get_multiplier_loop
 	ld a, [de]
@@ -94,8 +105,8 @@ GetModifiedCaptureRate:
 	call _hl_
 .skip_or_return_from_ball_fn
 
-	; * base capture rate (might have been modified by Heavy Ball)
 	ld a, [wEnemyMonCatchRate]
+.apply_rate
 	ldh [hMultiplier], a
 	call Multiply
 	call CheckBallOverflow
@@ -196,7 +207,6 @@ BallMultiplierFunctionTable:
 	dw FAST_BALL,   FastBallMultiplier
 	dw LEVEL_BALL,  LevelBallMultiplier
 	dw LURE_BALL,   LureBallMultiplier
-	dw HEAVY_BALL,  HeavyBallMultiplier
 	dw LOVE_BALL,   LoveBallMultiplier
 	dw MOON_BALL,   MoonBallMultiplier
 	dw PARK_BALL,   ParkBallMultiplier
@@ -269,19 +279,22 @@ RepeatBallMultiplier:
 	jmp MultiplyAndDivide
 
 TimerBallMultiplier:
-; multiply catch rate by 1 + (turns passed * 3) / 10, capped at 4
+; BattleTurn already counted the current turn. Only completed turns add 0.3x.
 	ld a, [wTotalBattleTurns]
+	cp 2
+	ret c
+	dec a
+	cp 10
+	jr c, .scale
+	ld a, 10 ; cap at 4x before multiplying
+.scale
 	ld b, a
 	add a
 	add b
 	add 10
-	cp 40
-	jr c, .nocap
-	ld a, 40
-.nocap
 	ldh [hMultiplier], a
 	call Multiply
-	ln a, 1, 10 ; x0.1 after the above multiplier gives 1.3x, 1.6x, 1.9x, ..., 4x.
+	ln a, 1, 10
 	jmp MultiplyAndDivide
 
 FastBallMultiplier:
@@ -347,13 +360,12 @@ GetSpeciesAttribute:
 	ld a, BANK(PokemonBodyData)
 	jmp GetFarWord ; get weight/height
 
-HeavyBallMultiplier:
+HeavyBallCatchRate:
 ; subtract 20 from catch rate if weight < 102.4 kg
 ; else add 0 to catch rate if weight < 204.8 kg
 ; else add 20 to catch rate if weight < 307.2 kg
 ; else add 30 to catch rate if weight < 409.6 kg
 ; else add 40 to catch rate
-	push bc
 	ld a, [wEnemyMonSpecies]
 	call GetPokemonIndexFromID
 	call GetSpeciesWeight
@@ -373,8 +385,9 @@ endr
 	rr c
 	call .subbc
 
+	ld a, [wEnemyMonCatchRate]
+	ld b, a
 	ld a, h
-	pop bc
 	jr .compare
 
 .subbc
@@ -409,17 +422,18 @@ endr
 	inc hl
 	ld a, b
 	add [hl]
-	ld b, a
 	ret nc
-	ld b, $ff
+	ld a, $ff
 	ret
 
 .lightmon
 	ld a, b
+	cp 21
+	jr c, .minimum
 	sub 20
-	ld b, a
-	ret nc
-	ld b, $1
+	ret
+.minimum
+	ld a, 1
 	ret
 
 .WeightsTable:

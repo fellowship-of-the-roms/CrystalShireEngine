@@ -118,6 +118,11 @@ BattleText_SafeguardFaded:
 	line "SAFEGUARD faded!"
 	prompt
 
+BattleText_WallShattered:
+	text "The wall"
+	line "shattered!"
+	prompt
+
 BattleText_MonsLightScreenFell:
 	text_ram wStringBuffer1
 	text " #MON's"
@@ -290,6 +295,14 @@ BattleText_CantEscape:
 BattleText_UserHurtBySpikes:
 	text "<USER>'s"
 	line "hurt by SPIKES!"
+	prompt
+
+RecycledItemText:
+	text "<USER>"
+	line "found a"
+	cont "@"
+	text_ram wStringBuffer1
+	text "!"
 	prompt
 
 RecoveredUsingText:
@@ -470,6 +483,14 @@ StoringEnergyText:
 UnleashedEnergyText:
 	text "<USER>"
 	line "unleashed energy!"
+	prompt
+
+KnockedOffText:
+	text "<TARGET>'s"
+	line "@"
+	text_ram wStringBuffer1
+	text_start
+	cont "was knocked off!"
 	prompt
 
 HungOnText:
@@ -762,6 +783,11 @@ EnemyHitTimesText:
 	text " times!"
 	prompt
 
+BattleText_MistFaded:
+	text "<USER>'s"
+	line "MIST faded!"
+	prompt
+
 MistText:
 	text "<USER>'s"
 	line "shrouded in MIST!"
@@ -926,6 +952,11 @@ ProtectedByText:
 MirrorMoveFailedText:
 	text "The MIRROR MOVE"
 	next "failed!"
+	prompt
+
+SwappedItemsText:
+	text "<USER>"
+	line "swapped items!"
 	prompt
 
 StoleText:

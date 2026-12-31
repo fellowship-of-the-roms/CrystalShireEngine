@@ -1,4 +1,44 @@
+KnockOff:
+; The shared script checks Substitute before damage, even if the doll breaks.
+	ld a, [wEffectFailed]
+	and a
+	ret nz
+	farcall GetOpponentItem
+	ld a, [hl]
+	and a
+	ret z
+	ld [hl], NO_ITEM
+	ld [wNamedObjectIndex], a
+
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wPlayerKnockedOff
+	ld a, [wCurBattleMon]
+	jr nz, .mark
+	ld hl, wEnemyKnockedOff
+	ld a, [wBattleMode]
+	dec a
+	ld a, [wCurOTMon]
+	jr nz, .mark
+	ld a, [wNamedObjectIndex]
+	ld [wWildKnockedOffItem], a
+	xor a
+.mark
+	ld e, a
+	ld d, 0
+	ld b, SET_FLAG
+	call FlagAction
+	call GetItemName
+	ld hl, KnockedOffText
+	jmp StdBattleTextbox
+
 BattleCommand_Thief:
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_KNOCK_OFF
+	jr z, KnockOff
+	farcall CheckKnockedOffItems
+	ret nz
 	ldh a, [hBattleTurn]
 	and a
 	jr nz, .enemy
@@ -49,7 +89,15 @@ BattleCommand_Thief:
 	jr .stole
 
 .enemy
+; Wild Pokémon and ordinary trainers can deal damage but can't take the item.
+	ld a, [wLinkMode]
+	and a
+	jr nz, .can_steal
+	ld a, [wInBattleTowerBattle]
+	and a
+	ret z
 
+.can_steal
 ; The enemy can't already have an item.
 
 	call .enemyitem
@@ -74,9 +122,6 @@ BattleCommand_Thief:
 	ld a, [wEffectFailed]
 	and a
 	ret nz
-
-; If the enemy steals your item,
-; it's gone for good if you don't get it back.
 
 	call .playeritem
 	xor a
