@@ -8,7 +8,7 @@ FirstEvoStages::
 	dw CHARMANDER
 	dw CHARMANDER
 	dw SQUIRTLE
-	dw SQUIRTLE   ;08
+	dw SQUIRTLE   ; 08
 	dw SQUIRTLE
 	dw CATERPIE
 	dw CATERPIE
@@ -16,7 +16,7 @@ FirstEvoStages::
 	dw WEEDLE
 	dw WEEDLE
 	dw WEEDLE
-	dw PIDGEY     ;10
+	dw PIDGEY     ; 10
 	dw PIDGEY
 	dw PIDGEY
 	dw RATTATA
@@ -24,7 +24,7 @@ FirstEvoStages::
 	dw SPEAROW
 	dw SPEAROW
 	dw EKANS
-	dw EKANS      ;18
+	dw EKANS      ; 18
 	dw PICHU
 	dw PICHU
 	dw SANDSHREW
@@ -32,7 +32,7 @@ FirstEvoStages::
 	dw NIDORAN_F
 	dw NIDORAN_F
 	dw NIDORAN_F
-	dw NIDORAN_M  ;20
+	dw NIDORAN_M  ; 20
 	dw NIDORAN_M
 	dw NIDORAN_M
 	dw CLEFFA
@@ -40,7 +40,7 @@ FirstEvoStages::
 	dw VULPIX
 	dw VULPIX
 	dw IGGLYBUFF
-	dw IGGLYBUFF  ;28
+	dw IGGLYBUFF  ; 28
 	dw ZUBAT
 	dw ZUBAT
 	dw ODDISH
@@ -48,7 +48,7 @@ FirstEvoStages::
 	dw ODDISH
 	dw PARAS
 	dw PARAS
-	dw VENONAT    ;30
+	dw VENONAT    ; 30
 	dw VENONAT
 	dw DIGLETT
 	dw DIGLETT
@@ -56,7 +56,7 @@ FirstEvoStages::
 	dw MEOWTH
 	dw PSYDUCK
 	dw PSYDUCK
-	dw MANKEY     ;38
+	dw MANKEY     ; 38
 	dw MANKEY
 	dw GROWLITHE
 	dw GROWLITHE
@@ -64,7 +64,7 @@ FirstEvoStages::
 	dw POLIWAG
 	dw POLIWAG
 	dw ABRA
-	dw ABRA       ;40
+	dw ABRA       ; 40
 	dw ABRA
 	dw MACHOP
 	dw MACHOP
@@ -72,7 +72,7 @@ FirstEvoStages::
 	dw BELLSPROUT
 	dw BELLSPROUT
 	dw BELLSPROUT
-	dw TENTACOOL  ;48
+	dw TENTACOOL  ; 48
 	dw TENTACOOL
 	dw GEODUDE
 	dw GEODUDE
@@ -80,7 +80,7 @@ FirstEvoStages::
 	dw PONYTA
 	dw PONYTA
 	dw SLOWPOKE
-	dw SLOWPOKE   ;50
+	dw SLOWPOKE   ; 50
 	dw MAGNEMITE
 	dw MAGNEMITE
 	dw FARFETCH_D
@@ -88,7 +88,7 @@ FirstEvoStages::
 	dw DODUO
 	dw SEEL
 	dw SEEL
-	dw GRIMER     ;58
+	dw GRIMER     ; 58
 	dw GRIMER
 	dw SHELLDER
 	dw SHELLDER
@@ -96,7 +96,7 @@ FirstEvoStages::
 	dw GASTLY
 	dw GASTLY
 	dw ONIX
-	dw DROWZEE    ;60
+	dw DROWZEE    ; 60
 	dw DROWZEE
 	dw KRABBY
 	dw KRABBY
@@ -104,7 +104,7 @@ FirstEvoStages::
 	dw VOLTORB
 	dw EXEGGCUTE
 	dw EXEGGCUTE
-	dw CUBONE     ;68
+	dw CUBONE     ; 68
 	dw CUBONE
 	dw TYROGUE
 	dw TYROGUE
@@ -112,7 +112,7 @@ FirstEvoStages::
 	dw KOFFING
 	dw KOFFING
 	dw RHYHORN
-	dw RHYHORN    ;70
+	dw RHYHORN    ; 70
 	dw CHANSEY
 	dw TANGELA
 	dw KANGASKHAN
@@ -120,7 +120,7 @@ FirstEvoStages::
 	dw HORSEA
 	dw GOLDEEN
 	dw GOLDEEN
-	dw STARYU     ;78
+	dw STARYU     ; 78
 	dw STARYU
 	dw MR__MIME
 	dw SCYTHER
@@ -128,7 +128,7 @@ FirstEvoStages::
 	dw ELEKID
 	dw MAGBY
 	dw PINSIR
-	dw TAUROS     ;80
+	dw TAUROS     ; 80
 	dw MAGIKARP
 	dw MAGIKARP
 	dw LAPRAS
@@ -136,7 +136,7 @@ FirstEvoStages::
 	dw EEVEE
 	dw EEVEE
 	dw EEVEE
-	dw EEVEE      ;88
+	dw EEVEE      ; 88
 	dw PORYGON
 	dw OMANYTE
 	dw OMANYTE
@@ -144,7 +144,7 @@ FirstEvoStages::
 	dw KABUTO
 	dw AERODACTYL
 	dw SNORLAX
-	dw ARTICUNO   ;90
+	dw ARTICUNO   ; 90
 	dw ZAPDOS
 	dw MOLTRES
 	dw DRATINI
@@ -152,7 +152,7 @@ FirstEvoStages::
 	dw DRATINI
 	dw MEWTWO
 	dw MEW
-	dw CHIKORITA  ;98
+	dw CHIKORITA  ; 98
 	dw CHIKORITA
 	dw CHIKORITA
 	dw CYNDAQUIL
@@ -160,7 +160,7 @@ FirstEvoStages::
 	dw CYNDAQUIL
 	dw TOTODILE
 	dw TOTODILE
-	dw TOTODILE   ;a0
+	dw TOTODILE   ; a0
 	dw SENTRET
 	dw SENTRET
 	dw HOOTHOOT
@@ -168,7 +168,7 @@ FirstEvoStages::
 	dw LEDYBA
 	dw LEDYBA
 	dw SPINARAK
-	dw SPINARAK   ;a8
+	dw SPINARAK   ; a8
 	dw ZUBAT
 	dw CHINCHOU
 	dw CHINCHOU
@@ -176,7 +176,7 @@ FirstEvoStages::
 	dw CLEFFA
 	dw IGGLYBUFF
 	dw TOGEPI
-	dw TOGEPI     ;b0
+	dw TOGEPI     ; b0
 	dw NATU
 	dw NATU
 	dw MAREEP
@@ -184,7 +184,7 @@ FirstEvoStages::
 	dw MAREEP
 	dw ODDISH
 	dw MARILL
-	dw MARILL     ;b8
+	dw MARILL     ; b8
 	dw SUDOWOODO
 	dw POLIWAG
 	dw HOPPIP
@@ -192,7 +192,7 @@ FirstEvoStages::
 	dw HOPPIP
 	dw AIPOM
 	dw SUNKERN
-	dw SUNKERN    ;c0
+	dw SUNKERN    ; c0
 	dw YANMA
 	dw WOOPER
 	dw WOOPER
@@ -200,7 +200,7 @@ FirstEvoStages::
 	dw EEVEE
 	dw MURKROW
 	dw SLOWPOKE
-	dw MISDREAVUS ;c8
+	dw MISDREAVUS ; c8
 	dw UNOWN
 	dw WOBBUFFET
 	dw GIRAFARIG
@@ -208,7 +208,7 @@ FirstEvoStages::
 	dw PINECO
 	dw DUNSPARCE
 	dw GLIGAR
-	dw ONIX       ;d0
+	dw ONIX       ; d0
 	dw SNUBBULL
 	dw SNUBBULL
 	dw QWILFISH
@@ -216,7 +216,7 @@ FirstEvoStages::
 	dw SHUCKLE
 	dw HERACROSS
 	dw SNEASEL
-	dw TEDDIURSA  ;d8
+	dw TEDDIURSA  ; d8
 	dw TEDDIURSA
 	dw SLUGMA
 	dw SLUGMA
@@ -224,7 +224,7 @@ FirstEvoStages::
 	dw SWINUB
 	dw CORSOLA
 	dw REMORAID
-	dw REMORAID   ;e0
+	dw REMORAID   ; e0
 	dw DELIBIRD
 	dw MANTINE
 	dw SKARMORY
@@ -232,7 +232,7 @@ FirstEvoStages::
 	dw HOUNDOUR
 	dw HORSEA
 	dw PHANPY
-	dw PHANPY     ;e8
+	dw PHANPY     ; e8
 	dw PORYGON
 	dw STANTLER
 	dw SMEARGLE
@@ -240,7 +240,7 @@ FirstEvoStages::
 	dw TYROGUE
 	dw SMOOCHUM
 	dw ELEKID
-	dw MAGBY      ;f0
+	dw MAGBY      ; f0
 	dw MILTANK
 	dw CHANSEY
 	dw RAIKOU
@@ -248,7 +248,7 @@ FirstEvoStages::
 	dw SUICUNE
 	dw LARVITAR
 	dw LARVITAR
-	dw LARVITAR   ;f8
+	dw LARVITAR   ; f8
 	dw LUGIA
 	dw HO_OH
 	dw CELEBI
