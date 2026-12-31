@@ -384,15 +384,11 @@ SaveIndexTables:
 	ld de, sPokemonIndexTable
 	ld bc, wPokemonIndexTableEnd - wPokemonIndexTable
 	rst CopyBytes
-	ld hl, wItemIndexTable
-	ld de, sItemIndexTable
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	rst CopyBytes
 	ld a, BANK(sMoveIndexTable)
 	call OpenSRAM
 	ld hl, wMoveIndexTable
 	ld de, sMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
@@ -402,7 +398,7 @@ SaveChecksum:
 	ld a, BANK(sMoveIndexTable)
 	call OpenSRAM
 	ld hl, sMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	call Checksum
 	ld a, BANK(sSaveData)
 	call OpenSRAM
@@ -470,15 +466,11 @@ SaveBackupIndexTables:
 	ld de, sBackupPokemonIndexTable
 	ld bc, wPokemonIndexTableEnd - wPokemonIndexTable
 	rst CopyBytes
-	ld hl, wItemIndexTable
-	ld de, sBackupItemIndexTable
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	rst CopyBytes
 	ld a, BANK(sBackupMoveIndexTable)
 	call OpenSRAM
 	ld hl, wMoveIndexTable
 	ld de, sBackupMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
@@ -488,7 +480,7 @@ SaveBackupChecksum:
 	ld a, BANK(sBackupMoveIndexTable)
 	call OpenSRAM
 	ld hl, sBackupMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	call Checksum
 	ld a, BANK(sBackupSaveData)
 	call OpenSRAM
@@ -696,15 +688,11 @@ LoadIndexTables:
 	ld de, wPokemonIndexTable
 	ld bc, wPokemonIndexTableEnd - wPokemonIndexTable
 	rst CopyBytes
-	ld hl, sItemIndexTable
-	ld de, wItemIndexTable
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	rst CopyBytes
 	ld a, BANK(sMoveIndexTable)
 	call OpenSRAM
 	ld hl, sMoveIndexTable
 	ld de, wMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
@@ -730,7 +718,7 @@ VerifyChecksum:
 	ld a, BANK(sMoveIndexTable)
 	call OpenSRAM
 	ld hl, sMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	call Checksum
 	pop hl
 	ld a, d
@@ -777,15 +765,11 @@ LoadBackupIndexTables:
 	ld de, wPokemonIndexTable
 	ld bc, wPokemonIndexTableEnd - wPokemonIndexTable
 	rst CopyBytes
-	ld hl, sBackupItemIndexTable
-	ld de, wItemIndexTable
-	ld bc, wItemIndexTableEnd - wItemIndexTable
-	rst CopyBytes
 	ld a, BANK(sBackupMoveIndexTable)
 	call OpenSRAM
 	ld hl, sBackupMoveIndexTable
 	ld de, wMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	rst CopyBytes
 	pop af
 	ldh [rSVBK], a
@@ -811,7 +795,7 @@ VerifyBackupChecksum:
 	ld a, BANK(sBackupMoveIndexTable)
 	call OpenSRAM
 	ld hl, sBackupMoveIndexTable
-	ld bc, wMoveIndexTableEnd - wMoveIndexTable
+	ld bc, wItemIndexTableEnd - wMoveIndexTable
 	call Checksum
 	pop hl
 	ld a, d
