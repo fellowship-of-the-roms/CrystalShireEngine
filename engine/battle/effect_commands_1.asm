@@ -4874,30 +4874,22 @@ BattleCommand_ForceSwitch:
 	jmp nz, .force_player_switch
 	ld a, [wAttackMissed]
 	and a
-	jr nz, .missed
-	ld a, [wBattleMode]
-	dec a
-	jr nz, .trainer
-	ld a, [wCurPartyLevel]
+	jmp nz, .fail
+	ld a, [wEnemyMonLevel]
 	ld b, a
 	ld a, [wBattleMonLevel]
 	cp b
-	jr nc, .wild_force_flee
+	jr nc, .check_mode
 	add b
 	ld c, a
-	inc c
 .random_loop_wild
 	call BattleRandom
-	cp c
-	jr nc, .random_loop_wild
-	srl b
-	srl b
-	cp b
-	jr nc, .wild_force_flee
-.missed
-	jmp .fail
-
-.wild_force_flee
+	call .check_level
+	jmp c, .fail
+.check_mode
+	ld a, [wBattleMode]
+	dec a
+	jr nz, .trainer
 	call UpdateBattleMonInParty
 	inc a ; TRUE
 	ld [wForcedSwitch], a
@@ -4959,31 +4951,21 @@ BattleCommand_ForceSwitch:
 	ld a, [wAttackMissed]
 	and a
 	jmp nz, .fail
-
+	ld a, [wBattleMonLevel]
+	ld b, a
+	ld a, [wEnemyMonLevel]
+	cp b
+	jr nc, .check_player_mode
+	add b
+	ld c, a
+.wild_random_loop_playeristarget
+	call BattleRandom
+	call .check_level
+	jr c, .fail
+.check_player_mode
 	ld a, [wBattleMode]
 	dec a
 	jr nz, .vs_trainer
-
-	ld a, [wBattleMonLevel]
-	ld b, a
-	ld a, [wCurPartyLevel]
-	cp b
-	jr nc, .wild_succeed_playeristarget
-
-	add b
-	ld c, a
-	inc c
-.wild_random_loop_playeristarget
-	call BattleRandom
-	cp c
-	jr nc, .wild_random_loop_playeristarget
-
-	srl b
-	srl b
-	cp b
-	jr c, .fail
-; fallthrough
-.wild_succeed_playeristarget
 	call UpdateBattleMonInParty
 	inc a ; TRUE
 	ld [wForcedSwitch], a
@@ -5060,6 +5042,21 @@ BattleCommand_ForceSwitch:
 	ld hl, BlownAwayText
 .do_text
 	jmp StdBattleTextbox
+
+.check_level
+; Fail if floor(roll * combined levels / 256) < floor(target level / 4).
+	ldh [hMultiplier], a
+	xor a
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
+	ld a, c
+	ldh [hMultiplicand + 2], a
+	call Multiply
+	srl b
+	srl b
+	ldh a, [hProduct + 2]
+	cp b
+	ret
 
 CheckPlayerHasMonToSwitchTo:
 	ld a, [wPartyCount]
