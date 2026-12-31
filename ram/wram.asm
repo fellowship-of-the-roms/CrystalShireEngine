@@ -432,7 +432,7 @@ wPlayerDefense:: dw
 wPlayerSpeed::   dw
 wPlayerSpAtk::   dw
 wPlayerSpDef::   dw
-	ds 1
+wPlayerLastTakenMove:: db
 
 wEnemyStats::
 wEnemyAttack::  dw
@@ -440,7 +440,7 @@ wEnemyDefense:: dw
 wEnemySpeed::   dw
 wEnemySpAtk::   dw
 wEnemySpDef::   dw
-	ds 1
+wEnemyLastTakenMove:: db
 
 wPlayerStatLevels::
 wPlayerAtkLevel::  db

@@ -83,7 +83,7 @@ MoveTableGarbageCollection:
 	___conversion_bitmap_check_values .set_bit, wCurPlayerMove, wCurEnemyMove, wDisabledMove, wEnemyDisabledMove, wUnusedPlayerLockedMove, \
 	                                            wLastPlayerMove, wLastEnemyMove, wLastPlayerCounterMove, wLastEnemyCounterMove, \
 	                                            wPlayerTrappingMove, wEnemyTrappingMove, wPlayerMoveStructAnimation, wEnemyMoveStructAnimation, \
-	                                            wPutativeTMHMMove
+	                                            wPlayerLastTakenMove, wEnemyLastTakenMove, wPutativeTMHMMove
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wMoveIndexTable, MOVE_TABLE

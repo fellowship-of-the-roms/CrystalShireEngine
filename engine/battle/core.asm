@@ -3157,6 +3157,7 @@ CheckWhetherSwitchmonIsPredetermined:
 ResetEnemyBattleVars:
 ; and draw empty Textbox
 	xor a
+	ld [wEnemyLastTakenMove], a
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastEnemyMove], a
@@ -3572,6 +3573,7 @@ AnimateSubOnEntry:
 
 NewEnemyMonStatus:
 	xor a
+	ld [wEnemyLastTakenMove], a
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastEnemyMove], a
@@ -4006,6 +4008,7 @@ SendOutPlayerMon:
 	ld [wCurMoveNum], a
 	ld [wTypeModifier], a
 	ld [wPlayerMoveStruct + MOVE_ANIM], a
+	ld [wPlayerLastTakenMove], a
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastPlayerMove], a
@@ -4054,6 +4057,7 @@ SendOutPlayerMon:
 
 NewBattleMonStatus:
 	xor a
+	ld [wPlayerLastTakenMove], a
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
 	ld [wLastPlayerMove], a
