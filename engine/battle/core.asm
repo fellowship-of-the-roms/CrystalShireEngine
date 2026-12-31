@@ -1908,6 +1908,32 @@ SubtractHP:
 	ld [wHPBuffer3 + 1], a
 	ret
 
+GetWeatherHealAmount:
+	ld a, [wBattleWeather]
+	and a
+	jr z, GetHalfMaxHP
+	cp WEATHER_SUN
+	jr nz, GetQuarterMaxHP
+
+; In sunlight restore floor(2 * max HP / 3).
+	call GetMaxHP
+	ld h, b
+	ld l, c
+	add hl, hl
+	ld a, h
+	ldh [hDividend], a
+	ld a, l
+	ldh [hDividend + 1], a
+	ld a, 3
+	ldh [hDivisor], a
+	ld b, 2
+	call Divide
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	jr FloorBC
+
 GetSixteenthMaxHP:
 ; output: bc
 	call GetEighthMaxHP
