@@ -1,6 +1,12 @@
 BattleCommand_Mimic:
 	call ClearLastMove
 	call BattleCommand_MoveDelay
+	call CheckSubstituteOpp
+	jr nz, .fail
+	ld a, BATTLE_VARS_SUBSTATUS5
+	call GetBattleVar
+	bit SUBSTATUS_TRANSFORMED, a
+	jr nz, .fail
 	ld hl, wBattleMonMoves
 	ldh a, [hBattleTurn]
 	and a
@@ -42,7 +48,10 @@ BattleCommand_Mimic:
 	ld [wNamedObjectIndex], a
 	ld bc, wBattleMonPP - wBattleMonMoves
 	add hl, bc
-	ld [hl], 5
+	ld a, [hl]
+	and PP_UP_MASK
+	or 5
+	ld [hl], a
 	call GetMoveName
 	ld hl, MimicLearnedMoveText
 	jmp AnimateCurrentMoveText
