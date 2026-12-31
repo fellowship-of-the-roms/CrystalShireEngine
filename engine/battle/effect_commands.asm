@@ -1224,14 +1224,8 @@ BattleCommand_Critical:
 .CheckCritical:
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
-	call GetMoveIndexFromID
-	ld de, 2
 	ld hl, CriticalHitMoves
-	push bc
-	ld b, h
-	ld c, l
-	call IsInWordArray
-	pop bc
+	call CheckMoveInList
 	jr nc, .ScopeLens
 
 ; +2 critical level
