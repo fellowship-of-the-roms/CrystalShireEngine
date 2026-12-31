@@ -159,6 +159,7 @@ MoveEffectsPointers:
 	dw Fly
 	dw DefenseCurl
 	dw FreezeHit ; for Blizzard, purposefully with different EFFECT_* constant
+	dw DoBurn
 	dw Hail
 	dw LowKick
 	dw Thief ; Knock Off

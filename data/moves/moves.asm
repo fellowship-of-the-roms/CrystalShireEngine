@@ -296,7 +296,7 @@ MovesGen3:
 	move EFFECT_HAIL,                0, ICE,           100, 10,   0      ;HAIL EFFECT_HAIL
 	move EFFECT_NORMAL_HIT,          0, DARK,          100, 15,   0      ;TORMENT
 	move EFFECT_SWAGGER,             0, DARK,          100, 15, 100      ;FLATTER EFFECT_FLATTER
-	move EFFECT_POISON,              0, FIRE,           75, 15,   0      ;WILL_O_WISP EFFECT_BURN
+	move EFFECT_BURN,                0, FIRE,           75, 15,   0      ;WILL_O_WISP
 	move EFFECT_NORMAL_HIT,          0, DARK,          100, 10,   0      ;MEMENTO EFFECT_MEMENTO
 	move EFFECT_NORMAL_HIT,         70, NORMAL,        100, 20,   0      ;FACADE EFFECT_FACADE
 	move EFFECT_NORMAL_HIT,        150, FIGHTING,      100, 20,   0      ;FOCUS_PUNCH EFFECT_FOCUS_PUNCH

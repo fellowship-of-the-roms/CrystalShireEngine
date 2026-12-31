@@ -3821,6 +3821,11 @@ SapHealth:
 	jmp UpdateBattleMonInParty
 
 BattleCommand_BurnTarget:
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_BURN
+	jr z, .direct
+
 	call CheckSubstituteOpp
 	ret nz
 	ld a, BATTLE_VARS_STATUS_OPP
@@ -3830,18 +3835,43 @@ BattleCommand_BurnTarget:
 	ld a, [wTypeModifier]
 	and EFFECTIVENESS_MASK
 	ret z
-	ld c, FIRE
-	call CheckIfTargetMatchesType ; Don't burn a Fire-type
-	ret z
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_BURN
+	call .check_immunity
 	ret z
 	ld a, [wEffectFailed]
 	and a
 	ret nz
 	call SafeCheckSafeguard
 	ret nz
+	jr .burn
+
+.failed
+	jmp BattleEffect_DidntAffectProtect
+
+.check_immunity
+	ld c, FIRE
+	call CheckIfTargetMatchesType
+	ret z
+	call GetOpponentItem
+	ld a, b
+	cp HELD_PREVENT_BURN
+	ret
+
+.direct
+; Will-O-Wisp can't thaw an already frozen target.
+	ld a, [wAttackMissed]
+	and a
+	jr nz, .failed
+	call CheckSubstituteOpp
+	jr nz, .failed
+	ld a, BATTLE_VARS_STATUS_OPP
+	call GetBattleVar
+	and a
+	jr nz, .failed
+	call .check_immunity
+	jr z, .failed
+	call AnimateCurrentMove
+
+.burn
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
 	set BRN, [hl]

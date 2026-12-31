@@ -5,5 +5,6 @@ StatusOnlyEffects:
 	db EFFECT_SLEEP
 	db EFFECT_TOXIC
 	db EFFECT_POISON
+	db EFFECT_BURN
 	db EFFECT_PARALYZE
 	db -1 ; end
