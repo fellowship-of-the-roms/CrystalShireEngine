@@ -2159,7 +2159,7 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ld bc, wEnemyMonEnd - wEnemyMonBaseStats
 	rst CopyBytes
 	xor a
-	ld [wGivingExperienceToExpShareHolders], a
+	ld [wBattleParticipantsWithEVs], a
 	call GiveExperiencePoints
 	call IsAnyMonHoldingExpShare
 	ret z
@@ -2172,8 +2172,6 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ld de, wEnemyMonBaseStats
 	ld bc, wEnemyMonEnd - wEnemyMonBaseStats
 	rst CopyBytes
-	ld a, $1
-	ld [wGivingExperienceToExpShareHolders], a
 	call GiveExperiencePoints
 	pop af
 	ld [wBattleParticipantsNotFainted], a
@@ -6910,9 +6908,15 @@ GiveExperiencePoints:
 	pop bc
 	jmp z, .next_mon
 
+	; A holds this recipient's bit. A participating holder still gets both XP shares.
+	push bc
+	ld hl, wBattleParticipantsWithEVs
+	and [hl]
+	jr nz, .evs_done
+
 ; Give EVs
 ; e = 0 for no Pokérus, 1 for Pokérus
-	ld e, 0
+	ld e, a
 	ld hl, MON_POKERUS
 	add hl, bc
 	ld a, [hl]
@@ -6922,7 +6926,6 @@ GiveExperiencePoints:
 .no_pokerus
 	ld hl, MON_EVS
 	add hl, bc
-	push bc
 	ld a, [wEnemyMonSpecies]
 	ld [wCurSpecies], a
 	call GetBaseData
@@ -7291,6 +7294,9 @@ GiveExperiencePoints:
 	jmp .loop
 
 .done
+	; Save the whole group for the Exp. Share pass before resetting to the active mon.
+	ld a, [wBattleParticipantsNotFainted]
+	ld [wBattleParticipantsWithEVs], a
 	jmp ResetBattleParticipants
 
 .EvenlyDivideExpAmongParticipants:
