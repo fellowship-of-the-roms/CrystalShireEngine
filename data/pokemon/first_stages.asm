@@ -1,255 +1,255 @@
 FirstEvoStages::
 	; lists the lowest stage for each Pokémon
 	table_width 2
-	dw BULBASAUR
-	dw BULBASAUR
-	dw BULBASAUR
-	dw CHARMANDER
-	dw CHARMANDER
-	dw CHARMANDER
-	dw SQUIRTLE
-	dw SQUIRTLE   ;08
-	dw SQUIRTLE
-	dw CATERPIE
-	dw CATERPIE
-	dw CATERPIE
-	dw WEEDLE
-	dw WEEDLE
-	dw WEEDLE
-	dw PIDGEY     ;10
-	dw PIDGEY
-	dw PIDGEY
-	dw RATTATA
-	dw RATTATA
-	dw SPEAROW
-	dw SPEAROW
-	dw EKANS
-	dw EKANS      ;18
-	dw PICHU
-	dw PICHU
-	dw SANDSHREW
-	dw SANDSHREW
-	dw NIDORAN_F
-	dw NIDORAN_F
-	dw NIDORAN_F
-	dw NIDORAN_M  ;20
-	dw NIDORAN_M
-	dw NIDORAN_M
-	dw CLEFFA
-	dw CLEFFA
-	dw VULPIX
-	dw VULPIX
-	dw IGGLYBUFF
-	dw IGGLYBUFF  ;28
-	dw ZUBAT
-	dw ZUBAT
-	dw ODDISH
-	dw ODDISH
-	dw ODDISH
-	dw PARAS
-	dw PARAS
-	dw VENONAT    ;30
-	dw VENONAT
-	dw DIGLETT
-	dw DIGLETT
-	dw MEOWTH
-	dw MEOWTH
-	dw PSYDUCK
-	dw PSYDUCK
-	dw MANKEY     ;38
-	dw MANKEY
-	dw GROWLITHE
-	dw GROWLITHE
-	dw POLIWAG
-	dw POLIWAG
-	dw POLIWAG
-	dw ABRA
-	dw ABRA       ;40
-	dw ABRA
-	dw MACHOP
-	dw MACHOP
-	dw MACHOP
-	dw BELLSPROUT
-	dw BELLSPROUT
-	dw BELLSPROUT
-	dw TENTACOOL  ;48
-	dw TENTACOOL
-	dw GEODUDE
-	dw GEODUDE
-	dw GEODUDE
-	dw PONYTA
-	dw PONYTA
-	dw SLOWPOKE
-	dw SLOWPOKE   ;50
-	dw MAGNEMITE
-	dw MAGNEMITE
-	dw FARFETCH_D
-	dw DODUO
-	dw DODUO
-	dw SEEL
-	dw SEEL
-	dw GRIMER     ;58
-	dw GRIMER
-	dw SHELLDER
-	dw SHELLDER
-	dw GASTLY
-	dw GASTLY
-	dw GASTLY
-	dw ONIX
-	dw DROWZEE    ;60
-	dw DROWZEE
-	dw KRABBY
-	dw KRABBY
-	dw VOLTORB
-	dw VOLTORB
-	dw EXEGGCUTE
-	dw EXEGGCUTE
-	dw CUBONE     ;68
-	dw CUBONE
-	dw TYROGUE
-	dw TYROGUE
-	dw LICKITUNG
-	dw KOFFING
-	dw KOFFING
-	dw RHYHORN
-	dw RHYHORN    ;70
-	dw CHANSEY
-	dw TANGELA
-	dw KANGASKHAN
-	dw HORSEA
-	dw HORSEA
-	dw GOLDEEN
-	dw GOLDEEN
-	dw STARYU     ;78
-	dw STARYU
-	dw MR__MIME
-	dw SCYTHER
-	dw SMOOCHUM
-	dw ELEKID
-	dw MAGBY
-	dw PINSIR
-	dw TAUROS     ;80
-	dw MAGIKARP
-	dw MAGIKARP
-	dw LAPRAS
-	dw DITTO
-	dw EEVEE
-	dw EEVEE
-	dw EEVEE
-	dw EEVEE      ;88
-	dw PORYGON
-	dw OMANYTE
-	dw OMANYTE
-	dw KABUTO
-	dw KABUTO
-	dw AERODACTYL
-	dw SNORLAX
-	dw ARTICUNO   ;90
-	dw ZAPDOS
-	dw MOLTRES
-	dw DRATINI
-	dw DRATINI
-	dw DRATINI
-	dw MEWTWO
-	dw MEW
-	dw CHIKORITA  ;98
-	dw CHIKORITA
-	dw CHIKORITA
-	dw CYNDAQUIL
-	dw CYNDAQUIL
-	dw CYNDAQUIL
-	dw TOTODILE
-	dw TOTODILE
-	dw TOTODILE   ;a0
-	dw SENTRET
-	dw SENTRET
-	dw HOOTHOOT
-	dw HOOTHOOT
-	dw LEDYBA
-	dw LEDYBA
-	dw SPINARAK
-	dw SPINARAK   ;a8
-	dw ZUBAT
-	dw CHINCHOU
-	dw CHINCHOU
-	dw PICHU
-	dw CLEFFA
-	dw IGGLYBUFF
-	dw TOGEPI
-	dw TOGEPI     ;b0
-	dw NATU
-	dw NATU
-	dw MAREEP
-	dw MAREEP
-	dw MAREEP
-	dw ODDISH
-	dw MARILL
-	dw MARILL     ;b8
-	dw SUDOWOODO
-	dw POLIWAG
-	dw HOPPIP
-	dw HOPPIP
-	dw HOPPIP
-	dw AIPOM
-	dw SUNKERN
-	dw SUNKERN    ;c0
-	dw YANMA
-	dw WOOPER
-	dw WOOPER
-	dw EEVEE
-	dw EEVEE
-	dw MURKROW
-	dw SLOWPOKE
-	dw MISDREAVUS ;c8
-	dw UNOWN
-	dw WOBBUFFET
-	dw GIRAFARIG
-	dw PINECO
-	dw PINECO
-	dw DUNSPARCE
-	dw GLIGAR
-	dw ONIX       ;d0
-	dw SNUBBULL
-	dw SNUBBULL
-	dw QWILFISH
-	dw SCYTHER
-	dw SHUCKLE
-	dw HERACROSS
-	dw SNEASEL
-	dw TEDDIURSA  ;d8
-	dw TEDDIURSA
-	dw SLUGMA
-	dw SLUGMA
-	dw SWINUB
-	dw SWINUB
-	dw CORSOLA
-	dw REMORAID
-	dw REMORAID   ;e0
-	dw DELIBIRD
-	dw MANTINE
-	dw SKARMORY
-	dw HOUNDOUR
-	dw HOUNDOUR
-	dw HORSEA
-	dw PHANPY
-	dw PHANPY     ;e8
-	dw PORYGON
-	dw STANTLER
-	dw SMEARGLE
-	dw TYROGUE
-	dw TYROGUE
-	dw SMOOCHUM
-	dw ELEKID
-	dw MAGBY      ;f0
-	dw MILTANK
-	dw CHANSEY
-	dw RAIKOU
-	dw ENTEI
-	dw SUICUNE
-	dw LARVITAR
-	dw LARVITAR
-	dw LARVITAR   ;f8
-	dw LUGIA
-	dw HO_OH
-	dw CELEBI
+	dw BULBASAUR  ; 01
+	dw BULBASAUR  ; 02
+	dw BULBASAUR  ; 03
+	dw CHARMANDER ; 04
+	dw CHARMANDER ; 05
+	dw CHARMANDER ; 06
+	dw SQUIRTLE   ; 07
+	dw SQUIRTLE   ; 08
+	dw SQUIRTLE   ; 09
+	dw CATERPIE   ; 0a
+	dw CATERPIE   ; 0b
+	dw CATERPIE   ; 0c
+	dw WEEDLE     ; 0d
+	dw WEEDLE     ; 0e
+	dw WEEDLE     ; 0f
+	dw PIDGEY     ; 10
+	dw PIDGEY     ; 11
+	dw PIDGEY     ; 12
+	dw RATTATA    ; 13
+	dw RATTATA    ; 14
+	dw SPEAROW    ; 15
+	dw SPEAROW    ; 16
+	dw EKANS      ; 17
+	dw EKANS      ; 18
+	dw PICHU      ; 19
+	dw PICHU      ; 1a
+	dw SANDSHREW  ; 1b
+	dw SANDSHREW  ; 1c
+	dw NIDORAN_F  ; 1d
+	dw NIDORAN_F  ; 1e
+	dw NIDORAN_F  ; 1f
+	dw NIDORAN_M  ; 20
+	dw NIDORAN_M  ; 21
+	dw NIDORAN_M  ; 22
+	dw CLEFFA     ; 23
+	dw CLEFFA     ; 24
+	dw VULPIX     ; 25
+	dw VULPIX     ; 26
+	dw IGGLYBUFF  ; 27
+	dw IGGLYBUFF  ; 28
+	dw ZUBAT      ; 29
+	dw ZUBAT      ; 2a
+	dw ODDISH     ; 2b
+	dw ODDISH     ; 2c
+	dw ODDISH     ; 2d
+	dw PARAS      ; 2e
+	dw PARAS      ; 2f
+	dw VENONAT    ; 30
+	dw VENONAT    ; 31
+	dw DIGLETT    ; 32
+	dw DIGLETT    ; 33
+	dw MEOWTH     ; 34
+	dw MEOWTH     ; 35
+	dw PSYDUCK    ; 36
+	dw PSYDUCK    ; 37
+	dw MANKEY     ; 38
+	dw MANKEY     ; 39
+	dw GROWLITHE  ; 3a
+	dw GROWLITHE  ; 3b
+	dw POLIWAG    ; 3c
+	dw POLIWAG    ; 3d
+	dw POLIWAG    ; 3e
+	dw ABRA       ; 3f
+	dw ABRA       ; 40
+	dw ABRA       ; 41
+	dw MACHOP     ; 42
+	dw MACHOP     ; 43
+	dw MACHOP     ; 44
+	dw BELLSPROUT ; 45
+	dw BELLSPROUT ; 46
+	dw BELLSPROUT ; 47
+	dw TENTACOOL  ; 48
+	dw TENTACOOL  ; 49
+	dw GEODUDE    ; 4a
+	dw GEODUDE    ; 4b
+	dw GEODUDE    ; 4c
+	dw PONYTA     ; 4d
+	dw PONYTA     ; 4e
+	dw SLOWPOKE   ; 4f
+	dw SLOWPOKE   ; 50
+	dw MAGNEMITE  ; 51
+	dw MAGNEMITE  ; 52
+	dw FARFETCH_D ; 53
+	dw DODUO      ; 54
+	dw DODUO      ; 55
+	dw SEEL       ; 56
+	dw SEEL       ; 57
+	dw GRIMER     ; 58
+	dw GRIMER     ; 59
+	dw SHELLDER   ; 5a
+	dw SHELLDER   ; 5b
+	dw GASTLY     ; 5c
+	dw GASTLY     ; 5d
+	dw GASTLY     ; 5e
+	dw ONIX       ; 5f
+	dw DROWZEE    ; 60
+	dw DROWZEE    ; 61
+	dw KRABBY     ; 62
+	dw KRABBY     ; 63
+	dw VOLTORB    ; 64
+	dw VOLTORB    ; 65
+	dw EXEGGCUTE  ; 66
+	dw EXEGGCUTE  ; 67
+	dw CUBONE     ; 68
+	dw CUBONE     ; 69
+	dw TYROGUE    ; 6a
+	dw TYROGUE    ; 6b
+	dw LICKITUNG  ; 6c
+	dw KOFFING    ; 6d
+	dw KOFFING    ; 6e
+	dw RHYHORN    ; 6f
+	dw RHYHORN    ; 70
+	dw CHANSEY    ; 71
+	dw TANGELA    ; 72
+	dw KANGASKHAN ; 73
+	dw HORSEA     ; 74
+	dw HORSEA     ; 75
+	dw GOLDEEN    ; 76
+	dw GOLDEEN    ; 77
+	dw STARYU     ; 78
+	dw STARYU     ; 79
+	dw MR__MIME   ; 7a
+	dw SCYTHER    ; 7b
+	dw SMOOCHUM   ; 7c
+	dw ELEKID     ; 7d
+	dw MAGBY      ; 7e
+	dw PINSIR     ; 7f
+	dw TAUROS     ; 80
+	dw MAGIKARP   ; 81
+	dw MAGIKARP   ; 82
+	dw LAPRAS     ; 83
+	dw DITTO      ; 84
+	dw EEVEE      ; 85
+	dw EEVEE      ; 86
+	dw EEVEE      ; 87
+	dw EEVEE      ; 88
+	dw PORYGON    ; 89
+	dw OMANYTE    ; 8a
+	dw OMANYTE    ; 8b
+	dw KABUTO     ; 8c
+	dw KABUTO     ; 8d
+	dw AERODACTYL ; 8e
+	dw SNORLAX    ; 8f
+	dw ARTICUNO   ; 90
+	dw ZAPDOS     ; 91
+	dw MOLTRES    ; 92
+	dw DRATINI    ; 93
+	dw DRATINI    ; 94
+	dw DRATINI    ; 95
+	dw MEWTWO     ; 96
+	dw MEW        ; 97
+	dw CHIKORITA  ; 98
+	dw CHIKORITA  ; 99
+	dw CHIKORITA  ; 9a
+	dw CYNDAQUIL  ; 9b
+	dw CYNDAQUIL  ; 9c
+	dw CYNDAQUIL  ; 9d
+	dw TOTODILE   ; 9e
+	dw TOTODILE   ; 9f
+	dw TOTODILE   ; a0
+	dw SENTRET    ; a1
+	dw SENTRET    ; a2
+	dw HOOTHOOT   ; a3
+	dw HOOTHOOT   ; a4
+	dw LEDYBA     ; a5
+	dw LEDYBA     ; a6
+	dw SPINARAK   ; a7
+	dw SPINARAK   ; a8
+	dw ZUBAT      ; a9
+	dw CHINCHOU   ; aa
+	dw CHINCHOU   ; ab
+	dw PICHU      ; ac
+	dw CLEFFA     ; ad
+	dw IGGLYBUFF  ; ae
+	dw TOGEPI     ; af
+	dw TOGEPI     ; b0
+	dw NATU       ; b1
+	dw NATU       ; b2
+	dw MAREEP     ; b3
+	dw MAREEP     ; b4
+	dw MAREEP     ; b5
+	dw ODDISH     ; b6
+	dw MARILL     ; b7
+	dw MARILL     ; b8
+	dw SUDOWOODO  ; b9
+	dw POLIWAG    ; ba
+	dw HOPPIP     ; bb
+	dw HOPPIP     ; bc
+	dw HOPPIP     ; bd
+	dw AIPOM      ; be
+	dw SUNKERN    ; bf
+	dw SUNKERN    ; c0
+	dw YANMA      ; c1
+	dw WOOPER     ; c2
+	dw WOOPER     ; c3
+	dw EEVEE      ; c4
+	dw EEVEE      ; c5
+	dw MURKROW    ; c6
+	dw SLOWPOKE   ; c7
+	dw MISDREAVUS ; c8
+	dw UNOWN      ; c9
+	dw WOBBUFFET  ; ca
+	dw GIRAFARIG  ; cb
+	dw PINECO     ; cc
+	dw PINECO     ; cd
+	dw DUNSPARCE  ; ce
+	dw GLIGAR     ; cf
+	dw ONIX       ; d0
+	dw SNUBBULL   ; d1
+	dw SNUBBULL   ; d2
+	dw QWILFISH   ; d3
+	dw SCYTHER    ; d4
+	dw SHUCKLE    ; d5
+	dw HERACROSS  ; d6
+	dw SNEASEL    ; d7
+	dw TEDDIURSA  ; d8
+	dw TEDDIURSA  ; d9
+	dw SLUGMA     ; da
+	dw SLUGMA     ; db
+	dw SWINUB     ; dc
+	dw SWINUB     ; dd
+	dw CORSOLA    ; de
+	dw REMORAID   ; df
+	dw REMORAID   ; e0
+	dw DELIBIRD   ; e1
+	dw MANTINE    ; e2
+	dw SKARMORY   ; e3
+	dw HOUNDOUR   ; e4
+	dw HOUNDOUR   ; e5
+	dw HORSEA     ; e6
+	dw PHANPY     ; e7
+	dw PHANPY     ; e8
+	dw PORYGON    ; e9
+	dw STANTLER   ; ea
+	dw SMEARGLE   ; eb
+	dw TYROGUE    ; ec
+	dw TYROGUE    ; ed
+	dw SMOOCHUM   ; ee
+	dw ELEKID     ; ef
+	dw MAGBY      ; f0
+	dw MILTANK    ; f1
+	dw CHANSEY    ; f2
+	dw RAIKOU     ; f3
+	dw ENTEI      ; f4
+	dw SUICUNE    ; f5
+	dw LARVITAR   ; f6
+	dw LARVITAR   ; f7
+	dw LARVITAR   ; f8
+	dw LUGIA      ; f9
+	dw HO_OH      ; fa
+	dw CELEBI     ; fb
 	assert_table_length NUM_POKEMON
