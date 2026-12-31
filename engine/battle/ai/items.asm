@@ -696,14 +696,10 @@ AI_HealStatus:
 	farjp CalcEnemyStats
 
 EnemyUsedXAccuracy:
-	call AIUsedItemSound
-	ld hl, wEnemySubStatus4
-	set SUBSTATUS_X_ACCURACY, [hl]
-	push hl
 	ld hl, X_ACCURACY
 	call GetItemIDFromIndex
-	pop hl
-	jr PrintText_UsedItemOn_AND_AIUpdateHUD
+	ld b, ACCURACY
+	jr EnemyUsedXItem
 
 EnemyUsedGuardSpec:
 	call AIUsedItemSound
