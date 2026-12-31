@@ -112,7 +112,7 @@ LoadRandomBattleTowerMon:
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH + 6
 	rst AddNTimes
 
-	; hl = pointer to the mon that will be loaded (1 byte species, 1 byte item, 2 -> 1 byte each move, NICKNAMED_MON_STRUCT_LENGTH - 6 bytes data)
+	; The candidate starts with 16-bit species, item and move indices.
 	ld a, [hli]
 	ld c, a
 	ld a, [hli]
@@ -142,21 +142,28 @@ LoadRandomBattleTowerMon:
 	cp [hl]
 	jr z, .pop_and_retry
 	ld a, [wBT_OTMon2]
+	cp [hl]
 .pop_and_retry
 	pop de
 	pop hl
 	jr z, .FindARandomBattleTowerMon
 
-	; check if the held item matches any of the current trainer's first two Pokémon's held items
+	; Compare the candidate's item ID with the IDs already in the party.
+	call GetItemIDFromHL
+	ld b, a
 	ld a, [wBT_OTMon1Item]
-	cp [hl]
+	cp b
 	jr z, .FindARandomBattleTowerMon
 	ld a, [wBT_OTMon2Item]
-	cp [hl]
+	cp b
 	jr z, .FindARandomBattleTowerMon
 
-	; reserve and load the converted species from wTempSpecies, manually load item and moves, and copy everything else
+	; Keep the position of the moves and the converted item while locking the species.
+	inc hl
+	inc hl
 	push hl
+	ld a, b
+	push af
 	ld l, LOCKED_MON_ID_BATTLE_TOWER_1
 	; LOCKED_MOVE_ID_BATTLE_TOWER_MON1_MOVE1 rotated right 2
 	lb bc, LOCKED_ITEM_ID_BATTLE_TOWER_1, (LOCKED_MOVE_ID_BATTLE_TOWER_MON1_MOVE1 >> 2) | ((LOCKED_MOVE_ID_BATTLE_TOWER_MON1_MOVE1 & 3) << 6)
@@ -175,19 +182,13 @@ LoadRandomBattleTowerMon:
 	ld [de], a
 	inc de
 	call LockPokemonID
-	pop hl
 	; item
-	ld a, [hli]
-	push hl
-	ld h, [hl]
-	ld l, a
-	call GetItemIDFromIndex
+	pop af
 	ld [de], a
 	inc de
 	ld l, b
 	call LockItemID
 	pop hl
-	inc hl
 	; moves
 	ld b, NUM_MOVES
 	rlc c
