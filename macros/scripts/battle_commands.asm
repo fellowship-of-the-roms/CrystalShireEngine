@@ -54,7 +54,7 @@ ENDM
 	command cleartext               ; 2f
 	command charge                  ; 30
 	command checkcharge             ; 31
-	command effect0x3c              ; 32
+	command breakscreens            ; 32
 	command rampage                 ; 33
 	command checkrampage            ; 34
 	command constantdamage          ; 35

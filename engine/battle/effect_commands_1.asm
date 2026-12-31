@@ -6006,6 +6006,33 @@ SafeCheckSafeguard:
 	pop hl
 	ret
 
+BattleCommand_BreakScreens:
+; Break both damage screens before checking for a type immunity.
+	ld a, [wAttackMissed]
+	and a
+	ret nz
+	ld hl, wEnemyScreens
+	ld de, wEnemyLightScreenCount
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .check
+	ld hl, wPlayerScreens
+	ld de, wPlayerLightScreenCount
+.check
+	ld a, [hl]
+	and 1 << SCREENS_REFLECT | 1 << SCREENS_LIGHT_SCREEN
+	ret z
+	xor [hl]
+	ld [hl], a
+	assert wPlayerReflectCount == wPlayerLightScreenCount + 1
+	assert wEnemyReflectCount == wEnemyLightScreenCount + 1
+	xor a
+	ld [de], a
+	inc de
+	ld [de], a
+	ld hl, BattleText_WallShattered
+	jmp StdBattleTextbox
+
 BattleCommand_CheckSafeguard:
 	ld hl, wEnemyScreens
 	ldh a, [hBattleTurn]
