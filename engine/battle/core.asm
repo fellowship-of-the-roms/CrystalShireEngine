@@ -911,6 +911,12 @@ Battle_PlayerFirst:
 	ld [wEnemyGoesFirst], a
 	call SetEnemyTurn
 	farcall AI_SwitchOrTryItem
+	jr nc, .player_turn
+	; Spikes can knock out the replacement before the player attacks.
+	call HasEnemyFainted
+	jmp z, HandleEnemyMonFaint
+	scf ; the opponent already acted
+.player_turn
 	push af
 	call PlayerTurn_EndOpponentProtectEndureDestinyBond
 	pop bc
