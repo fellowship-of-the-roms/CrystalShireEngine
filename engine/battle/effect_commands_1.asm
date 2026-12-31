@@ -36,6 +36,8 @@ DoTurn:
 	ret nz
 
 	call UpdateMoveData
+	call DoMove
+	jmp RecordMirrorMove
 
 DoMove:
 ; Get the user's move effect.
