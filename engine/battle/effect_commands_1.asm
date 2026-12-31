@@ -2229,21 +2229,7 @@ GetFailureResultText:
 	and EFFECTIVENESS_MASK
 	ret z
 
-	ld hl, wCurDamage
-	ld a, [hli]
-	ld b, [hl]
-rept 3
-	srl a
-	rr b
-endr
-	ld [hl], b ; no-optimize *hl++|*hl-- = b|c|d|e (a is used)
-	dec hl
-	ld [hli], a
-	or b
-	jr nz, .do_at_least_1_damage
-	inc a
-	ld [hl], a
-.do_at_least_1_damage
+	call GetCrashDamage
 	ld hl, CrashedText
 	call StdBattleTextbox
 	ld a, $1
@@ -2254,6 +2240,43 @@ endr
 	and a
 	jmp nz, DoEnemyDamage
 	jmp DoPlayerDamage
+
+GetCrashDamage:
+; Crash for half the would-be damage, at least 1 HP, capped at half
+; the target's maximum HP. Apply both bounds before halving.
+	ld hl, wCurDamage
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+	and a
+	jr nz, .cap_damage
+	ld a, c
+	cp 2
+	jr nc, .cap_damage
+	ld c, 2
+.cap_damage
+	ld hl, wEnemyMonMaxHP + 1
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_max_hp
+	ld hl, wBattleMonMaxHP + 1
+.got_max_hp
+	ld a, [hld]
+	sub c
+	ld a, [hl]
+	sbc b
+	jr nc, .halve
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+.halve
+	srl b
+	rr c
+	ld hl, wCurDamage
+	ld a, b
+	ld [hli], a
+	ld [hl], c
+	ret
 
 FailText_CheckOpponentProtect:
 	call CheckProtectedOpponent
