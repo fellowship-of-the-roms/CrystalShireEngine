@@ -7,6 +7,11 @@ These pages are for documenting pieces of the [pokecrystal](https://github.com/p
 - [design_flaws.md](design_flaws.md)
 
 
+## Game mechanics
+
+- [Differences from Generation II](gen2_deviations.md)
+
+
 ## Map event scripts
 
 - [map_event_scripts.md](map_event_scripts.md)
