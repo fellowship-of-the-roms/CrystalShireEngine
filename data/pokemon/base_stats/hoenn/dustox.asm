@@ -6,7 +6,7 @@
 
 	db BUG, POISON ; type
 	db 45 ; catch rate
-	db 161 ; base exp
+	db 160 ; base exp
 	dw NO_ITEM, NO_ITEM ; items
 	db GENDER_F50 ; gender ratio
 	db 15 ; step cycles to hatch
