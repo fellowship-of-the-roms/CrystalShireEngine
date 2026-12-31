@@ -24,7 +24,8 @@ DEF RESERVED_GAME_VERSION EQU 4
 
 ; save file corruption check values
 DEF SAVE_CHECK_VALUE_1 EQU 99
-DEF SAVE_CHECK_VALUE_2 EQU 127
+DEF LEGACY_SAVE_CHECK_VALUE_2 EQU 127 ; move table checksum only
+DEF SAVE_CHECK_VALUE_2 EQU 128 ; move and item table checksum
 
 ; RTC halted check value
 DEF RTC_HALT_VALUE EQU $1234
