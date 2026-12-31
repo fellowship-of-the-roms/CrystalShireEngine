@@ -87,29 +87,38 @@ BattleCommand_Screen:
 	farjp BattleEffect_ButItFailed
 
 BattleCommand_Recoil:
+; Double-Edge and Volt Tackle cost a third of the HP actually lost.
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+	call GetMoveIndexFromID
+	ld b, h
+	ld c, l
+	ld hl, .third_recoil_moves
+	ld de, 2
+	call IsInWordArray
+	ld a, 4
+	sbc 0 ; carry means one third
+	ldh [hDivisor], a
+	ld a, [wCurDamage]
+	ldh [hDividend], a
+	ld a, [wCurDamage + 1]
+	ldh [hDividend + 1], a
+	ld b, 2
+	call Divide
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	or b
+	jr nz, .min_damage
+	inc c
+.min_damage
 	ld hl, wBattleMonMaxHP
 	ldh a, [hBattleTurn]
 	and a
 	jr z, .got_hp
 	ld hl, wEnemyMonMaxHP
 .got_hp
-	ld a, BATTLE_VARS_MOVE_ANIM
-	call GetBattleVar
-	ld d, a
-; get 1/4 damage or 1 HP, whichever is higher
-	ld a, [wCurDamage]
-	ld b, a
-	ld a, [wCurDamage + 1]
-	ld c, a
-	srl b
-	rr c
-	srl b
-	rr c
-	ld a, b
-	or c
-	jr nz, .min_damage
-	inc c
-.min_damage
 	ld a, [hli]
 	ld [wHPBuffer1 + 1], a
 	ld a, [hl]
@@ -147,6 +156,11 @@ BattleCommand_Recoil:
 	call RefreshBattleHuds
 	ld hl, RecoilText
 	jmp StdBattleTextbox
+
+.third_recoil_moves
+	dw DOUBLE_EDGE
+	dw VOLT_TACKLE
+	dw -1
 
 BattleCommand_TrapTarget:
 	ld a, [wAttackMissed]

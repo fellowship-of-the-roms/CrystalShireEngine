@@ -377,7 +377,7 @@ MovesGen3:
 	move EFFECT_SPEED_DOWN_HIT,     55, GROUND,         95, 15, 100      ;MUD_SHOT
 	move EFFECT_POISON_HIT,         50, POISON,        100, 25,  10      ;POISON_TAIL
 	move EFFECT_THIEF,              40, NORMAL,        100, 40, 100      ;COVET
-	move EFFECT_NORMAL_HIT,        120, ELECTRIC,      100, 15,  10      ;VOLT_TACKLE EFFECT_VOLT_TACKLE
+	move EFFECT_RECOIL_HIT,        120, ELECTRIC,      100, 15,   0      ;VOLT_TACKLE
 	move EFFECT_ALWAYS_HIT,         60, GRASS,         100, 20,   0      ;MAGICAL_LEAF
 	move EFFECT_NORMAL_HIT,          0, WATER,         100, 15,   0      ;WATER_SPORT
 	move EFFECT_NORMAL_HIT,          0, PSYCHIC_TYPE,  100, 20,   0      ;CALM_MIND EFFECT_CALM_MIND
