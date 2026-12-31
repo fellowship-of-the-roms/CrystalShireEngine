@@ -3885,6 +3885,18 @@ BattleCommand_BurnTarget:
 	ret nz
 	jr .burn
 
+.failed
+	jmp BattleEffect_DidntAffectProtect
+
+.check_immunity
+	ld c, FIRE
+	call CheckIfTargetMatchesType
+	ret z
+	call GetOpponentItem
+	ld a, b
+	cp HELD_PREVENT_BURN
+	ret
+
 .direct
 ; Will-O-Wisp can't thaw an already frozen target.
 	ld a, [wAttackMissed]
@@ -3914,18 +3926,6 @@ BattleCommand_BurnTarget:
 	call StdBattleTextbox
 
 	farjp UseHeldStatusHealingItem
-
-.failed
-	jmp BattleEffect_DidntAffectProtect
-
-.check_immunity
-	ld c, FIRE
-	call CheckIfTargetMatchesType
-	ret z
-	call GetOpponentItem
-	ld a, b
-	cp HELD_PREVENT_BURN
-	ret
 
 Defrost:
 	ld a, [hl]
