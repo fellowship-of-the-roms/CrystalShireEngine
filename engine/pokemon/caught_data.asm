@@ -68,12 +68,11 @@ CheckPartyFullAfterContest:
 	call GetPartyLocation
 	ld a, [hl]
 	ld [wCurPartyLevel], a
-	call SetCaughtData
 	ld a, [wPartyCount]
 	dec a
-	ld hl, wPartyMon1CaughtLocation
+	ld hl, wPartyMon1CaughtData
 	call GetPartyLocation
-	ld [hl], LANDMARK_NATIONAL_PARK
+	call .RecordCatch
 	xor a
 	ld [wContestMonSpecies], a
 	and a ; BUGCONTEST_CAUGHT_MON
@@ -122,14 +121,20 @@ CheckPartyFullAfterContest:
 
 	ld a, [wBufferMonLevel]
 	ld [wCurPartyLevel], a
-	call SetBoxMonCaughtData
-	ld hl, wBufferMonCaughtLocation
-	ld [hl], LANDMARK_NATIONAL_PARK
+	ld hl, wBufferMonCaughtData
+	call .RecordCatch
 	farcall UpdateStorageBoxMonFromTemp
 	xor a
 	ld [wContestMon], a
 	ld a, BUGCONTEST_BOXED_MON
 	ld [wScriptVar], a
+	ret
+
+.RecordCatch:
+; The prize may have replaced wCurItem by the time the catch is kept.
+	ld a, LOW(PARK_BALL) + 1
+	call SetCaughtDataWithBall
+	ld [hl], LANDMARK_NATIONAL_PARK
 	ret
 
 .NoHandoff:
@@ -152,18 +157,20 @@ SetCaughtData:
 	ld hl, wPartyMon1CaughtData
 	call GetPartyLocation
 SetBoxmonOrEggmonCaughtData:
-	ld a, [wTimeOfDay]
-	inc a
-	rrca
-	rrca
-	and CAUGHT_TIME_MASK
-	ld b, a
 	ld a, [wCurItem]
 	push hl
 	call GetItemIndexFromID
 	ld a, l
 	pop hl
 	inc a
+SetCaughtDataWithBall:
+; a = stored ball number, hl = caught data. Return hl at the location.
+	ld b, a
+	ld a, [wTimeOfDay]
+	inc a
+	rrca
+	rrca
+	and CAUGHT_TIME_MASK
 	or b
 	ld [hli], a
 	ld a, [wPlayerGender]
