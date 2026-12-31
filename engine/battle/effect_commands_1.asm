@@ -5191,11 +5191,7 @@ BattleCommand_FlinchTarget:
 	call CheckSubstituteOpp
 	ret nz
 
-	ld a, BATTLE_VARS_STATUS_OPP
-	call GetBattleVar
-	and 1 << FRZ | SLP_MASK
-	ret nz
-
+; Sleep and freeze resolve before flinching when the target tries to move.
 	call CheckOpponentWentFirst
 	ret nz
 
