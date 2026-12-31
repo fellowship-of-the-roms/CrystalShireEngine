@@ -79,11 +79,13 @@ MoveTableGarbageCollection:
 	endr
 	ld a, [wNamedObjectIndex] ;or any of its aliases...
 	call .set_bit
+	; Keep delayed attacks live after their users have switched out.
+	___conversion_bitmap_check_values .set_bit, wPlayerFutureSightMove, wEnemyFutureSightMove
 	; only valid sometimes
 	___conversion_bitmap_check_values .set_bit, wCurPlayerMove, wCurEnemyMove, wDisabledMove, wEnemyDisabledMove, wUnusedPlayerLockedMove, \
 	                                            wLastPlayerMove, wLastEnemyMove, wLastPlayerCounterMove, wLastEnemyCounterMove, \
 	                                            wPlayerTrappingMove, wEnemyTrappingMove, wPlayerMoveStructAnimation, wEnemyMoveStructAnimation, \
-	                                            wPlayerFutureSightMove, wEnemyFutureSightMove, wPutativeTMHMMove
+	                                            wPutativeTMHMMove
 	pop af
 	ldh [rSVBK], a
 	___conversion_bitmap_free_unused wMoveIndexTable, MOVE_TABLE
