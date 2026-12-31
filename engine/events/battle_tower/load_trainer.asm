@@ -165,10 +165,12 @@ LoadRandomBattleTowerMon:
 	cp LOW(wBT_OTMon1)
 	jr z, .got_index
 	inc l
+	inc b
 	inc c
 	cp LOW(wBT_OTMon2)
 	jr z, .got_index
 	inc l
+	inc b
 	inc c
 .got_index
 	ld a, [wTempSpecies]
