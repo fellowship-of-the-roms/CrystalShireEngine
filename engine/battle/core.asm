@@ -161,6 +161,13 @@ BattleTurn:
 	call UpdateBattleMonInParty
 	farcall AIChooseMove
 
+; A turn counts even if the battler can't move or uses an item.
+; Count once before choosing actions. Called moves share the same turn.
+	ld hl, wPlayerTurnsTaken
+	call .count_turn
+	ld hl, wEnemyTurnsTaken
+	call .count_turn
+
 	call CheckPlayerLockedIn
 	jr c, .skip_iteration
 .loop1
@@ -202,6 +209,12 @@ BattleTurn:
 	and a
 	ret nz
 	jr .loop
+
+.count_turn
+	inc [hl]
+	ret nz
+	dec [hl]
+	ret
 
 HandleBetweenTurnEffects:
 	ldh a, [hSerialConnectionStatus]

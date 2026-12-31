@@ -119,6 +119,15 @@ ResetBatonPassStatus:
 	res SUBSTATUS_NIGHTMARE, [hl]
 .ok
 
+	; The recipient gets its own first turn.
+	ld hl, wPlayerTurnsTaken
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .reset_turns
+	ld hl, wEnemyTurnsTaken
+.reset_turns
+	ld [hl], 0
+
 	; Disable isn't passed.
 	call ResetActorDisable
 
