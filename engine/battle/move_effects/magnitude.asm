@@ -18,7 +18,7 @@ BattleCommand_GetMagnitude:
 	ld a, [hl]
 	ld [wTextDecimalByte], a
 	ld hl, MagnitudeText
-	farcall DelayedMoveText
+	call DelayedMoveText
 	pop de
 	pop bc
 	ret

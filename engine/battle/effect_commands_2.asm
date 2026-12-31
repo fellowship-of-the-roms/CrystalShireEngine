@@ -273,8 +273,6 @@ INCLUDE "engine/battle/move_effects/mirror_coat.asm"
 
 INCLUDE "engine/battle/move_effects/rapid_spin.asm"
 
-INCLUDE "engine/battle/move_effects/magnitude.asm"
-
 INCLUDE "engine/battle/move_effects/perish_song.asm"
 
 INCLUDE "engine/battle/move_effects/spikes.asm"
