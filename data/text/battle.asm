@@ -292,6 +292,14 @@ BattleText_UserHurtBySpikes:
 	line "hurt by SPIKES!"
 	prompt
 
+RecycledItemText:
+	text "<USER>"
+	line "found a"
+	cont "@"
+	text_ram wStringBuffer1
+	text "!"
+	prompt
+
 RecoveredUsingText:
 	text "<TARGET>"
 	line "recovered using a"

@@ -30,6 +30,15 @@ ConsumeHeldItem:
 	jmp PopBCDEHL
 
 .ok
+; The item belongs to the opponent of hBattleTurn.
+	ld hl, wEnemyUsedItem
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .save
+	ld hl, wPlayerUsedItem
+.save
+	ld a, [de]
+	ld [hl], a
 	xor a
 	ld [de], a
 	pop af

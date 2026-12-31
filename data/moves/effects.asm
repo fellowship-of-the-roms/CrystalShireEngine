@@ -1446,6 +1446,13 @@ TripleKick:
 	kingsrock
 	endmove
 
+Recycle:
+	checkobedience
+	usedmovetext
+	doturn
+	recycle
+	endmove
+
 Thief:
 	checkobedience
 	usedmovetext
