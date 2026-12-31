@@ -936,7 +936,7 @@ Battle_EnemyFirst:
 	ld [wEnemyGoesFirst], a
 	farcall AI_SwitchOrTryItem
 	jr c, .switch_item
-	call EnemyTurn_EndOpponentProtectEndureDestinyBond
+	call EnemyTurn_EndOpponentProtectEndure
 	ld a, [wForcedSwitch]
 	and a
 	ret nz
@@ -947,7 +947,7 @@ Battle_EnemyFirst:
 
 .switch_item
 	call RefreshBattleHuds
-	call PlayerTurn_EndOpponentProtectEndureDestinyBond
+	call PlayerTurn_EndOpponentProtectEndure
 	ld a, [wForcedSwitch]
 	and a
 	ret nz
@@ -972,7 +972,7 @@ Battle_PlayerFirst:
 	scf ; the opponent already acted
 .player_turn
 	push af
-	call PlayerTurn_EndOpponentProtectEndureDestinyBond
+	call PlayerTurn_EndOpponentProtectEndure
 	pop bc
 	ld a, [wForcedSwitch]
 	and a
@@ -988,7 +988,7 @@ Battle_PlayerFirst:
 	call LoadTilemapToTempTilemap
 	call TryEnemyFlee
 	jmp c, WildFled_EnemyFled_LinkBattleCanceled
-	call EnemyTurn_EndOpponentProtectEndureDestinyBond
+	call EnemyTurn_EndOpponentProtectEndure
 	ld a, [wForcedSwitch]
 	and a
 	ret nz
@@ -1003,28 +1003,26 @@ Battle_PlayerFirst:
 	ld [wBattlePlayerAction], a
 	ret
 
-PlayerTurn_EndOpponentProtectEndureDestinyBond:
+PlayerTurn_EndOpponentProtectEndure:
 	call SetPlayerTurn
 	call EndUserDestinyBond
 	farcall DoPlayerTurn
-	jr EndOpponentProtectEndureDestinyBond
+	jr EndOpponentProtectEndure
 
-EnemyTurn_EndOpponentProtectEndureDestinyBond:
+EnemyTurn_EndOpponentProtectEndure:
 	call SetEnemyTurn
 	call EndUserDestinyBond
 	farcall DoEnemyTurn
 ; fallthrough
-EndOpponentProtectEndureDestinyBond:
+EndOpponentProtectEndure:
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVarAddr
 	res SUBSTATUS_PROTECT, [hl]
 	res SUBSTATUS_ENDURE, [hl]
-	ld a, BATTLE_VARS_SUBSTATUS5_OPP
-	call GetBattleVarAddr
-	res SUBSTATUS_DESTINY_BOND, [hl]
 	ret
 
 EndUserDestinyBond:
+; The bond lasts until this battler's next action.
 	ld a, BATTLE_VARS_SUBSTATUS5
 	call GetBattleVarAddr
 	res SUBSTATUS_DESTINY_BOND, [hl]
