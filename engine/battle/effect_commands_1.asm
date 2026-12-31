@@ -2704,17 +2704,14 @@ DoubleStatIfSpeciesHoldingItem:
 ; If the attacking monster is species bc and
 ; it's holding item d, double the stat in hl.
 
-	push hl
-	ld a, MON_SPECIES
-	call BattlePartyAttr
-
+; Thick Club and Light Ball follow the active species after Transform.
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [hl]
-	jr z, .CompareSpecies
-	ld a, [wTempEnemyMonSpecies]
-.CompareSpecies:
-
+	ld a, [wBattleMonSpecies]
+	jr z, .compare_species
+	ld a, [wEnemyMonSpecies]
+.compare_species
+	push hl
 	call GetPokemonIndexFromID
 	ld a, h
 	cp b
