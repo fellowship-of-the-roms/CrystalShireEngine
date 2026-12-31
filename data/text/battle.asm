@@ -118,6 +118,11 @@ BattleText_SafeguardFaded:
 	line "SAFEGUARD faded!"
 	prompt
 
+BattleText_WallShattered:
+	text "The wall"
+	line "shattered!"
+	prompt
+
 BattleText_MonsLightScreenFell:
 	text_ram wStringBuffer1
 	text " #MON's"

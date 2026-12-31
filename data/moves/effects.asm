@@ -1005,6 +1005,28 @@ Transform:
 	transform
 	endmove
 
+BrickBreak:
+	checkobedience
+	usedmovetext
+	doturn
+	checkhit
+	breakscreens
+	critical
+	damagestats
+	damagecalc
+	stab
+	damagevariation
+	clearmissdamage
+	moveanim
+	failuretext
+	applydamage
+	criticaltext
+	supereffectivetext
+	checkfaint
+	buildopponentrage
+	kingsrock
+	endmove
+
 LightScreen:
 Reflect:
 	checkobedience

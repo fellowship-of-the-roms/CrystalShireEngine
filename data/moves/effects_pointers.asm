@@ -131,7 +131,7 @@ MoveEffectsPointers:
 	dw BatonPass
 	dw Pursuit
 	dw RapidSpin
-	dw NormalHit
+	dw BrickBreak
 	dw NormalHit
 	dw MorningSun
 	dw Synthesis
