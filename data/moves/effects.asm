@@ -1033,6 +1033,15 @@ TriAttack:
 	tristatuschance
 	endmove
 
+DoBurn:
+	checkobedience
+	usedmovetext
+	doturn
+	checkhit
+	checksafeguard
+	burntarget
+	endmove
+
 Toxic:
 DoPoison:
 	checkobedience
