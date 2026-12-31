@@ -2348,10 +2348,24 @@ BattleCommand_CheckFaint:
 	or [hl]
 	ret nz
 
+; Gen III clears Destiny Bond's trigger before each strike, even the last.
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_MULTI_HIT
+	jr z, .multiple_hit_raise_sub
+	cp EFFECT_DOUBLE_HIT
+	jr z, .multiple_hit_raise_sub
+	cp EFFECT_POISON_MULTI_HIT
+	jr z, .multiple_hit_raise_sub
+	cp EFFECT_TRIPLE_KICK
+	jr z, .multiple_hit_raise_sub
+	cp EFFECT_BEAT_UP
+	jr z, .multiple_hit_raise_sub
+
 	ld a, BATTLE_VARS_SUBSTATUS5_OPP
 	call GetBattleVar
 	bit SUBSTATUS_DESTINY_BOND, a
-	jr z, .no_dbond
+	jr z, EndMoveEffect
 
 	ld hl, TookDownWithItText
 	call StdBattleTextbox
@@ -2396,20 +2410,6 @@ BattleCommand_CheckFaint:
 	call BattleCommand_SwitchTurn
 
 	jr EndMoveEffect
-
-.no_dbond
-	ld a, BATTLE_VARS_MOVE_EFFECT
-	call GetBattleVar
-	cp EFFECT_MULTI_HIT
-	jr z, .multiple_hit_raise_sub
-	cp EFFECT_DOUBLE_HIT
-	jr z, .multiple_hit_raise_sub
-	cp EFFECT_POISON_MULTI_HIT
-	jr z, .multiple_hit_raise_sub
-	cp EFFECT_TRIPLE_KICK
-	jr z, .multiple_hit_raise_sub
-	cp EFFECT_BEAT_UP
-	jr nz, EndMoveEffect
 
 .multiple_hit_raise_sub
 	call BattleCommand_RaiseSub
