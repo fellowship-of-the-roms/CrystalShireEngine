@@ -509,8 +509,7 @@ wPlayerMinimized:: db
 
 wPlayerScreens::
 ; bit
-; 0 spikes
-; 1
+; 0-1 Spikes layers
 ; 2 safeguard
 ; 3 light screen
 ; 4 reflect
