@@ -27,4 +27,5 @@ IsHMMove::
 	dw ROCK_SMASH
 	dw WATERFALL
 	dw DIVE
+	dw WHIRLPOOL ; still required on Johto maps
 	dw -1 ; end
