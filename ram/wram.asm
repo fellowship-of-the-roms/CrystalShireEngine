@@ -428,6 +428,7 @@ wBattleScriptBufferAddress:: dw
 wTurnEnded:: db
 
 wIsConfusionDamage:: db
+wFocusBandActivated:: db
 
 wPlayerStats::
 wPlayerAttack::  dw
