@@ -1727,9 +1727,9 @@ Pursuit:
 	critical
 	damagestats
 	damagecalc
+	pursuit
 	stab
 	damagevariation
-	pursuit
 	checkhit
 	moveanim
 	failuretext

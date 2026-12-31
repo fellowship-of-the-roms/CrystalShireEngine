@@ -1590,7 +1590,12 @@ BattleCommand_CheckHit:
 	call GetBattleVar
 	cp EFFECT_ALWAYS_HIT
 	ret z
+	cp EFFECT_PURSUIT
+	jr nz, .check_accuracy
+	farcall CheckPursuitSwitch
+	ret nz
 
+.check_accuracy
 	call .StatModifiers
 
 	ld a, [wPlayerMoveStruct + MOVE_ACC]
