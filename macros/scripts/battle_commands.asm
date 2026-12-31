@@ -175,7 +175,7 @@ DEF EFFECT_COMMANDS_1 EQU const_value - 1
 	command beatup                  ; a7
 	command kickcounter             ; a8
 	command triplekick              ; a9
-	command effect0xaa              ; aa
+	const_skip                      ; aa (formerly ragedamage)
 	command buildopponentrage       ; ab
 	command rage                    ; ac
 	command payday                  ; ad
