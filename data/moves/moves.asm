@@ -344,7 +344,7 @@ MovesGen3:
 	move EFFECT_HYPER_BEAM,        150, WATER,          90,  5,   0      ;HYDRO_CANNON
 	move EFFECT_ATTACK_UP_HIT,     100, STEEL,          85, 10,  20      ;METEOR_MASH
 	move EFFECT_FLINCH_HIT,         30, GHOST,         100, 15,  30      ;ASTONISH
-	move EFFECT_NORMAL_HIT,         50, NORMAL,        100, 10,   0      ;WEATHER_BALL
+	move EFFECT_WEATHER_BALL,       50, NORMAL,        100, 10,   0      ;WEATHER_BALL
 	move EFFECT_HEAL_BELL,           0, GRASS,         100,  5,   0      ;AROMATHERAPY
 	move EFFECT_SP_DEF_DOWN,         0, DARK,          100, 20,   0      ;FAKE_TEARS EFFECT_SP_DEF_DOWN_2
 	move EFFECT_NORMAL_HIT,         55, FLYING,         95, 25,   0      ;AIR_CUTTER

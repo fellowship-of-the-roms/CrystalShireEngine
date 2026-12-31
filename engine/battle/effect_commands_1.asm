@@ -1188,6 +1188,16 @@ BattleCommand_Stab:
 	call CompareMove
 	ret z
 
+; In Gen III Weather Ball doubles the damage including the constant.
+	ld a, [wBattleWeather]
+	and a
+	jr z, .normal_damage
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_WEATHER_BALL
+	jr nz, .normal_damage
+	farcall DoubleDamage
+.normal_damage
 	ld hl, wBattleMonType1
 	ld a, [hli]
 	ld b, a
@@ -2366,7 +2376,30 @@ DittoMetalPowder:
 	ld c, l
 	ret
 
+SetWeatherBallType:
+; Pick the type at execution time, before choosing physical or special stats.
+	ld a, [wBattleWeather]
+	ld c, a
+	ld b, 0
+	ld hl, .Types
+	add hl, bc
+	ld b, [hl]
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVarAddr
+	ld [hl], b
+	ret
+
+.Types
+	assert WEATHER_NONE == 0 && WEATHER_RAIN == 1 && WEATHER_SUN == 2
+	assert WEATHER_SANDSTORM == 3 && WEATHER_HAIL == 4
+	db NORMAL, WATER, FIRE, ROCK, ICE
+
 BattleCommand_DamageStats:
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_WEATHER_BALL
+	call z, SetWeatherBallType
+
 	ldh a, [hBattleTurn]
 	and a
 	jmp nz, EnemyAttackDamage
