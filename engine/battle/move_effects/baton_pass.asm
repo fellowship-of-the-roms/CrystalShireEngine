@@ -55,6 +55,9 @@ BattleCommand_BatonPass:
 	ld [wEnemySwitchMonIndex], a
 	ld hl, EnemySwitch_SetMode
 	call CallBattleCore
+	; Pursuit hits the recipient at normal power after Baton Pass.
+	xor a
+	ld [wEnemyIsSwitching], a
 	ld hl, ResetBattleParticipants
 	call CallBattleCore
 	ld a, TRUE
