@@ -1585,14 +1585,6 @@ BattleCommand_CheckHit:
 
 	call .StatModifiers
 
-	ld a, [wPlayerMoveStruct + MOVE_ACC]
-	ld b, a
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .BrightPowder
-	ld a, [wEnemyMoveStruct + MOVE_ACC]
-	ld b, a
-
 .BrightPowder:
 	push bc
 	call GetOpponentItem
@@ -1752,75 +1744,56 @@ BattleCommand_CheckHit:
 	ld c, a
 
 .got_acc_eva
-	cp b
-	jr c, .skip_foresight_check
-
-	; if the target's evasion is greater than the user's accuracy,
-	; check the target's foresight status
+; Foresight ignores the target's evasion, including any reductions.
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_IDENTIFIED, a
-	ret nz
+	jr z, .combine
+	ld c, BASE_STAT_LEVEL
 
-.skip_foresight_check
-	; subtract evasion from 14
-	ld a, MAX_STAT_LEVEL + 1
+.combine
+; Index the table once using accuracy minus evasion, clamped to -6..+6.
+	ld a, b
 	sub c
-	ld c, a
-	; store the base move accuracy for math ops
+	ld b, [hl]
+	ret z
+	add BASE_STAT_LEVEL - 1
+	bit 7, a
+	jr z, .not_below
 	xor a
-	ldh [hMultiplicand + 0], a
-	ldh [hMultiplicand + 1], a
-	ld a, [hl]
+.not_below
+	cp MAX_STAT_LEVEL
+	jr c, .in_range
+	ld a, MAX_STAT_LEVEL - 1
+.in_range
+	add a
+	ld c, a
+	ld a, b
 	ldh [hMultiplicand + 2], a
-	push hl
-	ld d, 2 ; do this twice, once for the user's accuracy and once for the target's evasion
-
-.accuracy_loop
-	; look up the multiplier from the table
-	push bc
+	xor a
+	ldh [hMultiplicand + 1], a
+	ldh [hMultiplicand], a
+	ld b, a
 	ld hl, AccuracyLevelMultipliers
-	dec b
-	sla b
-	ld c, b
-	ld b, 0
 	add hl, bc
-	pop bc
-	; multiply by the first byte in that row...
 	ld a, [hli]
 	ldh [hMultiplier], a
 	call Multiply
-	; ... and divide by the second byte
 	ld a, [hl]
 	ldh [hDivisor], a
 	ld b, 4
 	call Divide
-	; minimum accuracy is $0001
-	ldh a, [hQuotient + 3]
-	ld b, a
-	ldh a, [hQuotient + 2]
-	or b
-	jr nz, .min_accuracy
-	ldh [hQuotient + 2], a
-	ld a, 1
-	ldh [hQuotient + 3], a
 
-.min_accuracy
-	; do the same thing to the target's evasion
-	ld b, c
-	dec d
-	jr nz, .accuracy_loop
-
-	; if the result is more than 2 bytes, max out at 100%
+; Return the adjusted accuracy in b, between 1 and 255.
 	ldh a, [hQuotient + 2]
 	and a
+	ld b, -1
+	ret nz
 	ldh a, [hQuotient + 3]
-	jr z, .finish_accuracy
-	ld a, $ff
-
-.finish_accuracy
-	pop hl
-	ld [hl], a
+	ld b, a
+	and a
+	ret nz
+	inc b
 	ret
 
 INCLUDE "data/battle/accuracy_multipliers.asm"
