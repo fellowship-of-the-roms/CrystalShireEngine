@@ -2076,17 +2076,16 @@ BattleRestorePP:
 	cp [hl]
 	jr nz, .next
 	push hl
-	push de
 	push bc
-rept NUM_MOVES + 2 ; wBattleMonPP - wBattleMonMoves
-	inc de
-endr
 	ld bc, MON_PP - MON_MOVES
 	add hl, bc
 	ld a, [hl]
-	ld [de], a
+	ld h, d
+	ld l, e
+	ld bc, wBattleMonPP - wBattleMonMoves
+	add hl, bc
+	ld [hl], a
 	pop bc
-	pop de
 	pop hl
 
 .next
