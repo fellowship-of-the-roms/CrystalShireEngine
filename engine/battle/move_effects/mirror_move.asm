@@ -1,24 +1,23 @@
 BattleCommand_MirrorMove:
-	call ClearLastMove
+	call ClearLastCounterMove
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVarAddr
 
-	ld a, BATTLE_VARS_LAST_COUNTER_MOVE_OPP
-	call GetBattleVar
+	ldh a, [hBattleTurn]
 	and a
-	jr z, .failed
-
-	call CheckUserMove
+	ld a, [wPlayerLastTakenMove]
+	jr z, .got_move
+	ld a, [wEnemyLastTakenMove]
+.got_move
+	and a
 	jr nz, .use
 
-.failed
 	ld hl, MirrorMoveFailedText
 	call AnimateFailedMoveText
 	jmp EndMoveEffect
 
 .use
-	ld a, b
 	ld [hl], a
 	ld [wNamedObjectIndex], a
 
@@ -44,3 +43,35 @@ BattleCommand_MirrorMove:
 .done
 	call BattleCommand_MoveDelay
 	jmp ResetTurn
+
+; Keep the most recent eligible move even if its user subsequently switches.
+RecordMirrorMove:
+	ld a, [wAttackMissed]
+	and a
+	ret nz
+	call CheckUserIsCharging
+	ret nz
+	ld a, BATTLE_VARS_SUBSTATUS3
+	call GetBattleVar
+	bit SUBSTATUS_CHARGED, a
+	ret nz
+
+	ld a, BATTLE_VARS_LAST_COUNTER_MOVE
+	call GetBattleVar
+	and a
+	ret z
+	ld b, a
+	ld hl, UnmirrorableMoves
+	call CheckMoveInList
+	ret c
+
+	ld hl, wEnemyLastTakenMove
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .save
+	ld hl, wPlayerLastTakenMove
+.save
+	ld [hl], b
+	ret
+
+INCLUDE "data/moves/mirror_move.asm"

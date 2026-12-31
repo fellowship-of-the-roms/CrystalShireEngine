@@ -11,7 +11,7 @@ BattleCommand_Mimic:
 	jr nz, .fail
 	call CheckProtectedOpponent
 	jr nz, .fail
-	ld a, BATTLE_VARS_LAST_COUNTER_MOVE_OPP
+	ld a, BATTLE_VARS_LAST_MOVE_OPP
 	call GetBattleVar
 	and a
 	jr z, .fail
@@ -36,7 +36,7 @@ BattleCommand_Mimic:
 	dec hl
 	cp [hl]
 	jr nz, .find_mimic
-	ld a, BATTLE_VARS_LAST_COUNTER_MOVE_OPP
+	ld a, BATTLE_VARS_LAST_MOVE_OPP
 	call GetBattleVar
 	ld [hl], a
 	ld [wNamedObjectIndex], a
