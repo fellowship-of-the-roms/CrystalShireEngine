@@ -3131,9 +3131,10 @@ BattleCommand_ConstantDamage:
 	jr z, .reversal_got_hp
 	ld hl, wEnemyMonHP
 .reversal_got_hp
+; Divide 48 * current HP by the full maximum HP. The quotient is at most 48.
+	assert 48 * MAX_STAT_VALUE <= $ffff
 	xor a
-	ldh [hDividend], a
-	ldh [hMultiplicand + 0], a
+	ldh [hMultiplicand], a
 	ld a, [hli]
 	ldh [hMultiplicand + 1], a
 	ld a, [hli]
@@ -3141,36 +3142,24 @@ BattleCommand_ConstantDamage:
 	ld a, 48
 	ldh [hMultiplier], a
 	call Multiply
+
+; Add -max HP until the next subtraction would underflow.
 	ld a, [hli]
-	ld b, a
+	cpl
+	ld d, a
 	ld a, [hl]
-	ldh [hDivisor], a
-	ld a, b
-	and a
-	jr z, .skip_to_divide
-
-	ldh a, [hProduct + 4]
-	srl b
-	rra
-	srl b
-	rra
-	ldh [hDivisor], a
+	cpl
+	ld e, a
+	inc de
 	ldh a, [hProduct + 2]
-	ld b, a
-	srl b
+	ld h, a
 	ldh a, [hProduct + 3]
-	rra
-	srl b
-	rra
-	ldh [hDividend + 3], a
-	ld a, b
-	ldh [hDividend + 2], a
-
-.skip_to_divide
-	ld b, 4
-	call Divide
-	ldh a, [hQuotient + 3]
-	ld b, a
+	ld l, a
+	ld b, -1
+.divide_hp
+	inc b
+	add hl, de
+	jr c, .divide_hp
 	ld hl, FlailReversalPower
 
 .reversal_loop
