@@ -311,7 +311,7 @@ MovesGen3:
 	move EFFECT_NORMAL_HIT,          0, GRASS,         100, 20,   0      ;INGRAIN
 	move EFFECT_NORMAL_HIT,        120, FIGHTING,      100,  5,   0      ;SUPERPOWER EFFECT_SUPERPOWER
 	move EFFECT_NORMAL_HIT,          0, PSYCHIC_TYPE,  100, 15,   0      ;MAGIC_COAT
-	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 10,   0      ;RECYCLE
+	move EFFECT_RECYCLE,             0, NORMAL,        100, 10,   0      ;RECYCLE
 	move EFFECT_NORMAL_HIT,         60, FIGHTING,      100, 10, 100      ;REVENGE EFFECT_REVENGE
 	move EFFECT_NORMAL_HIT,         75, FIGHTING,      100, 15,   0      ;BRICK_BREAK EFFECT_BRICK_BREAK
 	move EFFECT_NORMAL_HIT,          0, NORMAL,        100, 10,   0      ;YAWN

@@ -78,7 +78,7 @@ ENDM
 	command startsandstorm          ; 47
 	command checkrollout            ; 48
 	command rolloutpower            ; 49
-	command effect0x5d              ; 4a
+	command recycle                 ; 4a
 	command furycutter              ; 4b
 	command attract                 ; 4c
 	command present                 ; 4d

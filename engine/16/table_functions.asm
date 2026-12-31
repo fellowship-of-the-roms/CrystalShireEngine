@@ -135,7 +135,7 @@ ItemTableGarbageCollection:
 		wItemBallItemID, wContestMonItem, wBattleAnimParam, \
 		wScriptVar, wCurEnemyItem, wEnemyTrainerItem1, \
 		wEnemyTrainerItem2, wNamedObjectIndex, wBaseItem1, \
-		wBaseItem2, wRegisteredItem
+		wBaseItem2, wRegisteredItem, wPlayerUsedItem, wEnemyUsedItem
 
 ; Mark pending rewards before releasing item IDs.
 	ldh a, [hSRAMBank]

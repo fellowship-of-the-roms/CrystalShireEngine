@@ -1453,22 +1453,7 @@ HandleMysteryberry:
 	farcall GetUserItem
 	ld a, [hl]
 	ld [wNamedObjectIndex], a
-	xor a
-	ld [hl], a
-	call GetPartymonItem
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .consume_item
-	ld a, [wBattleMode]
-	dec a
-	jr z, .skip_consumption
-	call GetOTPartymonItem
-
-.consume_item
-	xor a
-	ld [hl], a
-
-.skip_consumption
+	call ConsumeUserItem
 	call GetItemName
 	call SwitchTurnCore
 	call ItemRecoveryAnim
@@ -4366,24 +4351,12 @@ UseConfusionHealingItem:
 	call ItemRecoveryAnim
 	ld hl, BattleText_ItemHealedConfusion
 	call StdBattleTextbox
-	ldh a, [hBattleTurn]
-	and a
-	jr nz, .do_partymon
-	call GetOTPartymonItem
-	xor a
-	ld [bc], a
-	ld a, [wBattleMode]
-	dec a
-	ret z
-	ld [hl], $0
-	ret
+	farjp ConsumeHeldItem
 
-.do_partymon
-	call GetPartymonItem
-	xor a
-	ld [bc], a
-	ld [hl], a
-	ret
+ConsumeUserItem:
+	call SwitchTurnCore
+	farcall ConsumeHeldItem
+	jmp SwitchTurnCore
 
 HandleStatBoostingHeldItems:
 ; The effects handled here are not used in-game.
@@ -4397,75 +4370,43 @@ HandleStatBoostingHeldItems:
 	call .DoEnemy
 ; fallthrough
 .DoPlayer:
-	call GetPartymonItem
-	xor a
+	call SetPlayerTurn
 	jr .HandleItem
 
 .DoEnemy:
-	call GetOTPartymonItem
-	ld a, $1
+	call SetEnemyTurn
 .HandleItem:
-	ldh [hBattleTurn], a
-	ld d, h
-	ld e, l
-	push de
-	push bc
-	ld a, [bc]
-	ld b, a
-	farcall GetItemHeldEffect
+	farcall GetUserItem
+	ld d, [hl]
 	ld hl, HeldStatUpItems
 .loop
 	ld a, [hli]
 	cp -1
-	jr z, .finish
-	inc hl
-	inc hl
+	ret z
 	cp b
-	jr nz, .loop
-	pop bc
-	ld a, [bc]
+	jr z, .use
+	inc hl
+	inc hl
+	jr .loop
+
+.use
+	ld a, d
 	ld [wNamedObjectIndex], a
-	push bc
-	dec hl
-	dec hl
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
 	ld a, BANK(BattleCommand_AttackUp)
 	call FarCall_hl
-	pop bc
-	pop de
 	ld a, [wFailedMessage]
 	and a
 	ret nz
-	xor a
-	ld [bc], a
-	ld [de], a
+	call ConsumeUserItem
 	call GetItemName
 	ld hl, BattleText_UsersStringBuffer1Activated
 	call StdBattleTextbox
 	farjp BattleCommand_StatUpMessage
 
-.finish
-	pop bc
-	pop de
-	ret
-
 INCLUDE "data/battle/held_stat_up.asm"
-
-GetPartymonItem:
-	ld hl, wPartyMon1Item
-	ld a, [wCurBattleMon]
-	call GetPartyLocation
-	ld bc, wBattleMonItem
-	ret
-
-GetOTPartymonItem:
-	ld hl, wOTPartyMon1Item
-	ld a, [wCurOTMon]
-	call GetPartyLocation
-	ld bc, wEnemyMonItem
-	ret
 
 UpdateBattleHUDs:
 	push hl

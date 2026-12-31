@@ -75,7 +75,7 @@ BattleCommandPointers1:
 	dw BattleCommand_StartSandstorm
 	dw BattleCommand_CheckRollout
 	dw BattleCommand_RolloutPower
-	dw DoNothing
+	dw BattleCommand_Recycle
 	dw BattleCommand_FuryCutter
 	dw BattleCommand_Attract
 	dw BattleCommand_Present

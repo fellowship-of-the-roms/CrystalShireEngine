@@ -5488,6 +5488,8 @@ BattleCommand_Charge:
 	text_far _BattleDugText
 	text_end
 
+INCLUDE "engine/battle/move_effects/recycle.asm"
+
 INCLUDE "engine/battle/move_effects/mist.asm"
 
 INCLUDE "engine/battle/move_effects/focus_energy.asm"
