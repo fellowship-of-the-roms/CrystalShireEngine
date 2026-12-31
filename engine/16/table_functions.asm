@@ -127,6 +127,23 @@ ItemTableGarbageCollection:
 	; kurt temp items
 	___conversion_bitmap_check_structs wKurtApricornItems, 1, 10, .set_bit
 
+; The mart shares its list with the elevator and mailbox. While loading a
+; shop, a zero marks the first unfilled slot. Finished lists end in -1.
+	ld hl, wStateFlags
+	bit IN_MART_F, [hl]
+	jr z, .done_mart
+	ld de, wCurMartItems
+.mart_loop
+	ld a, [de]
+	and a
+	jr z, .done_mart
+	cp -1
+	jr z, .done_mart
+	call .set_bit
+	inc de
+	jr .mart_loop
+.done_mart
+
 ; check individual variables
 	___conversion_bitmap_check_values .set_bit, \
 		wBreedMon1Item, wBreedMon2Item, wBufferMonItem, \

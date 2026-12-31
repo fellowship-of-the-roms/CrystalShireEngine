@@ -2141,6 +2141,7 @@ wSolvedUnownPuzzle::
 wStateFlags::
 ; bit 0: overworld sprite updating on/off
 ; bit 1: last 12 sprite OAM structs reserved
+; bit 2: mart list in use
 ; bit 6: in text state
 ; bit 7: in scripted movement
 	db

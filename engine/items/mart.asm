@@ -13,7 +13,10 @@ OpenMartDialog::
 	call LoadMartPointer
 	ld a, [wMartType]
 	ld hl, MartTypeDialogs
-	jmp JumpTable
+	call JumpTable
+	ld hl, wStateFlags
+	res IN_MART_F, [hl]
+	ret
 
 MartTypeDialogs:
 ; entries correspond to MARTTYPE_* constants
@@ -107,6 +110,8 @@ LoadMartPointer:
 	ld [wMartJumptableIndex], a
 	ld [wBargainShopFlags], a
 	ld [wBargainShopFlags + 1], a
+	ld hl, wStateFlags
+	set IN_MART_F, [hl]
 	ret
 
 GetMart:
