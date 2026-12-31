@@ -3154,10 +3154,14 @@ AI_Status:
 	call AIGetEnemyMove
 
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	ld c, POISON
 	cp EFFECT_TOXIC
-	jr z, .poisonimmunity
+	jr z, .statusimmunity
 	cp EFFECT_POISON
-	jr z, .poisonimmunity
+	jr z, .statusimmunity
+	ld c, FIRE
+	cp EFFECT_BURN
+	jr z, .statusimmunity
 	cp EFFECT_SLEEP
 	jr z, .typeimmunity
 	cp EFFECT_PARALYZE
@@ -3169,12 +3173,12 @@ AI_Status:
 
 	jr .typeimmunity
 
-.poisonimmunity
+.statusimmunity
 	ld a, [wBattleMonType1]
-	cp POISON
+	cp c
 	jr z, .immune
 	ld a, [wBattleMonType2]
-	cp POISON
+	cp c
 	jr z, .immune
 
 .typeimmunity
