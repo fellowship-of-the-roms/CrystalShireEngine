@@ -215,57 +215,41 @@ BattleCommand_Curl:
 	ret
 
 BattleCommand_BuildOpponentRage:
-.start
-	ld a, [wAttackMissed]
-	and a
-	ret nz
-
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVar
 	bit SUBSTATUS_RAGE, a
 	ret z
+	ld a, [wHitSubstitute]
+	and a
+	ret nz
+	ld hl, wCurDamage
+	ld a, [hli]
+	or [hl]
+	ret z
 
-	ld de, wEnemyRageCounter
+; Gain one Attack stage for each damaging hit, even on a multi-hit move.
+	ld hl, wEnemyAtkLevel
 	ldh a, [hBattleTurn]
 	and a
-	jr z, .player
-	ld de, wPlayerRageCounter
-.player
-	ld a, [de]
-	inc a
-	ret z
-	ld [de], a
-
+	jr z, .check
+	ld hl, wPlayerAtkLevel
+.check
+	ld a, [hl]
+	cp MAX_STAT_LEVEL
+	ret nc
+	inc [hl]
 	farcall BattleCommand_SwitchTurn
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .enemy
+	farcall CalcPlayerStats
+	jr .text
+.enemy
+	farcall CalcEnemyStats
+.text
 	ld hl, RageBuildingText
 	call StdBattleTextbox
 	farjp BattleCommand_SwitchTurn
-
-BattleCommand_RageDamage:
-	ld a, [wCurDamage]
-	ld h, a
-	ld b, a
-	ld a, [wCurDamage + 1]
-	ld l, a
-	ld c, a
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [wPlayerRageCounter]
-	jr z, .rage_loop
-	ld a, [wEnemyRageCounter]
-.rage_loop
-	and a
-	jr z, .done
-	dec a
-	add hl, bc
-	jr nc, .rage_loop
-	ld hl, $ffff
-.done
-	ld a, h
-	ld [wCurDamage], a
-	ld a, l
-	ld [wCurDamage + 1], a
-	ret
 
 INCLUDE "engine/battle/move_effects/thunder.asm"
 
