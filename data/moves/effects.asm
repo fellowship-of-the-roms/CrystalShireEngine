@@ -851,6 +851,7 @@ MultiHit:
 	clearmissdamage
 	moveanimnosub
 	failuretext
+	kingsrock ; check each hit before it can break a substitute
 	applydamage
 	criticaltext
 	cleartext
@@ -859,7 +860,6 @@ MultiHit:
 	buildopponentrage
 	endloop
 	raisesub
-	kingsrock
 	endmove
 
 PoisonMultiHit:
@@ -869,7 +869,6 @@ PoisonMultiHit:
 	startloop
 	lowersub
 	checkhit
-	effectchance
 	critical
 	damagestats
 	damagecalc
@@ -886,7 +885,6 @@ PoisonMultiHit:
 	buildopponentrage
 	endloop
 	raisesub
-	kingsrock
 	poisontarget
 	endmove
 
@@ -1456,6 +1454,7 @@ TripleKick:
 	clearmissdamage
 	moveanimnosub
 	failuretext
+	kingsrock ; check each hit before it can break a substitute
 	applydamage
 	criticaltext
 	cleartext
@@ -1465,7 +1464,6 @@ TripleKick:
 	kickcounter
 	endloop
 	raisesub
-	kingsrock
 	endmove
 
 Recycle:
@@ -2088,6 +2086,7 @@ BeatUp:
 	clearmissdamage
 	moveanimnosub
 	failuretext
+	kingsrock ; check each hit before it can break a substitute
 	applydamage
 	criticaltext
 	cleartext
@@ -2097,7 +2096,6 @@ BeatUp:
 	endloop
 	beatupfailtext
 	raisesub
-	kingsrock
 	endmove
 
 DefenseCurl:

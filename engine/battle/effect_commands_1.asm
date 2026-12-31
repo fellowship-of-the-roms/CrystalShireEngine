@@ -3575,7 +3575,10 @@ BattleCommand_PoisonTarget:
 	and EFFECTIVENESS_MASK
 	ret z
 	ld c, POISON
-	call CheckIfTargetMatchesType ; Don't freeze an Ice-type
+	call CheckIfTargetMatchesType
+	ret z
+	ld c, STEEL
+	call CheckIfTargetMatchesType
 	ret z
 	call GetOpponentItem
 	ld a, b
@@ -5108,6 +5111,8 @@ BattleCommand_EndLoop:
 	jr .loop_back_to_critical
 
 .twineedle
+; Check poison once, using the substitute state before the second hit.
+	call BattleCommand_EffectChance
 	ld a, 1
 	jr .double_hit
 
@@ -5225,19 +5230,14 @@ BattleCommand_HeldFlinch:
 
 	call CheckSubstituteOpp
 	ret nz
-	ld a, BATTLE_VARS_MOVE_EFFECT
-	call GetBattleVarAddr
-	ld d, h
-	ld e, l
-	call GetUserItem
+	ld hl, wCurDamage
+	ld a, [hli]
+	or [hl]
+	ret z
 	call BattleRandom
 	cp c
 	ret nc
-	call EndRechargeOpp
-	ld a, BATTLE_VARS_SUBSTATUS3_OPP
-	call GetBattleVarAddr
-	set SUBSTATUS_FLINCHED, [hl]
-	ret
+	jr FlinchTarget
 
 BattleCommand_OHKO:
 	call ResetDamage
