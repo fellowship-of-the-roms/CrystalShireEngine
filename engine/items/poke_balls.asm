@@ -1,6 +1,6 @@
 GetModifiedCaptureRate:
 ; Modified capture rate uses the following formula:
-; (3M - 2H * b * r * s) / 3M
+; (3M - 2H) * b * r * s / (3M)
 ; M: Max HP, H = Current HP, b = ball bonus
 ; r = base capture rate, s = status bonus
 ; Heavy Ball is special: it will interact directly with r, giving
@@ -48,6 +48,12 @@ GetModifiedCaptureRate:
 	ldh [hMultiplicand + 1], a
 	xor a
 	ldh [hMultiplicand], a
+
+; Work in tenths so fractional ball bonuses survive the base rate
+; and status multiplications. All ball denominators divide 10.
+	ld a, 10
+	ldh [hMultiplier], a
+	call Multiply
 
 	; * ball bonus
 	ld a, [wCurItem]
@@ -118,40 +124,43 @@ GetModifiedCaptureRate:
 	jr z, .pop_hl_and_gurantee
 
 .status_done
-	; Divide by 3
-	ln a, 1, 3 ; x1/3
-	call MultiplyAndDivide
-
-	; Divide by M (first reduce it to a 1-byte number)
-	pop hl
-
-.loop
-	xor a
-	or h
-	jr z, .done
-	srl h
-	rr l
-	ln a, 1, 2 ; x0.5
-	call MultiplyAndDivide
-	jr .loop
-.done
-	ld a, l
+; Divide by 3 and remove the factor of 10. Only divisions remain.
+	ld a, 30
 	ldh [hDivisor], a
 	ld b, 4
 	call Divide
 
-	ld hl, hQuotient + 1
-	ld a, [hli]
-	or [hl]
-	ld a, $ff
-	ret nz
-	inc hl
-	ld a, [hl]
+; Divide the 24-bit numerator by the full maximum HP in hl.
+; The quotient saturates at 255, so at most 256 subtractions are needed.
+	pop hl
+	ldh a, [hQuotient + 1]
+	ld d, a
+	ldh a, [hQuotient + 2]
+	ld e, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	ld b, 0
+.divide
+	ld a, c
+	sub l
+	ld c, a
+	ld a, e
+	sbc h
+	ld e, a
+	jr nc, .count
+	ld a, d
+	and a
+	jr z, .done
+	dec d
+.count
+	inc b
+	jr nz, .divide
+	dec b ; cap at 255
+.done
+	ld a, b
 	and a
 	ret nz
-
-	; Minimum modified catch rate is 1.
-	inc a
+	inc a ; minimum rate is 1
 	ret
 
 .pop_hl_and_gurantee
