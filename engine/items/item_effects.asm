@@ -267,10 +267,10 @@ PokeBallEffect:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(MASTER_BALL)
-	jr nz, :+
+	jr nz, .checked_master_ball
 	ld a, l
 	cp LOW(MASTER_BALL)
-:
+.checked_master_ball
 	jmp z, .catch_without_fail
 	ld c, a
 
@@ -312,10 +312,10 @@ PokeBallEffect:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(LEVEL_BALL)
-	jr nz, :+
+	jr nz, .checked_level_ball
 	ld a, l
 	cp LOW(LEVEL_BALL)
-:
+.checked_level_ball
 	ld a, b
 	jmp z, .skip_hp_calc
 
@@ -1194,10 +1194,10 @@ EvoStoneEffect:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(EVERSTONE)
-	jr nz, :+
+	jr nz, .checked_everstone
 	ld a, l
 	cp LOW(EVERSTONE)
-:
+.checked_everstone
 	jr z, .NoEffect
 
 	ld a, TRUE
@@ -1664,10 +1664,10 @@ RevivePokemon:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(REVIVE)
-	jr nz, :+
+	jr nz, .checked_revive
 	ld a, l
 	cp LOW(REVIVE)
-:
+.checked_revive
 	jr z, .revive_half_hp
 
 	call ReviveFullHP
@@ -2385,25 +2385,25 @@ RestorePPEffect:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(MAX_ELIXER)
-	jr nz, :+
+	jr nz, .checked_max_elixer
 	ld a, l
 	cp LOW(MAX_ELIXER)
-:
+.checked_max_elixer
 	jmp z, Elixer_RestorePPofAllMoves
 	ld a, h
 	cp HIGH(ELIXER)
-	jr nz, :+
+	jr nz, .checked_elixer
 	ld a, l
 	cp LOW(ELIXER)
-:
+.checked_elixer
 	jmp z, Elixer_RestorePPofAllMoves
 
 	ld a, h
 	cp HIGH(PP_UP)
-	jr nz, :+
+	jr nz, .checked_prompt_item
 	ld a, l
 	cp LOW(PP_UP)
-:
+.checked_prompt_item
 	ld hl, RaiseThePPOfWhichMoveText
 	jr z, .ppup
 	ld hl, RestoreThePPOfWhichMoveText
@@ -2439,10 +2439,10 @@ RestorePPEffect:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(PP_UP)
-	jr nz, :+
+	jr nz, .checked_pp_up
 	ld a, l
 	cp LOW(PP_UP)
-:
+.checked_pp_up
 	pop hl
 	jmp nz, Not_PP_Up
 
@@ -2605,10 +2605,10 @@ RestorePP:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(MAX_ELIXER)
-	jr nz, :+
+	jr nz, .checked_max_elixer_amount
 	ld a, l
 	cp LOW(MAX_ELIXER)
-:
+.checked_max_elixer_amount
 	jr z, .max_item
 	ld a, h
 	cp HIGH(MAX_ETHER)
@@ -2624,10 +2624,10 @@ RestorePP:
 	ld c, 5
 	ld a, h
 	cp HIGH(MYSTERYBERRY)
-	jr nz, :+
+	jr nz, .checked_mysteryberry
 	ld a, l
 	cp LOW(MYSTERYBERRY)
-:
+.checked_mysteryberry
 	pop hl
 	jr z, .restore_some
 

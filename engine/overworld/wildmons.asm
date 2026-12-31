@@ -267,10 +267,10 @@ ApplyCleanseTagEffectOnEncounterRate::
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(CLEANSE_TAG)
-	jr nz, :+
+	jr nz, .checked_cleanse_tag
 	ld a, l
 	cp LOW(CLEANSE_TAG)
-:
+.checked_cleanse_tag
 	pop hl
 	jr z, .cleansetag
 	add hl, de

@@ -394,10 +394,10 @@ IsMonHoldingEverstone:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(EVERSTONE)
-	jr nz, :+
+	jr nz, .checked_everstone
 	ld a, l
 	cp LOW(EVERSTONE)
-:
+.checked_everstone
 	pop hl
 	ret
 

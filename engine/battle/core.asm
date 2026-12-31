@@ -354,10 +354,10 @@ HandleBerserkGene:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(BERSERK_GENE)
-	jr nz, :+
+	jr nz, .checked_berserk_gene
 	ld a, l
 	cp LOW(BERSERK_GENE)
-:
+.checked_berserk_gene
 	pop hl
 	pop bc
 	pop de
@@ -2210,10 +2210,10 @@ IsAnyMonHoldingExpShare:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(EXP_SHARE)
-	jr nz, :+
+	jr nz, .checked_exp_share
 	ld a, l
 	cp LOW(EXP_SHARE)
-:
+.checked_exp_share
 	pop hl
 	jr nz, .next
 	ld a, d
@@ -7052,10 +7052,10 @@ GiveExperiencePoints:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(LUCKY_EGG)
-	jr nz, :+
+	jr nz, .checked_lucky_egg
 	ld a, l
 	cp LOW(LUCKY_EGG)
-:
+.checked_lucky_egg
 	call z, BoostExp
 	ldh a, [hQuotient + 3]
 	ld [wStringBuffer2 + 1], a

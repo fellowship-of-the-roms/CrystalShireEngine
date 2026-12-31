@@ -148,10 +148,10 @@ ConvertBerriesToBerryJuice:
 	call GetItemIndexFromID
 	ld a, h
 	cp HIGH(BERRY)
-	jr nz, :+
+	jr nz, .checked_berry
 	ld a, l
 	cp LOW(BERRY)
-:
+.checked_berry
 	pop hl
 	jr z, .convertToJuice
 
