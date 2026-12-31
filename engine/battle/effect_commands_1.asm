@@ -1483,16 +1483,25 @@ BattleCommand_CheckHit:
 	call GetOpponentItem
 	ld a, b
 	cp HELD_BRIGHTPOWDER
-	ld a, c ; % miss
+	ld a, c ; percent reduction
 	pop bc
 	jr nz, .skip_brightpowder
 
-	ld c, a
+	cpl
+	add 100 + 1
+	ldh [hMultiplier], a
+	xor a
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
 	ld a, b
-	sub c
+	ldh [hMultiplicand + 2], a
+	call Multiply
+	ld a, 100
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 3]
 	ld b, a
-	jr nc, .skip_brightpowder
-	ld b, 0
 
 .skip_brightpowder
 	ld a, b
