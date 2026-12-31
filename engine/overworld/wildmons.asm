@@ -258,30 +258,24 @@ ApplyMusicEffectOnEncounterRate::
 	ret
 
 ApplyCleanseTagEffectOnEncounterRate::
-; Cleanse Tag halves encounter rate.
-	ld hl, wPartyMon1Item
-	ld de, PARTYMON_STRUCT_LENGTH
-	ld a, [wPartyCount]
-	ld c, a
-.loop
-	ld a, [hl]
-	push hl
+; Only the lead's Cleanse Tag reduces the rate, even if the lead has fainted.
+	ld a, [wPartyMon1Item]
 	call GetItemIndexFromID
 	ld a, h
-	cp HIGH(CLEANSE_TAG)
-	jr nz, .checked_cleanse_tag
+	and a
+	ret nz
 	ld a, l
-	cp LOW(CLEANSE_TAG)
-.checked_cleanse_tag
-	pop hl
-	jr z, .cleansetag
-	add hl, de
-	dec c
-	jr nz, .loop
-	ret
+	cp CLEANSE_TAG
+	ret nz
 
-.cleansetag
-	srl b
+; For rate = 3q + r, floor(2 * rate / 3) = 2q + (r == 2).
+	ld a, b
+	ld c, 3
+	call SimpleDivide
+	srl a
+	add b
+	add b
+	ld b, a
 	ret
 
 SetBattlerLevel:
