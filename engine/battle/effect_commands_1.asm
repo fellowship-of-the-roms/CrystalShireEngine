@@ -38,6 +38,10 @@ DoTurn:
 	call UpdateMoveData
 
 DoMove:
+; Each new move, including a delayed attack, gets its own Focus Band rolls.
+	xor a
+	ld [wFocusBandActivated], a
+
 ; Get the user's move effect.
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
@@ -514,8 +518,12 @@ CheckEnemyTurn:
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
 	call z, PlayFXAnimID
 
+	call CheckConfusionFocusBand
+	push af
 	ld c, TRUE
 	call DoEnemyDamage
+	pop af
+	call c, ConfusionFocusBandText
 	call BattleCommand_RaiseSub
 	call CantMove
 	jr EndTurn
@@ -615,9 +623,39 @@ HitConfusion:
 	farcall UpdatePlayerHUD
 	ld a, $1
 	ldh [hBGMapMode], a
+	call CheckConfusionFocusBand
+	push af
 	ld c, TRUE
 	call DoPlayerDamage
+	pop af
+	call c, ConfusionFocusBandText
 	jmp BattleCommand_RaiseSub
+
+CheckConfusionFocusBand:
+; Confusion has no opposing target. Check the user's item and HP.
+	call GetUserItem
+	ld a, b
+	cp HELD_FOCUS_BAND
+	jr nz, .no_band
+	call BattleRandom
+	cp c
+	ret nc
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wBattleMonHP
+	jr z, .got_hp
+	ld hl, wEnemyMonHP
+.got_hp
+	jmp LimitDamageTo1HP
+
+.no_band
+	and a
+	ret
+
+ConfusionFocusBandText:
+	call BattleCommand_SwitchTurn
+	call BattleCommand_ApplyDamage.focus_band_text
+	jmp BattleCommand_SwitchTurn
 
 BattleCommand_CheckObedience:
 	; Enemy can't disobey
@@ -2127,9 +2165,18 @@ BattleCommand_ApplyDamage:
 	ld b, 0
 	jr nz, .damage
 
+; A successful roll protects the holder for all remaining strikes.
 	call BattleRandom
 	cp c
-	jr nc, .damage
+	jr nc, .check_band
+	ld a, TRUE
+	ld [wFocusBandActivated], a
+.check_band
+	ld a, [wFocusBandActivated]
+	and a
+	jr z, .damage
+	call CheckSubstituteOpp
+	jr nz, .damage
 	call BattleCommand_FalseSwipe
 	ld b, 0
 	jr nc, .damage
